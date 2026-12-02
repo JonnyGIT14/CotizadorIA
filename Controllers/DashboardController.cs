@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace CotizadorIA.Controllers;
 
-[Authorize(Roles = "Administrador")]
+[Authorize(Roles = "Administrador,Analista de Precios,Ejecutivo Comercial,Gerente comercial")]
 public class DashboardController : Controller
 {
     public IActionResult Index()

@@ -22,6 +22,48 @@ namespace CotizadorIA.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CotizadorIA.Models.Auditoria", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Accion")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Detalles")
+                        .HasColumnType("text");
+
+                    b.Property<string>("DireccionIp")
+                        .HasMaxLength(45)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<string>("Entidad")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("EntidadId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Usuario")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Auditorias", (string)null);
+                });
+
             modelBuilder.Entity("CotizadorIA.Models.Cliente", b =>
                 {
                     b.Property<int>("Id")
@@ -271,6 +313,35 @@ namespace CotizadorIA.Migrations
                     b.ToTable("CotizacionesDetalle", (string)null);
                 });
 
+            modelBuilder.Entity("CotizadorIA.Models.Cultivo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("GrupoCultivoId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GrupoCultivoId");
+
+                    b.HasIndex("Nombre", "GrupoCultivoId")
+                        .IsUnique();
+
+                    b.ToTable("Cultivos", (string)null);
+                });
+
             modelBuilder.Entity("CotizadorIA.Models.FamiliaProducto", b =>
                 {
                     b.Property<int>("Id")
@@ -299,6 +370,27 @@ namespace CotizadorIA.Migrations
                         .IsUnique();
 
                     b.ToTable("FamiliasProducto", (string)null);
+                });
+
+            modelBuilder.Entity("CotizadorIA.Models.GrupoCultivo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("GruposCultivo", (string)null);
                 });
 
             modelBuilder.Entity("CotizadorIA.Models.Producto", b =>
@@ -471,15 +563,22 @@ namespace CotizadorIA.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("BloqueadoHasta")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
 
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("FechaModificacion")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("IntentosFallidos")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
@@ -493,6 +592,9 @@ namespace CotizadorIA.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.HasIndex("RolId");
 
@@ -533,6 +635,17 @@ namespace CotizadorIA.Migrations
                     b.Navigation("Cotizacion");
 
                     b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("CotizadorIA.Models.Cultivo", b =>
+                {
+                    b.HasOne("CotizadorIA.Models.GrupoCultivo", "Grupo")
+                        .WithMany("Cultivos")
+                        .HasForeignKey("GrupoCultivoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Grupo");
                 });
 
             modelBuilder.Entity("CotizadorIA.Models.Producto", b =>
@@ -576,6 +689,11 @@ namespace CotizadorIA.Migrations
             modelBuilder.Entity("CotizadorIA.Models.FamiliaProducto", b =>
                 {
                     b.Navigation("Subfamilias");
+                });
+
+            modelBuilder.Entity("CotizadorIA.Models.GrupoCultivo", b =>
+                {
+                    b.Navigation("Cultivos");
                 });
 
             modelBuilder.Entity("CotizadorIA.Models.SubfamiliaProducto", b =>

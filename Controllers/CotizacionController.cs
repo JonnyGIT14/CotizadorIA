@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using CotizadorIA.Data;
 using CotizadorIA.Models;
 using CotizadorIA.Services;
@@ -12,30 +13,45 @@ using System.Security.Claims;
 
 namespace CotizadorIA.Controllers;
 
-[Authorize(Roles = "Administrador")]
+[Authorize(Roles = "Administrador,Ejecutivo Comercial,Gerente comercial")]
 public class CotizacionController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly CotizacionCalculator _calculator;
     private readonly FrankfurterExchangeRateService _exchangeRateService;
     private readonly ILogger<CotizacionController> _logger;
+    private readonly CotizacionWorkflow _workflow;
 
     public CotizacionController(
         ApplicationDbContext context,
         CotizacionCalculator calculator,
         FrankfurterExchangeRateService exchangeRateService,
-        ILogger<CotizacionController> logger)
+        ILogger<CotizacionController> logger,
+        CotizacionWorkflow workflow)
     {
         _context = context;
         _calculator = calculator;
         _exchangeRateService = exchangeRateService;
         _logger = logger;
+        _workflow = workflow;
     }
 
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var cotizaciones = await _context.Cotizaciones
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+        {
+            return Challenge();
+        }
+
+        var consulta = _context.Cotizaciones
             .AsNoTracking()
+            .AsQueryable();
+        if (!PuedeVerTodasLasCotizaciones())
+        {
+            consulta = consulta.Where(x => x.UsuarioId == usuarioId);
+        }
+
+        var cotizaciones = await consulta
             .OrderByDescending(x => x.FechaCreacion)
             .ToListAsync(cancellationToken);
         return View(cotizaciones);
@@ -84,38 +100,40 @@ public class CotizacionController : Controller
             ModelState.AddModelError(nameof(model.Lineas), "Agrega al menos un producto.");
         }
 
-        if (model.FechaCotizacion < new DateTime(2000, 1, 1)
-            || model.FechaCotizacion > new DateTime(2100, 12, 31))
-        {
-            ModelState.AddModelError(nameof(model.FechaCotizacion), "La fecha de cotización no es válida.");
-        }
-
         for (var index = 0; index < model.Lineas.Count; index++)
         {
             var linea = model.Lineas[index];
             if (linea.EsTercero)
             {
-                if (string.IsNullOrWhiteSpace(linea.CodigoCatalogo)
-                    || linea.CodigoCatalogo.Trim().Length > 50)
+                var codigo = linea.CodigoCatalogo?.Trim() ?? string.Empty;
+                var descripcion = linea.DescripcionProducto?.Trim() ?? string.Empty;
+                var unidad = linea.Unidad?.Trim() ?? string.Empty;
+
+                if (codigo.Length == 0
+                    || codigo.Length > 50
+                    || !Regex.IsMatch(codigo, InputValidationPatterns.CodigoAlfanumerico))
                 {
                     ModelState.AddModelError(
                         $"Lineas[{index}].CodigoCatalogo",
-                        "El SKU del producto de terceros es obligatorio y no debe exceder 50 caracteres.");
+                        "El SKU es obligatorio, debe tener máximo 50 caracteres y solo puede incluir letras, números, guion o guion bajo.");
                 }
 
-                if (string.IsNullOrWhiteSpace(linea.DescripcionProducto)
-                    || linea.DescripcionProducto.Trim().Length > 500)
+                if (descripcion.Length == 0
+                    || descripcion.Length > 500
+                    || !Regex.IsMatch(descripcion, InputValidationPatterns.TextoLibre))
                 {
                     ModelState.AddModelError(
                         $"Lineas[{index}].DescripcionProducto",
-                        "La descripción es obligatoria y no debe exceder 500 caracteres.");
+                        "La descripción es obligatoria, debe tener máximo 500 caracteres y no debe incluir caracteres no permitidos.");
                 }
 
-                if (string.IsNullOrWhiteSpace(linea.Unidad) || linea.Unidad.Trim().Length > 20)
+                if (unidad.Length == 0
+                    || unidad.Length > 20
+                    || !Regex.IsMatch(unidad, InputValidationPatterns.TextoLibre))
                 {
                     ModelState.AddModelError(
                         $"Lineas[{index}].Unidad",
-                        "La unidad es obligatoria y no debe exceder 20 caracteres.");
+                        "La unidad es obligatoria, debe tener máximo 20 caracteres y no debe incluir caracteres no permitidos.");
                 }
 
                 if (linea.PrecioBase is null
@@ -177,6 +195,17 @@ public class CotizacionController : Controller
         if (productos.Count != idsProductoCatalogo.Count)
         {
             ModelState.AddModelError(nameof(model.Lineas), "Uno o más productos ya no están disponibles.");
+            await CargarOpcionesAsync(cancellationToken);
+            return View(model);
+        }
+
+        var cultivo = await _context.Cultivos
+            .AsNoTracking()
+            .Include(x => x.Grupo)
+            .FirstOrDefaultAsync(x => x.Id == model.CultivoId && x.Activo, cancellationToken);
+        if (cultivo is null)
+        {
+            ModelState.AddModelError(nameof(model.CultivoId), "El cultivo seleccionado ya no está disponible.");
             await CargarOpcionesAsync(cancellationToken);
             return View(model);
         }
@@ -258,15 +287,15 @@ public class CotizacionController : Controller
                 : null,
             Moneda = "USD",
             TipoCambio = model.TipoCambio,
-            Cultivo = model.Cultivo.Trim(),
-            CropGroup = model.CropGroup.Trim(),
+            Cultivo = cultivo.Nombre,
+            CropGroup = cultivo.Grupo.Nombre,
             PorcentajeDescuento = calculo.PorcentajeDescuento,
             PorcentajeIva = calculo.PorcentajeIva,
             Subtotal = calculo.Subtotal,
             MontoDescuento = calculo.MontoDescuento,
             MontoIva = calculo.MontoIva,
             Total = calculo.Total,
-            Estado = "Borrador"
+            Estado = EstadoCotizacion.Borrador
         };
 
         foreach (var linea in calculo.Lineas)
@@ -301,17 +330,122 @@ public class CotizacionController : Controller
 
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
     {
-        var cotizacion = await _context.Cotizaciones
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+        {
+            return Challenge();
+        }
+
+        var consulta = _context.Cotizaciones
             .AsNoTracking()
             .Include(x => x.Detalles)
             .Include(x => x.Usuario)
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+            .AsQueryable();
+        if (!PuedeVerTodasLasCotizaciones())
+        {
+            consulta = consulta.Where(x => x.UsuarioId == usuarioId);
+        }
+
+        var cotizacion = await consulta.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        if (cotizacion is null)
+        {
+            return NotFound();
+        }
+
         if (TempData["QuoteWarnings"] is string avisosJson)
         {
             ViewBag.Avisos = JsonSerializer.Deserialize<List<string>>(avisosJson) ?? new List<string>();
         }
 
-        return cotizacion is null ? NotFound() : View(cotizacion);
+        ViewBag.PuedeEnviarARevision = _workflow.TryObtenerEstadoSiguiente(
+            cotizacion,
+            AccionCotizacion.EnviarARevision,
+            usuarioId,
+            User.IsInRole("Administrador"),
+            User.IsInRole("Gerente comercial"),
+            out _);
+        ViewBag.PuedeAprobar = _workflow.TryObtenerEstadoSiguiente(
+            cotizacion,
+            AccionCotizacion.Aprobar,
+            usuarioId,
+            User.IsInRole("Administrador"),
+            User.IsInRole("Gerente comercial"),
+            out _);
+        ViewBag.PuedeRechazar = _workflow.TryObtenerEstadoSiguiente(
+            cotizacion,
+            AccionCotizacion.Rechazar,
+            usuarioId,
+            User.IsInRole("Administrador"),
+            User.IsInRole("Gerente comercial"),
+            out _);
+        ViewBag.PuedeMarcarEnviada = _workflow.TryObtenerEstadoSiguiente(
+            cotizacion,
+            AccionCotizacion.MarcarEnviada,
+            usuarioId,
+            User.IsInRole("Administrador"),
+            User.IsInRole("Gerente comercial"),
+            out _);
+        ViewBag.PuedeMarcarAceptada = _workflow.TryObtenerEstadoSiguiente(
+            cotizacion,
+            AccionCotizacion.MarcarAceptada,
+            usuarioId,
+            User.IsInRole("Administrador"),
+            User.IsInRole("Gerente comercial"),
+            out _);
+        ViewBag.PuedeCancelar = _workflow.TryObtenerEstadoSiguiente(
+            cotizacion,
+            AccionCotizacion.Cancelar,
+            usuarioId,
+            User.IsInRole("Administrador"),
+            User.IsInRole("Gerente comercial"),
+            out _);
+        return View(cotizacion);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CambiarEstado(
+        int id,
+        AccionCotizacion accion,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest();
+        }
+
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+        {
+            return Challenge();
+        }
+
+        var consulta = _context.Cotizaciones.AsQueryable();
+        if (!PuedeVerTodasLasCotizaciones())
+        {
+            consulta = consulta.Where(x => x.UsuarioId == usuarioId);
+        }
+
+        var cotizacion = await consulta.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        if (cotizacion is null)
+        {
+            return NotFound();
+        }
+
+        if (!_workflow.TryObtenerEstadoSiguiente(
+            cotizacion,
+            accion,
+            usuarioId,
+            User.IsInRole("Administrador"),
+            User.IsInRole("Gerente comercial"),
+            out var estadoSiguiente))
+        {
+            TempData["ErrorMessage"] = "La acción no está permitida para el estado actual de la cotización.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        cotizacion.Estado = estadoSiguiente;
+        await _context.SaveChangesAsync(cancellationToken);
+        TempData["SuccessMessage"] = $"La cotización cambió a «{estadoSiguiente}».";
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     private async Task CargarOpcionesAsync(CancellationToken cancellationToken)
@@ -329,6 +463,14 @@ public class CotizacionController : Controller
             .Where(x => x.Activo && x.Subfamilia.Activa && x.Subfamilia.Familia.Activa)
             .OrderBy(x => x.CodigoCatalogo)
             .ToListAsync(cancellationToken);
+
+        ViewBag.Cultivos = await _context.Cultivos
+            .AsNoTracking()
+            .Include(x => x.Grupo)
+            .Where(x => x.Activo)
+            .OrderBy(x => x.Nombre)
+            .ThenBy(x => x.Grupo.Nombre)
+            .ToListAsync(cancellationToken);
     }
 
     private void RegistrarFalloTipoCambio(Exception exception)
@@ -336,5 +478,10 @@ public class CotizacionController : Controller
         _logger.LogWarning(exception, "No fue posible consultar el tipo de cambio USD/MXN.");
         ViewBag.TipoCambioWarning =
             "No se pudo consultar el tipo de cambio automáticamente. Captúralo manualmente para continuar.";
+    }
+
+    private bool PuedeVerTodasLasCotizaciones()
+    {
+        return User.IsInRole("Administrador") || User.IsInRole("Gerente comercial");
     }
 }

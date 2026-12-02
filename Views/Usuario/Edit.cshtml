@@ -1,0 +1,64 @@
+@model CotizadorIA.Models.EditUsuarioViewModel
+
+@{
+    ViewData["Title"] = "Editar usuario";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="text-decoration-none">&larr; Volver a usuarios</a>
+    <h1 class="h2 mt-2">Editar usuario</h1>
+    <p class="text-muted">Actualiza los datos de la cuenta. Para cambiar la contraseña, escribe una nueva; si la dejas vacía, se conservará la actual.</p>
+</div>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="card card-body">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <input asp-for="Id" type="hidden" />
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Nombre" class="form-label">Nombre*</label>
+            <input asp-for="Nombre" class="form-control" autocomplete="given-name" />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ApellidoPaterno" class="form-label">Apellido paterno*</label>
+            <input asp-for="ApellidoPaterno" class="form-control" autocomplete="family-name" />
+            <span asp-validation-for="ApellidoPaterno" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ApellidoMaterno" class="form-label">Apellido materno</label>
+            <input asp-for="ApellidoMaterno" class="form-control" />
+            <span asp-validation-for="ApellidoMaterno" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label">Correo electrónico*</label>
+            <input asp-for="Email" class="form-control" type="email" maxlength="254" autocomplete="username" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="NuevaPassword" class="form-label">Nueva contraseña (opcional)</label>
+            <input asp-for="NuevaPassword" class="form-control" type="password" autocomplete="new-password" />
+            <span asp-validation-for="NuevaPassword" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="RolId" class="form-label">Rol*</label>
+            <select asp-for="RolId" asp-items="ViewBag.Roles" class="form-select">
+                <option value="0">Selecciona un rol</option>
+            </select>
+            <span asp-validation-for="RolId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 d-flex align-items-end">
+            <div class="form-check mb-2">
+                <input asp-for="Activo" class="form-check-input" />
+                <label asp-for="Activo" class="form-check-label">Usuario activo</label>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

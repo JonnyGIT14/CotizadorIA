@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CotizadorIA.Controllers;
 
-[Authorize(Roles = "Administrador")]
+[Authorize(Roles = "Administrador,Analista de Precios")]
 public class ClienteController : Controller
 {
     private readonly ClienteData _clienteData;
@@ -31,7 +31,6 @@ public class ClienteController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ClienteFormViewModel model, CancellationToken cancellationToken)
     {
-        ValidarFactores(model);
         if (!ModelState.IsValid)
         {
             return View("Form", model);
@@ -66,7 +65,6 @@ public class ClienteController : Controller
             return BadRequest();
         }
 
-        ValidarFactores(model);
         if (!ModelState.IsValid)
         {
             return View("Form", model);
@@ -87,14 +85,6 @@ public class ClienteController : Controller
         {
             ModelState.AddModelError(nameof(model.CodigoSap), ex.Message);
             return View("Form", model);
-        }
-    }
-
-    private void ValidarFactores(ClienteFormViewModel model)
-    {
-        if (model.FactorGeneral is null)
-        {
-            ModelState.AddModelError(nameof(model.FactorGeneral), "Configura el factor general para poder cotizar a este cliente.");
         }
     }
 

@@ -61,6 +61,14 @@ Las tablas son generadas mediante migraciones.
 
 ---
 
+## Catálogo de cultivos
+
+Las migraciones sincronizan el catálogo con las 93 filas de `Libro2.xlsx`, usando las columnas **Cultivo** y **Crop Group Desc**; los códigos de **Crop Group** no definen grupos distintos. Los cultivos que no aparecen en el archivo y los grupos que queden sin cultivos se eliminan. Los IDs internos de `GruposCultivo` se renumeran desde 1 y las relaciones con cultivos se conservan. Los administradores pueden consultar y mantener el catálogo desde **Cultivos**; al crear una cotización, se selecciona el cultivo junto con su grupo.
+
+Para aplicar los cambios en la base de datos configurada, ejecuta `dotnet ef database update`. La sincronización elimina cultivos que no estén en el Excel y la renumeración no se puede revertir; respalda la base de datos antes de ejecutarla.
+
+---
+
 ## Estructura del Proyecto
 
 ```text
@@ -173,6 +181,24 @@ CotizadorIA
 - [ ] CRUD Clientes
 - [ ] Gestión de Cotizaciones
 - [ ] Integración IA
+
+---
+
+## Pruebas automatizadas
+
+Ejecuta las pruebas unitarias desde la raíz del repositorio con:
+
+```powershell
+dotnet test tests\CotizadorIA.Tests\CotizadorIA.Tests.csproj --configuration Release
+```
+
+La suite cubre el hash y la verificación de contraseñas, además de reglas de cálculo de cotizaciones.
+
+---
+
+## Flujo de cotizaciones
+
+Los ejecutivos comerciales consultan sus propias cotizaciones; gerentes comerciales y administradores pueden consultar todas. El flujo es **Borrador → Pendiente de aprobación → Aprobada o Rechazada**; las aprobadas pueden marcarse como **Enviada** y luego **Aceptada**. Las cotizaciones no aceptadas pueden cancelarse conforme a los permisos del usuario.
 
 ---
 

@@ -19,10 +19,33 @@ public class UsuarioController : Controller
         _usuarioData = usuarioData;
     }
 
-    private async Task CargarRoles()
+    private async Task CargarRoles(int? rolSeleccionado = null)
     {
         var roles = await _rolData.ObtenerRoles();
-        ViewBag.Roles = new SelectList(roles, "Id", "Nombre");
+        var rolesDisponibles = roles.Where(x => x.Activo || x.Id == rolSeleccionado);
+        ViewBag.Roles = new SelectList(rolesDisponibles, "Id", "Nombre", rolSeleccionado);
+    }
+
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    {
+        var usuarios = await _usuarioData.ObtenerUsuarios(cancellationToken);
+        var modelo = usuarios.Select(usuario => new UsuarioListaViewModel
+        {
+            Id = usuario.Id,
+            NombreCompleto = string.Join(
+                " ",
+                new[] { usuario.Nombre, usuario.ApellidoPaterno, usuario.ApellidoMaterno }
+                    .Where(x => !string.IsNullOrWhiteSpace(x))),
+            Email = usuario.Email,
+            Rol = usuario.Rol.Nombre,
+            Activo = usuario.Activo,
+            IntentosFallidos = usuario.IntentosFallidos,
+            BloqueadoHasta = usuario.BloqueadoHasta,
+            FechaCreacion = usuario.FechaCreacion,
+            FechaModificacion = usuario.FechaModificacion
+        }).ToList();
+
+        return View(modelo);
     }
 
     // GET: Usuario/Create
@@ -44,9 +67,74 @@ public class UsuarioController : Controller
             return View(model);
         }
 
-        await _usuarioData.CreateUsuario(model);
-        TempData["SuccessMessage"] = "Usuario creado exitosamente.";
-        return RedirectToAction(nameof(CreateUser));
+        try
+        {
+            await _usuarioData.CreateUsuario(model);
+            TempData["SuccessMessage"] = "Usuario creado exitosamente.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            await CargarRoles();
+            return View(model);
+        }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+    {
+        var usuario = await _usuarioData.ObtenerUsuario(id, cancellationToken);
+        if (usuario is null)
+        {
+            return NotFound();
+        }
+
+        await CargarRoles(usuario.RolId);
+        return View(new EditUsuarioViewModel
+        {
+            Id = usuario.Id,
+            Nombre = usuario.Nombre,
+            ApellidoPaterno = usuario.ApellidoPaterno,
+            ApellidoMaterno = usuario.ApellidoMaterno,
+            Email = usuario.Email,
+            RolId = usuario.RolId,
+            Activo = usuario.Activo
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, EditUsuarioViewModel model, CancellationToken cancellationToken)
+    {
+        if (id != model.Id)
+        {
+            return BadRequest();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            await CargarRoles(model.RolId);
+            return View(model);
+        }
+
+        try
+        {
+            var actualizado = await _usuarioData.ActualizarUsuario(id, model, cancellationToken);
+            if (actualizado is null)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] = "Usuario actualizado correctamente.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            await CargarRoles(model.RolId);
+            return View(model);
+        }
     }
 
 }

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CotizadorIA.Controllers;
 
-[Authorize(Roles = "Administrador")]
+[Authorize(Roles = "Administrador,Analista de Precios")]
 public class ProductoController : Controller
 {
     private readonly ProductoData _productoData;

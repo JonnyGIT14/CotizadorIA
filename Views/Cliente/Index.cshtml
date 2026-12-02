@@ -29,7 +29,7 @@
                 <th></th>
             </tr>
         </thead>
-        <tbody>
+        <tbody data-list-pagination data-pagination-label="clientes">
         @foreach (var cliente in Model)
         {
             <tr>
@@ -56,7 +56,7 @@
         }
         @if (Model.Count == 0)
         {
-            <tr><td colspan="7" class="text-center text-muted py-4">Aún no hay clientes registrados.</td></tr>
+            <tr data-pagination-empty><td colspan="7" class="text-center text-muted py-4">Aún no hay clientes registrados.</td></tr>
         }
         </tbody>
     </table>

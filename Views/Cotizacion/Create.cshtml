@@ -3,6 +3,7 @@
     ViewData["Title"] = "Nueva cotización";
     var clientes = (IReadOnlyList<CotizadorIA.Models.Cliente>)ViewBag.Clientes;
     var productos = (IReadOnlyList<CotizadorIA.Models.Producto>)ViewBag.Productos;
+    var cultivos = (IReadOnlyList<CotizadorIA.Models.Cultivo>)ViewBag.Cultivos;
 }
 
 <div class="mb-3">
@@ -11,10 +12,10 @@
     <p class="text-muted small mb-0">La fecha inicia en hoy y puedes cambiarla. Los productos de terceros se cotizan sin factores ni descuentos.</p>
 </div>
 
-@if (clientes.Count == 0 || productos.Count == 0)
+@if (clientes.Count == 0 || productos.Count == 0 || cultivos.Count == 0)
 {
     <div class="alert alert-warning">
-        Para cotizar necesitas al menos un cliente activo y un producto de catálogo activo.
+        Para cotizar necesitas al menos un cliente activo, un producto de catálogo activo y un cultivo activo.
         <div class="mt-2 d-flex gap-2">
             @if (clientes.Count == 0)
             {
@@ -24,15 +25,22 @@
             {
                 <a asp-controller="Producto" asp-action="Create" class="btn btn-sm btn-outline-dark">Crear producto</a>
             }
+            @if (cultivos.Count == 0)
+            {
+                <a asp-controller="Cultivo" asp-action="Create" class="btn btn-sm btn-outline-dark">Crear cultivo</a>
+            }
         </div>
     </div>
 }
 
 <form asp-action="Create" method="post" class="card card-body p-3 quote-form-compact" id="quote-form">
     <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <div class="alert alert-info d-inline-flex align-items-center quote-account-notice mb-2 py-2 px-3 small">
+        La cotización quedará asociada a tu cuenta: <strong class="ms-1">@User.Identity?.Name</strong>
+    </div>
     <p class="form-text mb-2">Los campos marcados con * son obligatorios.</p>
     <div class="row g-2">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <label asp-for="ClienteId" class="form-label">Cliente*</label>
             <select asp-for="ClienteId" class="form-select form-select-sm">
                 <option value="0">Selecciona un cliente</option>
@@ -43,14 +51,19 @@
             </select>
             <span asp-validation-for="ClienteId" class="text-danger"></span>
         </div>
-        <div class="col-md-6">
+        <div class="col-6 col-md-3 col-lg-2">
             <label asp-for="FechaCotizacion" class="form-label">Fecha de cotización*</label>
-            <input asp-for="FechaCotizacion" asp-format="{0:yyyy-MM-dd}" class="form-control form-control-sm" type="date" />
+            <input asp-for="FechaCotizacion" asp-format="{0:yyyy-MM-dd}" class="form-control form-control-sm" type="date" min="2000-01-01" max="2100-12-31" required />
             <span asp-validation-for="FechaCotizacion" class="text-danger"></span>
         </div>
-        <div class="col-md-4">
+        <div class="col-6 col-md-3 col-lg-2">
+            <label asp-for="FechaVigencia" class="form-label">Fecha de vigencia*</label>
+            <input asp-for="FechaVigencia" asp-format="{0:yyyy-MM-dd}" class="form-control form-control-sm" type="date" min="2000-01-01" max="2100-12-31" required />
+            <span asp-validation-for="FechaVigencia" class="text-danger"></span>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
             <label asp-for="TipoCambio" class="form-label">Tipo de cambio*</label>
-            <input asp-for="TipoCambio" class="form-control form-control-sm" type="number" min="0.000001" step="0.000001" />
+            <input asp-for="TipoCambio" class="form-control form-control-sm" type="number" min="0.000001" max="999999999" step="0.000001" required />
             <span asp-validation-for="TipoCambio" class="text-danger"></span>
             @if (ViewBag.TipoCambioInfo is string tipoCambioInfo)
             {
@@ -61,28 +74,33 @@
                 <div class="form-text text-warning">@tipoCambioWarning</div>
             }
         </div>
-        <div class="col-md-4">
-            <label asp-for="Cultivo" class="form-label">Cultivo*</label>
-            <input asp-for="Cultivo" class="form-control form-control-sm" maxlength="100" />
-            <span asp-validation-for="Cultivo" class="text-danger"></span>
+        <div class="col-6 col-md-3">
+            <label asp-for="CultivoId" class="form-label">Cultivo*</label>
+            <select asp-for="CultivoId" id="cultivo-select" class="form-select form-select-sm">
+                <option value="0">Selecciona un cultivo</option>
+                @foreach (var cultivo in cultivos)
+                {
+                    <option value="@cultivo.Id" data-crop-group="@cultivo.Grupo.Nombre">@cultivo.Nombre</option>
+                }
+            </select>
+            <span asp-validation-for="CultivoId" class="text-danger"></span>
         </div>
-        <div class="col-md-4">
-            <label asp-for="CropGroup" class="form-label">Crop group*</label>
-            <input asp-for="CropGroup" class="form-control form-control-sm" maxlength="100" />
-            <span asp-validation-for="CropGroup" class="text-danger"></span>
+        <div class="col-6 col-md-3">
+            <label for="crop-group-display" class="form-label">Grupo de cultivo</label>
+            <input id="crop-group-display"
+                   class="form-control form-control-sm bg-light text-secondary"
+                   type="text"
+                   placeholder="Se asigna automáticamente"
+                   readonly
+                   aria-readonly="true" />
         </div>
-        <div class="col-md-6">
-            <div class="alert alert-info w-100 mb-0 py-2 px-3 h-100 d-flex align-items-center small">
-                La cotización quedará asociada a tu cuenta: <strong class="ms-1">@User.Identity?.Name</strong>
-            </div>
-        </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label asp-for="PorcentajeDescuento" class="form-label">Descuento solicitado (%)</label>
             <input asp-for="PorcentajeDescuento" class="form-control form-control-sm" type="number" min="0" max="20" step="0.01" />
             <span asp-validation-for="PorcentajeDescuento" class="text-danger"></span>
             <div class="form-text small">Solo se aplicará si cumple las reglas comerciales.</div>
         </div>
-        <div class="col-md-3 d-flex flex-column justify-content-center gap-2">
+        <div class="col-md-4 d-flex flex-column justify-content-center gap-2">
             <div class="form-check">
                 <input asp-for="AplicarIva" class="form-check-input" />
                 <label asp-for="AplicarIva" class="form-check-label">Aplicar IVA (16 %)</label>
@@ -92,53 +110,60 @@
                 <label asp-for="ProyectoGrowSphere" class="form-check-label">Proyecto GrowSphere</label>
             </div>
         </div>
-        <div class="col-12">
+        <div class="col-12 col-md-6">
             <label class="form-label mb-1" for="product-search">Buscar por SKU o descripción</label>
             <input id="product-search" class="form-control form-control-sm" type="search" placeholder="Escribe el SKU o parte de la descripción" autocomplete="off" />
         </div>
         <div class="col-12">
-            <div class="row g-2 align-items-stretch">
-                <div class="col-md-9">
-                    <div id="product-list" class="border rounded p-2 overflow-auto quote-product-list" aria-label="Productos disponibles">
-                        @foreach (var producto in productos)
-                        {
-                            <div class="product-option form-check py-0"
-                                 data-sku="@producto.CodigoCatalogo"
-                                 data-description="@producto.Descripcion">
-                                <input class="form-check-input product-checkbox"
-                                       type="checkbox"
-                                       id="product-@producto.Id"
-                                       value="@producto.Id"
-                                       data-sku="@producto.CodigoCatalogo"
-                                       data-description="@producto.Descripcion"
-                                       data-unit="@producto.Unidad"
-                                       data-price="@producto.PrecioLista.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
-                                <label class="form-check-label" for="product-@producto.Id">
-                                    <span class="fw-semibold">@producto.CodigoCatalogo</span>
-                                    <span> — @producto.Descripcion</span>
-                                </label>
-                            </div>
-                        }
-                        <p id="no-products-match" class="small text-muted mb-0 d-none">No se encontraron productos para esa búsqueda.</p>
+            <div id="product-list" class="border rounded p-2 overflow-auto quote-product-list" aria-label="Productos disponibles">
+                @foreach (var producto in productos)
+                {
+                    <div class="product-option form-check py-0"
+                         data-sku="@producto.CodigoCatalogo"
+                         data-description="@producto.Descripcion">
+                        <input class="form-check-input product-checkbox"
+                               type="checkbox"
+                               id="product-@producto.Id"
+                               value="@producto.Id"
+                               data-sku="@producto.CodigoCatalogo"
+                               data-description="@producto.Descripcion"
+                               data-unit="@producto.Unidad"
+                               data-price="@producto.PrecioLista.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                        <label class="form-check-label" for="product-@producto.Id">
+                            <span class="fw-semibold">@producto.CodigoCatalogo</span>
+                            <span> — @producto.Descripcion</span>
+                        </label>
                     </div>
-                    <nav class="mt-1 text-center" aria-label="Paginación de productos">
-                        <div id="product-pagination" class="d-flex justify-content-center align-items-center gap-1" role="group" aria-label="Páginas de productos"></div>
-                        <span id="product-page-status" class="small text-muted" aria-live="polite"></span>
-                    </nav>
-                    <div class="form-text small">Marca uno o varios productos y agrégalos juntos.</div>
-                </div>
-                <div class="col-md-3 d-flex justify-content-md-end">
-                    <div class="d-flex align-items-center justify-content-md-end quote-product-actions">
-                        <button type="button" class="btn btn-sm btn-outline-primary" id="add-selected-products" disabled="@(productos.Count == 0)">
-                            Agregar seleccionados
-                        </button>
-                    </div>
-                </div>
+                }
+                <p id="no-products-match" class="small text-muted mb-0 d-none">No se encontraron productos para esa búsqueda.</p>
             </div>
+            <nav class="mt-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2"
+                 aria-label="Paginación de productos">
+                <label class="d-flex align-items-center gap-2 small mb-0">
+                    <span>Mostrar</span>
+                    <select id="product-page-size" class="form-select form-select-sm w-auto" aria-label="Productos por página">
+                        <option value="5">5</option>
+                        <option value="10" selected>10</option>
+                        <option value="15">15</option>
+                        <option value="20">20</option>
+                        <option value="25">25</option>
+                        <option value="30">30</option>
+                    </select>
+                    <span>productos por página</span>
+                </label>
+                <div class="d-flex flex-column flex-sm-row align-items-center gap-2">
+                    <span id="product-page-status" class="small text-muted" aria-live="polite"></span>
+                    <div id="product-pagination" class="d-flex justify-content-center align-items-center gap-1" role="group" aria-label="Páginas de productos"></div>
+                </div>
+            </nav>
+            <div class="form-text small">Marca uno o varios productos y agrégalos juntos.</div>
         </div>
     </div>
 
-    <div class="mt-3 text-end">
+    <div class="d-flex flex-wrap gap-2 mt-2">
+        <button type="button" class="btn btn-sm btn-outline-primary" id="add-selected-products" disabled="@(productos.Count == 0)">
+            Agregar seleccionados
+        </button>
         <button type="button"
                 class="btn btn-sm btn-outline-secondary"
                 id="toggle-third-party"
@@ -146,35 +171,46 @@
                 aria-controls="third-party-panel">
             Agregar producto de terceros
         </button>
-        <div id="third-party-panel" class="border rounded p-3 mt-2 d-none text-start">
-            <h2 class="h6 mb-1">Producto de terceros</h2>
-            <p class="small text-muted mb-2">Solo se agrega a esta cotización. El costo capturado se cotiza directamente, sin factores ni descuentos; únicamente puede aplicarse IVA.</p>
-            <div class="row g-2 align-items-end">
-            <div class="col-sm-3">
-                    <label for="third-party-sku" class="form-label">SKU*</label>
-                <input id="third-party-sku" class="form-control form-control-sm" maxlength="50" required />
+    </div>
+    <div id="third-party-panel" class="border rounded p-3 mt-2 d-none text-start">
+        <h2 class="h6 mb-1">Producto de terceros</h2>
+        <p class="small text-muted mb-2">Solo se agrega a esta cotización. El costo capturado se cotiza directamente, sin factores ni descuentos; únicamente puede aplicarse IVA.</p>
+        <div class="row g-2 align-items-end">
+            <div class="col-sm-2">
+                <label for="third-party-sku" class="form-label">SKU*</label>
+                <input id="third-party-sku"
+                       class="form-control form-control-sm"
+                       maxlength="50"
+                       data-validation-pattern="@CotizadorIA.Models.InputValidationPatterns.CodigoAlfanumerico" />
             </div>
             <div class="col-sm-4">
                 <label for="third-party-description" class="form-label">Descripción*</label>
-                <input id="third-party-description" class="form-control form-control-sm" maxlength="500" required />
+                <input id="third-party-description"
+                       class="form-control form-control-sm"
+                       maxlength="500"
+                       data-validation-pattern="@CotizadorIA.Models.InputValidationPatterns.TextoLibre" />
             </div>
             <div class="col-sm-2">
                 <label for="third-party-unit" class="form-label">Unidad*</label>
-                <input id="third-party-unit" class="form-control form-control-sm" maxlength="20" value="PZA" required />
+                <input id="third-party-unit"
+                       class="form-control form-control-sm"
+                       maxlength="20"
+                       value="PZA"
+                       data-validation-pattern="@CotizadorIA.Models.InputValidationPatterns.TextoLibre" />
             </div>
             <div class="col-sm-2">
                 <label for="third-party-cost" class="form-label">Costo unitario*</label>
-                <input id="third-party-cost" class="form-control form-control-sm" type="number" min="0" step="0.0001" required />
+                <input id="third-party-cost" class="form-control form-control-sm" type="number" min="0" max="999999999999" step="0.0001" />
             </div>
-            <div class="col-sm-1">
+            <div class="col-sm-2">
                 <label for="third-party-quantity" class="form-label">Cant.*</label>
-                <input id="third-party-quantity" class="form-control form-control-sm" type="number" min="0.001" step="0.001" value="1" required />
+                <input id="third-party-quantity" class="form-control form-control-sm" type="number" min="0.001" max="999999999" step="0.001" value="1" />
             </div>
             <div class="col-12">
                 <button type="button" class="btn btn-sm btn-outline-primary" id="add-third-party">Agregar a la cotización</button>
             </div>
-            </div>
         </div>
+        <div id="third-party-validation-message" class="small text-danger mt-2 d-none" role="alert"></div>
     </div>
 
     <hr class="my-3" />
@@ -186,7 +222,7 @@
         <span class="text-muted small" id="line-count">0 productos</span>
     </div>
 
-    <div id="quote-lines" class="vstack gap-1">
+    <div id="quote-lines" class="vstack gap-1" data-list-pagination data-pagination-label="productos de la cotización">
         @for (var index = 0; index < Model.Lineas.Count; index++)
         {
             var linea = Model.Lineas[index];
@@ -200,7 +236,7 @@
                     : $"{productoSeleccionado.CodigoCatalogo} — {productoSeleccionado.Descripcion}";
             <div class="quote-line border rounded p-2" data-index="@index">
                 <div class="row g-2 align-items-center">
-                    <div class="col-md-7">
+                    <div class="col-md-8">
                         <strong class="line-title">@textoProducto</strong>
                         <div class="small text-muted line-subtitle">
                             @(linea.EsTercero ? "Producto de terceros" : "Producto de catálogo")
@@ -210,9 +246,9 @@
                             }
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <label class="form-label">Cantidad*</label>
-                        <input name="Lineas[@index].Cantidad" value="@linea.Cantidad" class="form-control form-control-sm" type="number" min="0.001" step="0.001" />
+                        <input name="Lineas[@index].Cantidad" value="@linea.Cantidad" class="form-control form-control-sm" type="number" min="0.001" max="999999999" step="0.001" required />
                         <span class="text-danger" data-valmsg-for="Lineas[@index].Cantidad"></span>
                     </div>
                     <div class="col-md-2 text-end">
@@ -233,7 +269,7 @@
     </p>
 
     <div class="d-flex gap-2 mt-3">
-        <button type="submit" class="btn btn-sm btn-primary" disabled="@(clientes.Count == 0)">
+        <button type="submit" class="btn btn-sm btn-primary" disabled="@(clientes.Count == 0 || productos.Count == 0 || cultivos.Count == 0)">
             Calcular y guardar cotización
         </button>
         <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Cancelar</a>
@@ -245,12 +281,21 @@
     <script>
         (() => {
             const form = document.getElementById("quote-form");
+            const cultivoSelect = document.getElementById("cultivo-select");
+            const cropGroupDisplay = document.getElementById("crop-group-display");
             const productList = document.getElementById("product-list");
             const lines = document.getElementById("quote-lines");
+            let firstInvalidLine = null;
             const emptyMessage = document.getElementById("empty-lines");
             const lineCount = document.getElementById("line-count");
-            const productPageSize = 10;
+            const productPageSizeSelect = document.getElementById("product-page-size");
+            let productPageSize = Number(productPageSizeSelect.value);
             let productPage = 0;
+
+            function updateCropGroup() {
+                const selectedOption = cultivoSelect.options[cultivoSelect.selectedIndex];
+                cropGroupDisplay.value = selectedOption.dataset.cropGroup || "";
+            }
 
             function renderProductPage() {
                 const query = document.getElementById("product-search").value.trim().toLocaleLowerCase();
@@ -287,12 +332,21 @@
                     }
                     button.setAttribute("aria-label", options.label ?? `Página ${page + 1}`);
                     button.addEventListener("click", () => {
+                        if (productPage === page) {
+                            return;
+                        }
+
                         productPage = page;
                         renderProductPage();
+                        window.scrollToPageTop();
                     });
                     pagination.append(button);
                 }
 
+                addPageButton("«", 0, {
+                    disabled: productPage === 0,
+                    label: "Primera página"
+                });
                 addPageButton("‹", Math.max(productPage - 1, 0), {
                     disabled: productPage === 0,
                     label: "Página anterior"
@@ -324,6 +378,10 @@
                     disabled: productPage >= pageCount - 1,
                     label: "Página siguiente"
                 });
+                addPageButton("»", pageCount - 1, {
+                    disabled: productPage >= pageCount - 1,
+                    label: "Última página"
+                });
             }
 
             function hiddenInput(name, value) {
@@ -338,6 +396,7 @@
                 const count = lines.querySelectorAll(".quote-line").length;
                 lineCount.textContent = `${count} ${count === 1 ? "producto" : "productos"}`;
                 emptyMessage.classList.toggle("d-none", count > 0);
+                window.refreshListPagination(lines);
             }
 
             function reindexLines() {
@@ -367,7 +426,7 @@
                 rowContent.className = "row g-2 align-items-center";
 
                 const titleColumn = document.createElement("div");
-                titleColumn.className = "col-md-7";
+                titleColumn.className = "col-md-8";
                 const title = document.createElement("strong");
                 title.className = "line-title";
                 title.textContent = `${details.sku} — ${details.description}`;
@@ -379,14 +438,16 @@
                 titleColumn.append(title, subtitle);
 
                 const quantityColumn = document.createElement("div");
-                quantityColumn.className = "col-md-3";
+                quantityColumn.className = "col-md-2";
                 const quantityLabel = document.createElement("label");
                 quantityLabel.className = "form-label";
                 quantityLabel.textContent = "Cantidad*";
                 const quantity = document.createElement("input");
                 quantity.type = "number";
                 quantity.min = "0.001";
+                quantity.max = "999999999";
                 quantity.step = "0.001";
+                quantity.required = true;
                 quantity.value = details.quantity ?? "1";
                 quantity.className = "form-control form-control-sm";
                 quantity.name = `Lineas[${index}].Cantidad`;
@@ -417,6 +478,13 @@
                 renderProductPage();
             });
 
+            productPageSizeSelect.addEventListener("change", () => {
+                productPageSize = Number(productPageSizeSelect.value);
+                productPage = 0;
+                renderProductPage();
+                window.scrollToPageTop();
+            });
+
             document.getElementById("add-selected-products").addEventListener("click", () => {
                 productList.querySelectorAll(".product-checkbox:checked").forEach((checkbox) => {
                     addLine({
@@ -434,10 +502,15 @@
 
             const thirdPartyPanel = document.getElementById("third-party-panel");
             const thirdPartyToggle = document.getElementById("toggle-third-party");
+            const thirdPartyValidationMessage = document.getElementById("third-party-validation-message");
+
             thirdPartyToggle.addEventListener("click", () => {
                 const mostrar = thirdPartyPanel.classList.contains("d-none");
                 thirdPartyPanel.classList.toggle("d-none", !mostrar);
                 thirdPartyToggle.setAttribute("aria-expanded", String(mostrar));
+                if (!mostrar) {
+                    thirdPartyValidationMessage.classList.add("d-none");
+                }
                 if (mostrar) {
                     document.getElementById("third-party-sku").focus();
                 }
@@ -450,12 +523,37 @@
                 const price = document.getElementById("third-party-cost");
                 const quantity = document.getElementById("third-party-quantity");
 
-                if (!sku.value.trim() || !description.value.trim() || !unit.value.trim()
-                    || price.value === "" || Number(price.value) < 0
-                    || quantity.value === "" || Number(quantity.value) <= 0) {
-                    [sku, description, unit, price, quantity].forEach(input => input.reportValidity());
+                const codigoValido = new RegExp(sku.dataset.validationPattern).test(sku.value.trim());
+                const textoLibreValido = value => new RegExp(description.dataset.validationPattern).test(value.trim());
+                const errores = [];
+                if (!sku.value.trim()) {
+                    errores.push("Captura el SKU.");
+                } else if (!codigoValido) {
+                    errores.push("El SKU solo puede incluir letras, números, guion y guion bajo.");
+                }
+                if (!description.value.trim()) {
+                    errores.push("Captura la descripción.");
+                } else if (!textoLibreValido(description.value)) {
+                    errores.push("La descripción contiene caracteres no permitidos.");
+                }
+                if (!unit.value.trim()) {
+                    errores.push("Captura la unidad.");
+                } else if (!textoLibreValido(unit.value)) {
+                    errores.push("La unidad contiene caracteres no permitidos.");
+                }
+                if (price.value === "" || !price.validity.valid) {
+                    errores.push("El costo debe ser un número no negativo y estar dentro del límite permitido.");
+                }
+                if (quantity.value === "" || !quantity.validity.valid) {
+                    errores.push("La cantidad debe ser mayor que cero y estar dentro del límite permitido.");
+                }
+
+                if (errores.length > 0) {
+                    thirdPartyValidationMessage.textContent = errores.join(" ");
+                    thirdPartyValidationMessage.classList.remove("d-none");
                     return;
                 }
+                thirdPartyValidationMessage.classList.add("d-none");
 
                 addLine({
                     esTercero: true,
@@ -479,14 +577,45 @@
                 }
             });
 
-            form.addEventListener("wheel", (event) => {
-                const numberInput = event.target.closest('input[type="number"]');
-                if (numberInput) {
-                    numberInput.blur();
+            cultivoSelect.addEventListener("change", updateCropGroup);
+            lines.addEventListener("input", event => {
+                if (event.target.matches('input[name$=".Cantidad"]')) {
+                    firstInvalidLine = null;
                 }
             });
+            form.addEventListener("invalid", event => {
+                const row = event.target.closest(".quote-line");
+                if (!row || firstInvalidLine) {
+                    return;
+                }
 
-            form.addEventListener("submit", reindexLines);
+                firstInvalidLine = row;
+                if (row.hidden) {
+                    window.showListPaginationItem(lines, row);
+                }
+            }, true);
+            const fechaCotizacion = form.querySelector('[name="FechaCotizacion"]');
+            const fechaVigencia = form.querySelector('[name="FechaVigencia"]');
+            const validarVigencia = () => {
+                fechaVigencia.min = fechaCotizacion.value || "2000-01-01";
+                fechaVigencia.setCustomValidity(
+                    fechaVigencia.value && fechaVigencia.value < fechaCotizacion.value
+                        ? "La vigencia debe ser igual o posterior a la fecha de cotización."
+                        : "");
+            };
+            fechaCotizacion.addEventListener("change", validarVigencia);
+            fechaVigencia.addEventListener("change", validarVigencia);
+            form.addEventListener("submit", event => {
+                validarVigencia();
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    form.reportValidity();
+                    return;
+                }
+                reindexLines();
+            });
+            validarVigencia();
+            updateCropGroup();
             renderProductPage();
             updateLineCount();
         })();

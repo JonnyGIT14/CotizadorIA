@@ -12,15 +12,16 @@
 
 <form asp-action="@(editando ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="card card-body">
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <p class="form-text mb-3">Los campos marcados con * son obligatorios.</p>
     <input asp-for="Id" type="hidden" />
     <div class="row g-3">
         <div class="col-md-6">
-            <label asp-for="Nombre" class="form-label">Nombre o razón social</label>
-            <input asp-for="Nombre" class="form-control" />
+            <label asp-for="Nombre" class="form-label">Nombre o razón social*</label>
+            <input asp-for="Nombre" class="form-control" maxlength="250" />
             <span asp-validation-for="Nombre" class="text-danger"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="Categoria" class="form-label">Categoría</label>
+            <label asp-for="Categoria" class="form-label">Categoría*</label>
             <select asp-for="Categoria" asp-items="Html.GetEnumSelectList<CotizadorIA.Models.CategoriaCliente>()" class="form-select">
                 <option value="">Selecciona una categoría</option>
             </select>
@@ -28,12 +29,12 @@
         </div>
         <div class="col-md-4">
             <label asp-for="CodigoSap" class="form-label">Código SAP</label>
-            <input asp-for="CodigoSap" class="form-control" />
+            <input asp-for="CodigoSap" class="form-control" maxlength="50" />
             <span asp-validation-for="CodigoSap" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="FactorGeneral" class="form-label">Factor general</label>
-            <input asp-for="FactorGeneral" class="form-control" type="number" min="0" max="1" step="0.000001" />
+            <label asp-for="FactorGeneral" class="form-label">Factor general*</label>
+            <input asp-for="FactorGeneral" class="form-control" type="number" min="0" max="1" step="0.000001" required />
             <span asp-validation-for="FactorGeneral" class="text-danger"></span>
         </div>
         <div class="col-md-4">
@@ -43,22 +44,22 @@
         </div>
         <div class="col-12">
             <label asp-for="Direccion" class="form-label">Dirección</label>
-            <input asp-for="Direccion" class="form-control" />
+            <input asp-for="Direccion" class="form-control" maxlength="1000" />
             <span asp-validation-for="Direccion" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Email" class="form-label">Correo electrónico</label>
-            <input asp-for="Email" class="form-control" />
+            <label asp-for="Email" class="form-label">Correo electrónico (opcional)</label>
+            <input asp-for="Email" class="form-control" type="email" maxlength="254" />
             <span asp-validation-for="Email" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Telefono" class="form-label">Teléfono</label>
-            <input asp-for="Telefono" class="form-control" />
+            <label asp-for="Telefono" class="form-label">Teléfono (opcional)</label>
+            <input asp-for="Telefono" class="form-control" type="tel" inputmode="tel" maxlength="100" />
             <span asp-validation-for="Telefono" class="text-danger"></span>
         </div>
         <div class="col-md-4">
             <label asp-for="Apellido" class="form-label">Contacto / apellido (opcional)</label>
-            <input asp-for="Apellido" class="form-control" />
+            <input asp-for="Apellido" class="form-control" maxlength="150" />
             <span asp-validation-for="Apellido" class="text-danger"></span>
         </div>
         @if (editando)

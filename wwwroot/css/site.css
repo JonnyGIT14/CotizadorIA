@@ -35,13 +35,13 @@ body {
   font-size: 0.875rem;
 }
 
-.quote-product-list {
-  height: 9rem;
+.quote-account-notice {
+  width: fit-content;
+  max-width: 100%;
 }
 
-.quote-product-actions {
-  min-height: 9rem;
-  width: 100%;
+.quote-product-list {
+  height: 9rem;
 }
 
 .quote-product-list .product-option {

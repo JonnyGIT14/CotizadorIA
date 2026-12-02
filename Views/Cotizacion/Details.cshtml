@@ -20,6 +20,48 @@
 {
     <div class="alert alert-success">@mensaje</div>
 }
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if ((bool)(ViewBag.PuedeEnviarARevision ?? false)
+    || (bool)(ViewBag.PuedeAprobar ?? false)
+    || (bool)(ViewBag.PuedeRechazar ?? false)
+    || (bool)(ViewBag.PuedeMarcarEnviada ?? false)
+    || (bool)(ViewBag.PuedeMarcarAceptada ?? false)
+    || (bool)(ViewBag.PuedeCancelar ?? false))
+{
+    <form asp-action="CambiarEstado" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2 mb-4" data-no-print>
+        @if ((bool)(ViewBag.PuedeEnviarARevision ?? false))
+        {
+            <button type="submit" name="accion" value="EnviarARevision" class="btn btn-outline-primary">
+                Enviar a aprobación
+            </button>
+        }
+        @if ((bool)(ViewBag.PuedeAprobar ?? false))
+        {
+            <button type="submit" name="accion" value="Aprobar" class="btn btn-success">Aprobar</button>
+        }
+        @if ((bool)(ViewBag.PuedeRechazar ?? false))
+        {
+            <button type="submit" name="accion" value="Rechazar" class="btn btn-outline-danger">Rechazar</button>
+        }
+        @if ((bool)(ViewBag.PuedeMarcarEnviada ?? false))
+        {
+            <button type="submit" name="accion" value="MarcarEnviada" class="btn btn-primary">Marcar como enviada</button>
+        }
+        @if ((bool)(ViewBag.PuedeMarcarAceptada ?? false))
+        {
+            <button type="submit" name="accion" value="MarcarAceptada" class="btn btn-success">Marcar como aceptada</button>
+        }
+        @if ((bool)(ViewBag.PuedeCancelar ?? false))
+        {
+            <button type="submit" name="accion" value="Cancelar" class="btn btn-outline-secondary">Cancelar cotización</button>
+        }
+    </form>
+}
+
 @if (ViewBag.Avisos is List<string> avisos && avisos.Count > 0)
 {
     <div class="alert alert-warning">
@@ -71,7 +113,7 @@
                 <th class="text-end">Importe neto</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody data-list-pagination data-pagination-label="productos de la cotización">
         @foreach (var linea in Model.Detalles)
         {
             <tr>
@@ -188,7 +230,7 @@
 
     <section class="quote-print-signature">
         <div>
-            <strong>Cotización aprobada</strong>
+            <strong>Estado: @Model.Estado</strong>
             <span>Nombre y firma del cliente</span>
         </div>
         <div>

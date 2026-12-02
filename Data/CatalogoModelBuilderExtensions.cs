@@ -8,6 +8,8 @@ public static class CatalogoModelBuilderExtensions
     {
         modelBuilder.ApplyConfiguration(new FamiliaProductoConfiguration());
         modelBuilder.ApplyConfiguration(new SubfamiliaProductoConfiguration());
+        modelBuilder.ApplyConfiguration(new GrupoCultivoConfiguration());
+        modelBuilder.ApplyConfiguration(new CultivoConfiguration());
         modelBuilder.ApplyConfiguration(new ProductoConfiguration());
         modelBuilder.ApplyConfiguration(new ClienteConfiguration());
         modelBuilder.ApplyConfiguration(new CotizacionConfiguration());

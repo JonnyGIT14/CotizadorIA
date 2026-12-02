@@ -12,69 +12,73 @@
 
 <form asp-action="@(editando ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="card card-body">
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <p class="form-text mb-3">Los campos marcados con * son obligatorios.</p>
     <input asp-for="Id" type="hidden" />
     <div class="row g-3">
         <div class="col-md-4">
-            <label asp-for="CodigoCatalogo" class="form-label">SKU / código</label>
-            <input asp-for="CodigoCatalogo" class="form-control" />
+            <label asp-for="CodigoCatalogo" class="form-label">SKU / código*</label>
+            <input asp-for="CodigoCatalogo" class="form-control" maxlength="50" />
             <span asp-validation-for="CodigoCatalogo" class="text-danger"></span>
         </div>
         <div class="col-md-8">
-            <label asp-for="Descripcion" class="form-label">Descripción</label>
-            <input asp-for="Descripcion" class="form-control" />
+            <label asp-for="Descripcion" class="form-label">Descripción*</label>
+            <input asp-for="Descripcion" class="form-control" maxlength="500" />
             <span asp-validation-for="Descripcion" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Familia" class="form-label">Familia</label>
-            <input asp-for="Familia" class="form-control" />
+            <label asp-for="Familia" class="form-label">Familia*</label>
+            <input asp-for="Familia" class="form-control" maxlength="120" />
             <span asp-validation-for="Familia" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Subfamilia" class="form-label">Subfamilia</label>
-            <input asp-for="Subfamilia" class="form-control" />
+            <label asp-for="Subfamilia" class="form-label">Subfamilia*</label>
+            <input asp-for="Subfamilia" class="form-control" maxlength="160" />
             <span asp-validation-for="Subfamilia" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Clasificacion" class="form-label">Clasificación</label>
-            <input asp-for="Clasificacion" class="form-control" />
+            <label asp-for="Clasificacion" class="form-label">Clasificación*</label>
+            <input asp-for="Clasificacion" class="form-control" maxlength="100" />
             <span asp-validation-for="Clasificacion" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Unidad" class="form-label">Unidad</label>
-            <input asp-for="Unidad" class="form-control" />
+            <label asp-for="Unidad" class="form-label">Unidad*</label>
+            <input asp-for="Unidad" class="form-control" maxlength="20" />
             <span asp-validation-for="Unidad" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="PrecioLista" class="form-label">Precio de lista (USD)</label>
-            <input asp-for="PrecioLista" class="form-control" type="number" min="0" step="0.0001" />
+            <label asp-for="PrecioLista" class="form-label">Precio de lista (USD)*</label>
+            <input asp-for="PrecioLista" class="form-control" type="number" min="0" max="999999999999" step="0.0001" required />
             <span asp-validation-for="PrecioLista" class="text-danger"></span>
         </div>
         <div class="col-md-4">
             <label asp-for="SemanasEntrega" class="form-label">Semanas de entrega</label>
-            <input asp-for="SemanasEntrega" class="form-control" type="number" min="0" step="0.01" />
+            <input asp-for="SemanasEntrega" class="form-control" type="number" min="0" max="10000" step="0.01" />
             <span asp-validation-for="SemanasEntrega" class="text-danger"></span>
         </div>
         <div class="col-md-4">
             <label asp-for="CantidadMinima" class="form-label">Cantidad mínima</label>
-            <input asp-for="CantidadMinima" class="form-control" type="number" min="0" step="0.001" />
+            <input asp-for="CantidadMinima" class="form-control" type="number" min="0" max="100000000" step="0.001" />
             <span asp-validation-for="CantidadMinima" class="text-danger"></span>
         </div>
         <div class="col-md-4">
             <label asp-for="CantidadMinimaTexto" class="form-label">Mínimo mostrado (opcional)</label>
-            <input asp-for="CantidadMinimaTexto" class="form-control" />
+            <input asp-for="CantidadMinimaTexto" class="form-control" maxlength="100" />
             <span asp-validation-for="CantidadMinimaTexto" class="text-danger"></span>
         </div>
         <div class="col-md-4">
             <label asp-for="Calibre" class="form-label">Calibre</label>
-            <input asp-for="Calibre" class="form-control" />
+            <input asp-for="Calibre" class="form-control" maxlength="100" />
+            <span asp-validation-for="Calibre" class="text-danger"></span>
         </div>
         <div class="col-md-4">
             <label asp-for="Caudal" class="form-label">Caudal</label>
-            <input asp-for="Caudal" class="form-control" />
+            <input asp-for="Caudal" class="form-control" maxlength="100" />
+            <span asp-validation-for="Caudal" class="text-danger"></span>
         </div>
         <div class="col-md-4">
             <label asp-for="Espaciamiento" class="form-label">Espaciamiento</label>
-            <input asp-for="Espaciamiento" class="form-control" />
+            <input asp-for="Espaciamiento" class="form-control" maxlength="100" />
+            <span asp-validation-for="Espaciamiento" class="text-danger"></span>
         </div>
         @if (editando)
         {

@@ -25,6 +25,9 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<PasswordHashService>();
+builder.Services.AddScoped<CotizacionWorkflow>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 options.UseNpgsql(

@@ -30,6 +30,32 @@ public class SubfamiliaProductoConfiguration : IEntityTypeConfiguration<Subfamil
     }
 }
 
+public class GrupoCultivoConfiguration : IEntityTypeConfiguration<GrupoCultivo>
+{
+    public void Configure(EntityTypeBuilder<GrupoCultivo> builder)
+    {
+        builder.ToTable("GruposCultivo");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Nombre).HasMaxLength(100).IsRequired();
+        builder.HasIndex(x => x.Nombre).IsUnique();
+    }
+}
+
+public class CultivoConfiguration : IEntityTypeConfiguration<Cultivo>
+{
+    public void Configure(EntityTypeBuilder<Cultivo> builder)
+    {
+        builder.ToTable("Cultivos");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Nombre).HasMaxLength(100).IsRequired();
+        builder.HasIndex(x => new { x.Nombre, x.GrupoCultivoId }).IsUnique();
+        builder.HasOne(x => x.Grupo)
+            .WithMany(x => x.Cultivos)
+            .HasForeignKey(x => x.GrupoCultivoId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 public class ProductoConfiguration : IEntityTypeConfiguration<Producto>
 {
     public void Configure(EntityTypeBuilder<Producto> builder)
