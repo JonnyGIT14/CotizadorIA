@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CotizadorIA.Controllers;
 
-[Authorize(Roles = "Administrador,Analista de Precios")]
+[Authorize(Roles = "Administrador")]
 public class ClienteController : Controller
 {
     private readonly ClienteData _clienteData;
@@ -24,6 +24,7 @@ public class ClienteController : Controller
     [HttpGet]
     public IActionResult Create()
     {
+        CargarZonas();
         return View("Form", new ClienteFormViewModel());
     }
 
@@ -31,8 +32,10 @@ public class ClienteController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ClienteFormViewModel model, CancellationToken cancellationToken)
     {
+        ValidarZona(model);
         if (!ModelState.IsValid)
         {
+            CargarZonas();
             return View("Form", model);
         }
 
@@ -45,6 +48,7 @@ public class ClienteController : Controller
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(nameof(model.CodigoSap), ex.Message);
+            CargarZonas();
             return View("Form", model);
         }
     }
@@ -53,6 +57,7 @@ public class ClienteController : Controller
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         var cliente = await _clienteData.ObtenerClienteAsync(id, cancellationToken);
+        CargarZonas();
         return cliente is null ? NotFound() : View("Form", Mapear(cliente));
     }
 
@@ -65,8 +70,10 @@ public class ClienteController : Controller
             return BadRequest();
         }
 
+        ValidarZona(model);
         if (!ModelState.IsValid)
         {
+            CargarZonas();
             return View("Form", model);
         }
 
@@ -84,6 +91,7 @@ public class ClienteController : Controller
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(nameof(model.CodigoSap), ex.Message);
+            CargarZonas();
             return View("Form", model);
         }
     }
@@ -94,6 +102,7 @@ public class ClienteController : Controller
         {
             Id = model.Id,
             Nombre = model.Nombre,
+            Zona = model.Zona,
             Categoria = model.Categoria,
             CodigoSap = model.CodigoSap,
             FactorGeneral = model.FactorGeneral,
@@ -112,6 +121,7 @@ public class ClienteController : Controller
         {
             Id = cliente.Id,
             Nombre = cliente.Nombre,
+            Zona = cliente.Zona ?? string.Empty,
             Categoria = cliente.Categoria,
             CodigoSap = cliente.CodigoSap,
             FactorGeneral = cliente.FactorGeneral,
@@ -122,5 +132,18 @@ public class ClienteController : Controller
             Apellido = cliente.Apellido,
             Activo = cliente.Activo
         };
+    }
+
+    private void CargarZonas()
+    {
+        ViewBag.Zonas = ZonaCatalogo.Disponibles;
+    }
+
+    private void ValidarZona(ClienteFormViewModel model)
+    {
+        if (!ZonaCatalogo.Disponibles.Contains(model.Zona, StringComparer.Ordinal))
+        {
+            ModelState.AddModelError(nameof(model.Zona), "Selecciona una zona válida.");
+        }
     }
 }

@@ -1,35 +1,39 @@
 @model IReadOnlyList<CotizadorIA.Models.Cliente>
 @{
-    ViewData["Title"] = "Clientes";
+    ViewData["Title"] = T["Clientes"];
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h1 class="h2 mb-1">Clientes</h1>
-        <p class="text-muted mb-0">Administra clientes y factores comerciales.</p>
+        <h1 class="h2 mb-1">@T["Clientes"]</h1>
+        <p class="text-muted mb-0">@T["Administra clientes y factores comerciales."]</p>
     </div>
-    <a asp-action="Create" class="btn btn-primary">Nuevo cliente</a>
+    <div class="d-flex gap-2">
+        <a asp-controller="Importacion" asp-action="Cargar" asp-route-entidad="Cliente" class="btn btn-outline-primary">@T["Importar Excel"]</a>
+        <a asp-action="Create" class="btn btn-primary">@T["Nuevo cliente"]</a>
+    </div>
 </div>
 
 @if (TempData["SuccessMessage"] is string mensaje)
 {
-    <div class="alert alert-success">@mensaje</div>
+    <div class="alert alert-success" role="status">@T[mensaje]</div>
 }
 
 <div class="table-responsive card">
     <table class="table table-hover align-middle mb-0">
         <thead class="table-light">
             <tr>
-                <th>Cliente</th>
-                <th>Código SAP</th>
-                <th>Categoría</th>
-                <th>Factor general</th>
-                <th>Factor Streamline</th>
-                <th>Estado</th>
+                <th>@T["Cliente"]</th>
+                <th>@T["Zona"]</th>
+                <th>@T["Código SAP"]</th>
+                <th>@T["Categoría"]</th>
+                <th>@T["Factor general"]</th>
+                <th>@T["Factor Streamline"]</th>
+                <th>@T["Estado"]</th>
                 <th></th>
             </tr>
         </thead>
-        <tbody data-list-pagination data-pagination-label="clientes">
+        <tbody data-list-pagination data-pagination-label="@T["Clientes"]">
         @foreach (var cliente in Model)
         {
             <tr>
@@ -40,23 +44,24 @@
                         <div class="small text-muted">@cliente.Direccion</div>
                     }
                 </td>
+                <td>@(cliente.Zona ?? T["Sin zona"].Value)</td>
                 <td>@(cliente.CodigoSap ?? "—")</td>
-                <td>@(cliente.Categoria?.ToString() ?? "Sin categoría")</td>
+                <td>@T[cliente.Categoria?.ToString() ?? "Sin categoría"]</td>
                 <td>@(cliente.FactorGeneral?.ToString("P2") ?? "—")</td>
                 <td>@(cliente.FactorStreamline?.ToString("P2") ?? "—")</td>
                 <td>
                     <span class="badge @(cliente.Activo ? "text-bg-success" : "text-bg-secondary")">
-                        @(cliente.Activo ? "Activo" : "Inactivo")
+                        @(cliente.Activo ? T["Activo"] : T["Inactivo"])
                     </span>
                 </td>
                 <td class="text-end">
-                    <a asp-action="Edit" asp-route-id="@cliente.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                    <a asp-action="Edit" asp-route-id="@cliente.Id" class="btn btn-sm btn-outline-primary">@T["Editar"]</a>
                 </td>
             </tr>
         }
         @if (Model.Count == 0)
         {
-            <tr data-pagination-empty><td colspan="7" class="text-center text-muted py-4">Aún no hay clientes registrados.</td></tr>
+            <tr data-pagination-empty><td colspan="8" class="text-center text-muted py-4">@T["Aún no hay clientes registrados."]</td></tr>
         }
         </tbody>
     </table>

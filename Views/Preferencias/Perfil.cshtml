@@ -1,0 +1,51 @@
+@model CotizadorIA.Models.PerfilViewModel
+@{
+    ViewData["Title"] = T["Mi perfil"];
+}
+
+<section class="profile-page" aria-labelledby="profile-title">
+    <h1 id="profile-title" class="h2 mb-4">@T["Mi perfil"]</h1>
+    <div class="card shadow-sm">
+        <dl class="row card-body mb-0">
+            <dt class="col-sm-4">@T["Nombre completo"]</dt>
+            <dd class="col-sm-8">@Model.NombreCompleto</dd>
+
+            <dt class="col-sm-4">@T["Usuario"]</dt>
+            <dd class="col-sm-8">@Model.Usuario</dd>
+
+            <dt class="col-sm-4">@T["Correo electrónico"]</dt>
+            <dd class="col-sm-8">@Model.Email</dd>
+
+            <dt class="col-sm-4">@T["Rol"]</dt>
+            <dd class="col-sm-8">@T[Model.Rol]</dd>
+
+            <dt class="col-sm-4">@T["Fecha de creación"]</dt>
+            <dd class="col-sm-8"><time datetime="@Model.FechaCreacion.ToString("O")">@Model.FechaCreacion.ToLocalTime().ToString("g")</time></dd>
+
+            <dt class="col-sm-4">@T["Último acceso"]</dt>
+            <dd class="col-sm-8">
+                @if (Model.FechaUltimoAcceso.HasValue)
+                {
+                    <time datetime="@Model.FechaUltimoAcceso.Value.ToString("O")">@Model.FechaUltimoAcceso.Value.ToLocalTime().ToString("g")</time>
+                }
+                else
+                {
+                    @T["No disponible"]
+                }
+            </dd>
+
+            <dt class="col-sm-4">@T["Idioma"]</dt>
+            <dd class="col-sm-8">@T[Model.IdiomaPreferido == "en-US" ? "English" : "Español"]</dd>
+
+            <dt class="col-sm-4">@T["Tema"]</dt>
+            <dd class="col-sm-8">
+                @T[Model.TemaPreferido switch
+                {
+                    "light" => "Claro",
+                    "dark" => "Oscuro",
+                    _ => "Automático"
+                }]
+            </dd>
+        </dl>
+    </div>
+</section>

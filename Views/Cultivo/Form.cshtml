@@ -1,13 +1,13 @@
 @model CotizadorIA.Models.CultivoFormViewModel
 @{
     var editando = Model.Id > 0;
-    ViewData["Title"] = editando ? "Editar cultivo" : "Nuevo cultivo";
+    ViewData["Title"] = editando ? T["Editar cultivo"] : T["Nuevo cultivo"];
 }
 
 <div class="mb-4">
-    <a asp-action="Index" class="text-decoration-none">&larr; Volver a cultivos</a>
-    <h1 class="h2 mt-2">@(editando ? "Editar cultivo" : "Nuevo cultivo")</h1>
-    <p class="text-muted">El grupo se crea automáticamente si todavía no está registrado.</p>
+    <a asp-action="Index" class="text-decoration-none" data-history-back>&larr; @T["Volver"] @T["Cultivos"]</a>
+    <h1 class="h2 mt-2">@(editando ? T["Editar cultivo"] : T["Nuevo cultivo"])</h1>
+    <p class="text-muted">@T["El grupo se crea automáticamente si todavía no está registrado."]</p>
 </div>
 
 <form asp-action="@(editando ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="card card-body">
@@ -15,13 +15,15 @@
     <input asp-for="Id" type="hidden" />
     <div class="row g-3">
         <div class="col-md-6">
-            <label asp-for="Nombre" class="form-label">Cultivo*</label>
-            <input asp-for="Nombre" class="form-control" maxlength="100" />
+            <label asp-for="Nombre" class="form-label">@T["Cultivo"]*</label>
+            <input asp-for="Nombre" class="form-control" maxlength="100"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Cultivo"].Value)" />
             <span asp-validation-for="Nombre" class="text-danger"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="Grupo" class="form-label">Grupo*</label>
-            <input asp-for="Grupo" class="form-control" maxlength="100" />
+            <label asp-for="Grupo" class="form-label">@T["Grupo"]*</label>
+            <input asp-for="Grupo" class="form-control" maxlength="100"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Grupo"].Value)" />
             <span asp-validation-for="Grupo" class="text-danger"></span>
         </div>
         @if (editando)
@@ -29,14 +31,14 @@
             <div class="col-12">
                 <div class="form-check">
                     <input asp-for="Activo" class="form-check-input" />
-                    <label asp-for="Activo" class="form-check-label">Cultivo activo</label>
+                    <label asp-for="Activo" class="form-check-label">@T["Cultivo activo"]</label>
                 </div>
             </div>
         }
     </div>
     <div class="d-flex gap-2 mt-4">
-        <button type="submit" class="btn btn-primary">Guardar</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">@T["Guardar"]</button>
+        <a asp-action="Index" class="btn btn-outline-secondary" data-history-back>@T["Cancelar"]</a>
     </div>
 </form>
 

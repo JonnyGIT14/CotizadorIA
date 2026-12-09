@@ -1,57 +1,246 @@
-@model IReadOnlyList<CotizadorIA.Models.Cotizacion>
+@model CotizadorIA.Models.CotizacionIndexViewModel
 @{
-    ViewData["Title"] = "Cotizaciones";
+    ViewData["Title"] = T["Cotizaciones"];
+    ViewData["UseFluidContainer"] = true;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h1 class="h2 mb-1">Cotizaciones</h1>
-        <p class="text-muted mb-0">Consulta y crea cotizaciones comerciales.</p>
+        <h1 class="h2 mb-1">@T["Cotizaciones"]</h1>
+        <p class="text-muted mb-0">@T["Consulta y crea cotizaciones comerciales."]</p>
     </div>
-    <a asp-action="Create" class="btn btn-primary">Nueva cotización</a>
+    <a asp-action="Create" class="btn btn-primary">@T["Nueva cotización"]</a>
 </div>
 
 @if (TempData["SuccessMessage"] is string mensaje)
 {
-    <div class="alert alert-success">@mensaje</div>
+    <div class="alert alert-success" role="status">@T[mensaje]</div>
 }
 @if (TempData["ErrorMessage"] is string error)
 {
-    <div class="alert alert-danger">@error</div>
+    <div class="alert alert-danger" role="alert">@T[error]</div>
+}
+@if (ViewBag.Avisos is List<string> avisos && avisos.Count > 0)
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>@T["Consideraciones comerciales"]</strong>
+        <ul class="mb-0 mt-2">
+            @foreach (var aviso in avisos)
+            {
+                <li>@T[aviso]</li>
+            }
+        </ul>
+    </div>
 }
 
+<form asp-action="Index" method="get" id="cotizacion-filters" class="card card-body mb-3">
+    <div asp-validation-summary="All" class="text-danger mb-2"></div>
+    <div class="row g-2 align-items-end">
+        @if (Model.MostrarFiltroUsuarios)
+        {
+            <div class="col-md-6 col-xl-3">
+                <label for="usuario" class="form-label">@T["Filtrar por usuario"]</label>
+                <input id="usuario"
+                       name="usuario"
+                       type="search"
+                       class="form-control"
+                       value="@Model.BusquedaUsuario"
+                       list="usuarios-disponibles"
+                       placeholder="@T["Escribe nombre o correo electrónico"]"
+                       autocomplete="off" />
+                <datalist id="usuarios-disponibles">
+                    @foreach (var usuario in Model.Usuarios)
+                    {
+                        <option value="@usuario.NombreCompleto" label="@usuario.Email"></option>
+                        <option value="@usuario.Email" label="@usuario.NombreCompleto"></option>
+                    }
+                </datalist>
+            </div>
+        }
+        <div class="col-md-4 col-xl-2">
+            <label for="sku" class="form-label">@T["SKU / código"]</label>
+            <input id="sku"
+                   name="sku"
+                   type="search"
+                   class="form-control"
+                   value="@Model.BusquedaSku"
+                   placeholder="@T["Buscar por SKU"]"
+                   list="skus-disponibles"
+                   autocomplete="off" />
+            <datalist id="skus-disponibles">
+                @foreach (var sku in Model.SkusDisponibles)
+                {
+                    <option value="@sku"></option>
+                }
+            </datalist>
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <label for="cultivo" class="form-label">@T["Cultivo"]</label>
+            <select id="cultivo" name="cultivo" class="form-select">
+                <option value="">@T["Todos"]</option>
+                @foreach (var cultivo in Model.CultivosDisponibles)
+                {
+                    if (Model.BusquedaCultivo == cultivo)
+                    {
+                        <option value="@cultivo" selected>@cultivo</option>
+                    }
+                    else
+                    {
+                        <option value="@cultivo">@cultivo</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <label for="cliente" class="form-label">@T["Cliente"]</label>
+            <select id="cliente" name="cliente" class="form-select">
+                <option value="">@T["Todos"]</option>
+                @foreach (var cliente in Model.ClientesDisponibles)
+                {
+                    if (Model.BusquedaCliente == cliente)
+                    {
+                        <option value="@cliente" selected>@cliente</option>
+                    }
+                    else
+                    {
+                        <option value="@cliente">@cliente</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <label for="zona" class="form-label">@T["Zona"]</label>
+            <select id="zona" name="zona" class="form-select">
+                <option value="">@T["Todas"]</option>
+                @foreach (var zona in Model.Zonas)
+                {
+                    if (Model.ZonaSeleccionada == zona)
+                    {
+                        <option value="@zona" selected>@zona</option>
+                    }
+                    else
+                    {
+                        <option value="@zona">@zona</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <label for="fechaDesde" class="form-label">@T["Fecha desde"]</label>
+            <input id="fechaDesde"
+                   name="fechaDesde"
+                   type="date"
+                   class="form-control"
+                   value="@Model.FechaDesde?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <label for="fechaHasta" class="form-label">@T["Fecha hasta"]</label>
+            <input id="fechaHasta"
+                   name="fechaHasta"
+                   type="date"
+                   class="form-control"
+                   value="@Model.FechaHasta?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-auto">
+            <a asp-action="Index" class="btn btn-outline-secondary">@T["Limpiar"]</a>
+        </div>
+        @if (Model.PuedeExportarExcel)
+        {
+            <div class="col-auto">
+                <a asp-action="Exportar"
+                   asp-route-usuario="@Model.BusquedaUsuario"
+                   asp-route-sku="@Model.BusquedaSku"
+                   asp-route-cultivo="@Model.BusquedaCultivo"
+                   asp-route-cliente="@Model.BusquedaCliente"
+                   asp-route-zona="@Model.ZonaSeleccionada"
+                   asp-route-fechaDesde="@(Model.FechaDesde?.ToString("yyyy-MM-dd"))"
+                   asp-route-fechaHasta="@(Model.FechaHasta?.ToString("yyyy-MM-dd"))"
+                   class="btn btn-success">
+                    @T["Exportar a Excel"]
+                </a>
+            </div>
+        }
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.BusquedaUsuario) && Model.UsuariosCoincidentes > 1)
+    {
+        <small class="text-muted mt-2">
+            @string.Format(T["La búsqueda coincide con {0} usuarios; se muestran las cotizaciones de todos ellos."].Value, Model.UsuariosCoincidentes)
+        </small>
+    }
+</form>
+
 <div class="table-responsive card">
-    <table class="table table-hover align-middle mb-0">
+    <table class="cotizacion-list-table table table-hover align-middle mb-0">
         <thead class="table-light">
             <tr>
-                <th>Folio</th>
-                <th>Cliente</th>
-                <th>Vendedor</th>
-                <th>Fecha</th>
-                <th>Estado</th>
-                <th class="text-end">Total (USD)</th>
+                <th>@T["Folio"]</th>
+                <th>@T["Zona"]</th>
+                <th>@T["Cliente"]</th>
+                <th>@T["Vendedor"]</th>
+                <th>@T["Fecha"]</th>
+                <th>@T["Cultivo"]</th>
+                <th>@T["Grupo de cultivo"]</th>
+                <th>@T["Familia de producto"]</th>
+                <th>@T["SKU / código"]</th>
+                <th>@T["Descripción"]</th>
+                <th class="text-end">@T["QTY"]</th>
+                <th class="text-end">@T["PU"]</th>
+                <th class="text-end">@T["Descuento"]</th>
+                <th class="text-end">@T["Total (USD)"]</th>
                 <th></th>
             </tr>
         </thead>
-        <tbody data-list-pagination data-pagination-label="cotizaciones">
-        @foreach (var cotizacion in Model)
+        <tbody data-list-pagination data-pagination-label="@T["Cotizaciones"]">
+        @foreach (var linea in Model.Lineas)
         {
             <tr>
-                <td class="text-nowrap">@cotizacion.Folio</td>
-                <td>@cotizacion.NombreCliente</td>
-                <td>@cotizacion.NombreVendedor</td>
-                <td>@cotizacion.FechaCotizacion.ToString("d")</td>
-                <td><span class="badge text-bg-secondary">@cotizacion.Estado</span></td>
-                <td class="text-end">@cotizacion.Total.ToString("N2")</td>
+                <td class="text-nowrap">@linea.Folio</td>
+                <td>@linea.Zona</td>
+                <td>@linea.Cliente</td>
+                <td>@linea.Vendedor</td>
+                <td class="text-nowrap">@linea.Fecha.ToString("d")</td>
+                <td>@linea.Cultivo</td>
+                <td>@linea.GrupoCultivo</td>
+                <td>@linea.FamiliaProducto</td>
+                <td class="text-nowrap">@linea.Sku</td>
+                <td>@linea.Descripcion</td>
+                <td class="text-end">@linea.Cantidad.ToString("N3")</td>
+                <td class="text-end">@linea.PrecioUnitario.ToString("N2")</td>
+                <td class="text-end">@linea.Descuento.ToString("N2")%</td>
+                <td class="text-end">@linea.Total.ToString("N2")</td>
                 <td class="text-end">
-                    <a asp-action="Details" asp-route-id="@cotizacion.Id" class="btn btn-sm btn-outline-primary">Ver</a>
+                    <a asp-action="Details" asp-route-id="@linea.CotizacionId" class="btn btn-sm btn-outline-primary">@T["Ver"]</a>
                 </td>
             </tr>
         }
-        @if (Model.Count == 0)
+        @if (Model.Lineas.Count == 0)
         {
-            <tr data-pagination-empty><td colspan="7" class="text-center text-muted py-4">Aún no hay cotizaciones.</td></tr>
+            <tr data-pagination-empty>
+                <td colspan="16" class="text-center text-muted py-4">
+                    @T["No se encontraron cotizaciones o productos con los filtros seleccionados."]
+                </td>
+            </tr>
         }
         </tbody>
     </table>
 </div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.getElementById("cotizacion-filters");
+            if (!form) {
+                return;
+            }
+
+            const aplicarFiltros = () => form.requestSubmit();
+            form.querySelectorAll('select, input[type="date"]').forEach((control) => {
+                control.addEventListener("change", aplicarFiltros);
+            });
+            form.querySelectorAll('input[type="search"]').forEach((control) => {
+                control.addEventListener("change", aplicarFiltros);
+                control.addEventListener("search", aplicarFiltros);
+            });
+        })();
+    </script>
+}

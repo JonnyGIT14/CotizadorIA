@@ -14,7 +14,7 @@ public class InputValidationTests
             Descripcion = "Filtro 16 mm, 1/2",
             Unidad = "PZA",
             Familia = "Riego",
-            Subfamilia = "Cinta",
+            SubfamiliaProductoId = 1,
             Calibre = "1/2",
             Caudal = "1.6 l/min",
             Espaciamiento = "20-30 cm",
@@ -27,6 +27,12 @@ public class InputValidationTests
 
         Assert.Empty(Validar(model));
 
+        model.SubfamiliaProductoId = 0;
+        Assert.Contains(
+            Validar(model),
+            error => error.MemberNames.Contains(nameof(model.SubfamiliaProductoId)));
+
+        model.SubfamiliaProductoId = 1;
         model.CodigoCatalogo = "SKU/123";
         Assert.Contains(Validar(model), error => error.MemberNames.Contains(nameof(model.CodigoCatalogo)));
 
@@ -57,6 +63,7 @@ public class InputValidationTests
         {
             Nombre = "Agro 3D S.A. de C.V.",
             Categoria = Enum.GetValues<CategoriaCliente>()[0],
+            Zona = "Norte",
             CodigoSap = "SAP-001_4",
             FactorGeneral = 0.5m,
             Direccion = "Av. 5 de Mayo #10",

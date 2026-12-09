@@ -98,6 +98,7 @@ Su propósito es facilitar la administración de productos, clientes y cotizacio
 - Gestionar productos.
 - Administrar clientes.
 - Generar cotizaciones.
+- Asignar una zona al cliente (inicialmente Norte, Sur o Centro) y consultar cotizaciones en una tabla por producto con filtros por usuario, SKU, cultivo, cliente, zona y fecha, con exportación a Excel de todos los resultados filtrados.
 - Almacenar información en una base de datos PostgreSQL.
 - Integrar asistencia basada en IA para recomendaciones de materiales.
 
@@ -180,7 +181,7 @@ CotizadorIA
 - [ ] CRUD Productos
 - [ ] CRUD Clientes
 - [ ] Gestión de Cotizaciones
-- [ ] Integración IA
+- [x] Asistente local de análisis y chat contextual de cotizaciones
 
 ---
 
@@ -198,7 +199,43 @@ La suite cubre el hash y la verificación de contraseñas, además de reglas de 
 
 ## Flujo de cotizaciones
 
-Los ejecutivos comerciales consultan sus propias cotizaciones; gerentes comerciales y administradores pueden consultar todas. El flujo es **Borrador → Pendiente de aprobación → Aprobada o Rechazada**; las aprobadas pueden marcarse como **Enviada** y luego **Aceptada**. Las cotizaciones no aceptadas pueden cancelarse conforme a los permisos del usuario.
+Los administradores, Customer Services, gerentes comerciales y ejecutivos comerciales pueden crear cotizaciones, consultar el histórico de todos los usuarios, ver detalles, filtrar y exportar a Excel. Customer Services, gerentes y ejecutivos solo tienen disponibles **Inicio** y **Cotizaciones**; las secciones de clientes, productos, cultivos y usuarios son exclusivas de los administradores. Las cotizaciones no requieren aprobación y se consideran aceptadas al crearlas.
+
+---
+
+## Navegación contextual
+
+Los enlaces y formularios conservan la pantalla de origen mediante una URL de retorno local. Al volver o completar una operación, se restaura esa pantalla con sus filtros, búsqueda y paginación; si no hay un origen válido, se usa la página principal del módulo. Los flujos de importación mantienen su paso actual y no aceptan destinos externos.
+
+---
+
+## Asistente local de cotizaciones con Ollama
+
+La funcionalidad de análisis y chat utiliza Ollama localmente, sin una API pagada ni envío de información a terceros.
+
+### Requisitos
+
+1. Instalar Ollama en la máquina donde se ejecuta el sistema.
+2. Descargar el modelo configurado:
+
+```powershell
+ollama pull qwen3:4b
+```
+
+3. Confirmar que Ollama está disponible en `http://localhost:11434`.
+
+La configuración predeterminada está en `Ollama` dentro de `appsettings.json`:
+
+```json
+"Ollama": {
+  "Enabled": true,
+  "BaseUrl": "http://localhost:11434",
+  "Model": "qwen3:4b",
+  "TimeoutSeconds": 60
+}
+```
+
+Si Ollama no está disponible, el análisis de cotizaciones usa automáticamente reglas locales de respaldo. El chat muestra un mensaje controlado y no modifica la cotización.
 
 ---
 

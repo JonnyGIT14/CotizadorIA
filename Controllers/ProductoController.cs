@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CotizadorIA.Controllers;
 
-[Authorize(Roles = "Administrador,Analista de Precios")]
+[Authorize(Roles = "Administrador")]
 public class ProductoController : Controller
 {
     private readonly ProductoData _productoData;
@@ -25,9 +25,11 @@ public class ProductoController : Controller
     }
 
     [HttpGet]
-    public IActionResult Create()
+    public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
-        return View("Form", new ProductoFormViewModel());
+        var model = new ProductoFormViewModel();
+        await CargarSubfamiliasAsync(model, cancellationToken);
+        return View("Form", model);
     }
 
     [HttpPost]
@@ -36,13 +38,24 @@ public class ProductoController : Controller
     {
         if (!ModelState.IsValid)
         {
+            await CargarSubfamiliasAsync(model, cancellationToken);
+            return View("Form", model);
+        }
+
+        if (!await _context.SubfamiliasProducto.AnyAsync(
+                x => x.Id == model.SubfamiliaProductoId,
+                cancellationToken))
+        {
+            ModelState.AddModelError(
+                nameof(model.SubfamiliaProductoId),
+                "Selecciona una subfamilia existente.");
+            await CargarSubfamiliasAsync(model, cancellationToken);
             return View("Form", model);
         }
 
         try
         {
             var producto = Mapear(model);
-            producto.SubfamiliaProductoId = await ResolverSubfamiliaAsync(model, cancellationToken);
             await _productoData.CrearProductoAsync(producto, cancellationToken);
             TempData["SuccessMessage"] = "Producto creado correctamente.";
             return RedirectToAction(nameof(Index));
@@ -50,6 +63,7 @@ public class ProductoController : Controller
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(nameof(model.CodigoCatalogo), ex.Message);
+            await CargarSubfamiliasAsync(model, cancellationToken);
             return View("Form", model);
         }
     }
@@ -58,7 +72,14 @@ public class ProductoController : Controller
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         var producto = await _productoData.ObtenerProductoAsync(id, cancellationToken);
-        return producto is null ? NotFound() : View("Form", Mapear(producto));
+        if (producto is null)
+        {
+            return NotFound();
+        }
+
+        var model = Mapear(producto);
+        await CargarSubfamiliasAsync(model, cancellationToken);
+        return View("Form", model);
     }
 
     [HttpPost]
@@ -72,13 +93,24 @@ public class ProductoController : Controller
 
         if (!ModelState.IsValid)
         {
+            await CargarSubfamiliasAsync(model, cancellationToken);
+            return View("Form", model);
+        }
+
+        if (!await _context.SubfamiliasProducto.AnyAsync(
+                x => x.Id == model.SubfamiliaProductoId,
+                cancellationToken))
+        {
+            ModelState.AddModelError(
+                nameof(model.SubfamiliaProductoId),
+                "Selecciona una subfamilia existente.");
+            await CargarSubfamiliasAsync(model, cancellationToken);
             return View("Form", model);
         }
 
         try
         {
             var producto = Mapear(model);
-            producto.SubfamiliaProductoId = await ResolverSubfamiliaAsync(model, cancellationToken);
             var actualizado = await _productoData.ActualizarProductoAsync(id, producto, cancellationToken);
             if (actualizado is null)
             {
@@ -91,42 +123,26 @@ public class ProductoController : Controller
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(nameof(model.CodigoCatalogo), ex.Message);
+            await CargarSubfamiliasAsync(model, cancellationToken);
             return View("Form", model);
         }
     }
 
-    private async Task<int> ResolverSubfamiliaAsync(
+    private async Task CargarSubfamiliasAsync(
         ProductoFormViewModel model,
         CancellationToken cancellationToken)
     {
-        var nombreFamilia = model.Familia.Trim();
-        var familia = await _context.FamiliasProducto
-            .FirstOrDefaultAsync(x => x.Nombre == nombreFamilia, cancellationToken);
+        var subfamilias = await _context.SubfamiliasProducto
+            .AsNoTracking()
+            .Include(x => x.Familia)
+            .OrderBy(x => x.Familia.Id)
+            .ThenBy(x => x.Nombre)
+            .ToListAsync(cancellationToken);
 
-        if (familia is null)
-        {
-            familia = new FamiliaProducto { Nombre = nombreFamilia };
-            _context.FamiliasProducto.Add(familia);
-            await _context.SaveChangesAsync(cancellationToken);
-        }
-
-        var nombreSubfamilia = model.Subfamilia.Trim();
-        var subfamilia = await _context.SubfamiliasProducto.FirstOrDefaultAsync(
-            x => x.FamiliaProductoId == familia.Id && x.Nombre == nombreSubfamilia,
-            cancellationToken);
-
-        if (subfamilia is null)
-        {
-            subfamilia = new SubfamiliaProducto
-            {
-                FamiliaProductoId = familia.Id,
-                Nombre = nombreSubfamilia
-            };
-            _context.SubfamiliasProducto.Add(subfamilia);
-            await _context.SaveChangesAsync(cancellationToken);
-        }
-
-        return subfamilia.Id;
+        ViewBag.Subfamilias = subfamilias;
+        model.Familia = subfamilias
+            .FirstOrDefault(x => x.Id == model.SubfamiliaProductoId)?
+            .Familia.Nombre ?? string.Empty;
     }
 
     private static Producto Mapear(ProductoFormViewModel model)
@@ -137,6 +153,7 @@ public class ProductoController : Controller
             CodigoCatalogo = model.CodigoCatalogo,
             Descripcion = model.Descripcion,
             Unidad = model.Unidad,
+            SubfamiliaProductoId = model.SubfamiliaProductoId,
             Calibre = model.Calibre,
             Caudal = model.Caudal,
             Espaciamiento = model.Espaciamiento,
@@ -162,7 +179,7 @@ public class ProductoController : Controller
                 : producto.Descripcion,
             Unidad = producto.Unidad,
             Familia = producto.Subfamilia.Familia.Nombre,
-            Subfamilia = producto.Subfamilia.Nombre,
+            SubfamiliaProductoId = producto.SubfamiliaProductoId,
             Calibre = producto.Calibre,
             Caudal = producto.Caudal,
             Espaciamiento = producto.Espaciamiento,

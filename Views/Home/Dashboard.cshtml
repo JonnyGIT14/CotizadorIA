@@ -1,36 +1,47 @@
 @{
-    ViewData["Title"] = "Inicio";
+    ViewData["Title"] = T["Inicio"];
+    var esAdministrador = User.IsInRole("Administrador");
 }
 
 <div class="py-4">
-    <h1 class="h2">Bienvenido a CotizadorIA</h1>
-    <p class="text-muted">Administra el catálogo y prepara cotizaciones comerciales.</p>
+    <h1 class="h2">@T["Bienvenido a CotizadorIA"]</h1>
+    @if (esAdministrador)
+    {
+        <p class="text-muted">@T["Administra el catálogo y prepara cotizaciones comerciales."]</p>
+    }
+    else
+    {
+        <p class="text-muted">@T["Consulta el histórico y prepara cotizaciones comerciales."]</p>
+    }
 </div>
 
 <div class="row g-3">
-    <div class="col-md-4">
-        <div class="card card-body h-100">
-            <h2 class="h5">Clientes</h2>
-            <p class="text-muted">Consulta clientes y mantén actualizados sus factores.</p>
-            <a asp-controller="Cliente" asp-action="Index" class="btn btn-outline-primary mt-auto">Administrar clientes</a>
-        </div>
+    @if (esAdministrador)
+    {
+        <div class="col-md-4">
+            <div class="card card-body h-100">
+                <h2 class="h5">@T["Clientes"]</h2>
+                <p class="text-muted">@T["Consulta clientes y mantén actualizados sus factores."]</p>
+                <a asp-controller="Cliente" asp-action="Index" class="btn btn-outline-primary mt-auto">@T["Administrar clientes"]</a>
+            </div>
 
-        <div class="mt-4">
-            <a asp-controller="Usuario" asp-action="CreateUser" class="btn btn-outline-secondary">Administrar usuarios</a>
+            <div class="mt-4">
+                <a asp-controller="Usuario" asp-action="CreateUser" class="btn btn-outline-secondary">@T["Administrar usuarios"]</a>
+            </div>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card card-body h-100">
-            <h2 class="h5">Productos</h2>
-            <p class="text-muted">Actualiza el catálogo, precios y clasificación.</p>
-            <a asp-controller="Producto" asp-action="Index" class="btn btn-outline-primary mt-auto">Administrar productos</a>
+        <div class="col-md-4">
+            <div class="card card-body h-100">
+                <h2 class="h5">@T["Productos"]</h2>
+                <p class="text-muted">@T["Actualiza el catálogo, precios y clasificación."]</p>
+                <a asp-controller="Producto" asp-action="Index" class="btn btn-outline-primary mt-auto">@T["Administrar productos"]</a>
+            </div>
         </div>
-    </div>
-    <div class="col-md-4">
+    }
+    <div class="@(esAdministrador ? "col-md-4" : "col-12")">
         <div class="card card-body h-100">
-            <h2 class="h5">Cotizaciones</h2>
-            <p class="text-muted">Calcula y guarda cotizaciones con sus reglas comerciales.</p>
-            <a asp-controller="Cotizacion" asp-action="Index" class="btn btn-primary mt-auto">Ver cotizaciones</a>
+            <h2 class="h5">@T["Cotizaciones"]</h2>
+            <p class="text-muted">@T["Calcula y guarda cotizaciones con sus reglas comerciales."]</p>
+            <a asp-controller="Cotizacion" asp-action="Index" class="btn btn-primary mt-auto">@T["Ver cotizaciones"]</a>
         </div>
     </div>
 </div>

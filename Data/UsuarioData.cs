@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using CotizadorIA.Models;
 using CotizadorIA.Services;
+using System.Security.Cryptography;
 
 namespace CotizadorIA.Data;
 
@@ -55,6 +56,28 @@ public class UsuarioData
             .OrderBy(x => x.Nombre)
             .ThenBy(x => x.ApellidoPaterno)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<int> HashearContrasenasLegacyAsync(CancellationToken cancellationToken = default)
+    {
+        var usuariosLegacy = await _context.Usuarios
+            .Where(x => !x.Password.StartsWith("PBKDF2-SHA256$"))
+            .ToListAsync(cancellationToken);
+
+        foreach (var usuario in usuariosLegacy)
+        {
+            var password = string.IsNullOrWhiteSpace(usuario.Password)
+                ? Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
+                : usuario.Password;
+            usuario.Password = _passwordHashService.Hash(password);
+        }
+
+        if (usuariosLegacy.Count > 0)
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+
+        return usuariosLegacy.Count;
     }
 
     public async Task<Usuario?> ObtenerUsuario(int id, CancellationToken cancellationToken = default)

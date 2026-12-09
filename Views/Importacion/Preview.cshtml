@@ -1,0 +1,91 @@
+@model CotizadorIA.Models.ImportacionResumenViewModel
+@{
+    ViewData["Title"] = T["Vista previa de importación"];
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <a asp-action="Historial" class="text-decoration-none" data-history-back>&larr; @T["Historial de importaciones"]</a>
+        <h1 class="h2 mt-2">@T["Vista previa de importación"]: @T[Model.Entidad]</h1>
+        <p class="text-muted mb-0">@Model.NombreArchivo · @Model.FechaCreacion.ToLocalTime().ToString("g")</p>
+    </div>
+    <a asp-action="Cargar" asp-route-entidad="@Model.Entidad" class="btn btn-outline-secondary">@T["Nueva importación"]</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string mensaje)
+{
+    <div class="alert alert-success" role="status">@T[mensaje]</div>
+}
+@if (TempData["ErrorMessage"] is string mensajeError)
+{
+    <div class="alert alert-danger" role="alert">@T[mensajeError]</div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg"><div class="card card-body"><span class="text-muted">@T["Nuevos"]</span><strong class="fs-4">@Model.Nuevos</strong></div></div>
+    <div class="col-6 col-lg"><div class="card card-body"><span class="text-muted">@T["A actualizar"]</span><strong class="fs-4">@Model.Actualizaciones</strong></div></div>
+    <div class="col-6 col-lg"><div class="card card-body"><span class="text-muted">@T["Advertencias"]</span><strong class="fs-4">@Model.Advertencias</strong></div></div>
+    <div class="col-6 col-lg"><div class="card card-body"><span class="text-muted">@T["Errores"]</span><strong class="fs-4 text-danger">@Model.Errores</strong></div></div>
+    <div class="col-6 col-lg"><div class="card card-body"><span class="text-muted">@T["Procesados"]</span><strong class="fs-4 text-success">@Model.Procesados</strong></div></div>
+</div>
+
+@if (Model.Errores > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        Existen registros con errores. Corrige todas las filas pendientes antes de guardar los cambios.
+    </div>
+}
+else if (Model.TienePendientesValidos)
+{
+    <form asp-action="Procesar" asp-route-id="@Model.Id" method="post" class="mb-3"
+          data-confirm-submit data-confirm-message="@T["¿Está seguro de continuar? Esta acción puede modificar información del sistema."]">
+        <button type="submit" class="btn btn-primary">@T["Procesar registros válidos"]</button>
+        <span class="text-muted ms-2">@T["Las filas con errores permanecerán pendientes."]</span>
+    </form>
+}
+else if (Model.Procesados > 0)
+{
+    <div class="alert alert-success" role="status">@T["El procesamiento de las filas válidas terminó. Puedes corregir los errores pendientes y volver a procesar."]</div>
+}
+
+<div class="table-responsive card">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr><th>@T["Fila Excel"]</th><th>@T["Estado"]</th><th>@T["Operación"]</th><th>@T["Resultado de validación"]</th><th></th></tr>
+        </thead>
+        <tbody data-list-pagination data-pagination-label="@T["Importaciones"]">
+        @foreach (var fila in Model.Filas)
+        {
+            <tr>
+                <td>@fila.NumeroFila</td>
+                <td>
+                    <span class="badge @(fila.Estado == "Error" ? "text-bg-danger" : fila.Estado == "Procesado" ? "text-bg-success" : "text-bg-primary")">@T[fila.Estado]</span>
+                </td>
+                <td>@fila.Operacion</td>
+                <td>
+                    @if (fila.Errores.Count > 0)
+                    {
+                        <ul class="mb-0 ps-3">
+                        @foreach (var error in fila.Errores)
+                        {
+                            <li><strong>@(error.NombreCampo.Length > 0 ? T[error.NombreCampo] : T["Registro"]):</strong> @T[error.Mensaje]</li>
+                        }
+                        </ul>
+                    }
+                    else
+                    {
+                        <span class="text-muted">@T["Sin errores"]</span>
+                    }
+                </td>
+                <td class="text-end text-nowrap">
+                    @if (fila.Estado == "Error")
+                    {
+                        <a asp-action="VerFila" asp-route-id="@Model.Id" asp-route-filaId="@fila.Id" class="btn btn-sm btn-outline-secondary">@T["Ver"]</a>
+                        <a asp-action="Corregir" asp-route-id="@Model.Id" asp-route-filaId="@fila.Id" class="btn btn-sm btn-outline-primary">@T["Corregir"]</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

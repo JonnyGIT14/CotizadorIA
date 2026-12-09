@@ -79,6 +79,30 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/j12115947/Documents/CotizadorIA/Views/Importacion/Cargar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0YWNpb25cQ2FyZ2FyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/j12115947/Documents/CotizadorIA/Views/Importacion/Corregir.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0YWNpb25cQ29ycmVnaXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/j12115947/Documents/CotizadorIA/Views/Importacion/Historial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0YWNpb25cSGlzdG9yaWFsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/j12115947/Documents/CotizadorIA/Views/Importacion/Mapear.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0YWNpb25cTWFwZWFyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/j12115947/Documents/CotizadorIA/Views/Importacion/Preview.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0YWNpb25cUHJldmlldy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/j12115947/Documents/CotizadorIA/Views/Preferencias/Perfil.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJlZmVyZW5jaWFzXFBlcmZpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/j12115947/Documents/CotizadorIA/Views/Producto/Form.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdG9cRm9ybS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -118,3 +142,11 @@ build_metadata.AdditionalFiles.CssScope =
 [C:/Users/j12115947/Documents/CotizadorIA/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-yghxlqcfix
+
+[C:/Users/j12115947/Documents/CotizadorIA/Resources/SharedResource.resx]
+build_metadata.AdditionalFiles.TargetPath = Resources\SharedResource.resx
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/j12115947/Documents/CotizadorIA/Resources/SharedResource.en.resx]
+build_metadata.AdditionalFiles.TargetPath = Resources\SharedResource.en.resx
+build_metadata.AdditionalFiles.CssScope = 

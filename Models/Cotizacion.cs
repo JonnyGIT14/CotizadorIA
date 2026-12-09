@@ -11,6 +11,7 @@ public class Cotizacion
     public string? CodigoSapCliente { get; set; }
     public string? ReferenciaCliente { get; set; }
     public string? DireccionCliente { get; set; }
+    public string? Zona { get; set; }
     public string NombreVendedor { get; set; } = string.Empty;
     public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
     public DateTime? FechaVigencia { get; set; }
@@ -24,7 +25,7 @@ public class Cotizacion
     public decimal MontoDescuento { get; set; }
     public decimal MontoIva { get; set; }
     public decimal Total { get; set; }
-    public string Estado { get; set; } = "Borrador";
+    public string? Observaciones { get; set; }
 
     public Cliente Cliente { get; set; } = null!;
     public Usuario? Usuario { get; set; }

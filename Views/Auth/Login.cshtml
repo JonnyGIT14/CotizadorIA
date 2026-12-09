@@ -1,27 +1,64 @@
 @model CotizadorIA.Models.LoginViewModel
 @{
-    ViewData["Title"] = "Login";
+    ViewData["Title"] = T["Iniciar sesión"];
+    var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var isEnglish = culture.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
 }
 
-<div class="row justify-content-center py-5">
-    <div class="col-sm-10 col-md-6 col-lg-4">
-        <div class="card card-body shadow-sm">
-            <h1 class="h3 mb-4">Iniciar sesión</h1>
-            <form asp-controller="Auth" asp-action="Login" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                <p class="form-text mb-3">Los campos marcados con * son obligatorios.</p>
-                <div class="mb-3">
-                    <label asp-for="Email" class="form-label">Correo electrónico*</label>
-                    <input asp-for="Email" class="form-control" type="email" maxlength="254" autocomplete="username" />
-                    <span asp-validation-for="Email" class="text-danger"></span>
-                </div>
-                <div class="mb-3">
-                    <label asp-for="Password" class="form-label">Contraseña*</label>
-                    <input asp-for="Password" class="form-control" type="password" autocomplete="current-password" />
-                    <span asp-validation-for="Password" class="text-danger"></span>
-                </div>
-                <button type="submit" class="btn btn-primary w-100">Ingresar</button>
-            </form>
+<div class="login-page">
+    <div class="dropdown login-language-selector">
+        <button class="btn login-language-button dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                aria-expanded="false" aria-label="@T["Idioma"]: @(isEnglish ? T["English"] : T["Español"])">
+            <span aria-hidden="true">🌐</span>
+            <span>@(isEnglish ? T["English"] : T["Español"])</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end login-language-menu">
+            <li>
+                <form asp-controller="Preferencias" asp-action="Idioma" method="post">
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <input type="hidden" name="culture" value="es-MX" />
+                    <button class="dropdown-item login-language-option" type="submit" aria-current="@(isEnglish ? null : "true")">
+                        <span class="login-language-check" aria-hidden="true">@(isEnglish ? "" : "✓")</span>
+                        <span>@T["Español"]</span>
+                    </button>
+                </form>
+            </li>
+            <li>
+                <form asp-controller="Preferencias" asp-action="Idioma" method="post">
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <input type="hidden" name="culture" value="en-US" />
+                    <button class="dropdown-item login-language-option" type="submit" aria-current="@(isEnglish ? "true" : null)">
+                        <span class="login-language-check" aria-hidden="true">@(isEnglish ? "✓" : "")</span>
+                        <span>@T["English"]</span>
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+
+    <div class="row justify-content-center py-5">
+        <div class="col-sm-10 col-md-6 col-lg-4">
+            <div class="card card-body shadow-sm">
+                <h1 class="h3 mb-4">@T["Iniciar sesión"]</h1>
+                <form asp-controller="Auth" asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <p class="form-text mb-3">@T["Los campos marcados con * son obligatorios."]</p>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">@T["Correo electrónico"]*</label>
+                        <input asp-for="Email" class="form-control" type="email" maxlength="254" autocomplete="username"
+                               placeholder="@string.Format(T["Ingrese {0}"].Value, T["Correo electrónico"].Value)" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">@T["Contraseña"]*</label>
+                        <input asp-for="Password" class="form-control" type="password" autocomplete="current-password"
+                               placeholder="@string.Format(T["Ingrese {0}"].Value, T["Contraseña"].Value)" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">@T["Ingresar"]</button>
+                </form>
+            </div>
         </div>
     </div>
 </div>

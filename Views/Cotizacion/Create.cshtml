@@ -1,69 +1,100 @@
 @model CotizadorIA.Models.CotizacionFormViewModel
 @{
-    ViewData["Title"] = "Nueva cotización";
+    ViewData["Title"] = T["Nueva cotización"];
     var clientes = (IReadOnlyList<CotizadorIA.Models.Cliente>)ViewBag.Clientes;
     var productos = (IReadOnlyList<CotizadorIA.Models.Producto>)ViewBag.Productos;
     var cultivos = (IReadOnlyList<CotizadorIA.Models.Cultivo>)ViewBag.Cultivos;
+    var familiasProducto = productos
+        .GroupBy(producto => new
+        {
+            producto.Subfamilia.Familia.Id,
+            producto.Subfamilia.Familia.Nombre
+        })
+        .OrderBy(familia => familia.Key.Id)
+        .ToList();
 }
 
 <div class="mb-3">
-    <a asp-action="Index" class="text-decoration-none">&larr; Volver a cotizaciones</a>
-    <h1 class="h3 mt-2 mb-1">Nueva cotización</h1>
-    <p class="text-muted small mb-0">La fecha inicia en hoy y puedes cambiarla. Los productos de terceros se cotizan sin factores ni descuentos.</p>
+    <a asp-action="Index" class="text-decoration-none" data-history-back>&larr; @T["Volver"] @T["Cotizaciones"]</a>
+    <h1 class="h3 mt-2 mb-1">@T["Nueva cotización"]</h1>
+    <p class="text-muted small mb-0">@T["La fecha inicia en hoy y puedes cambiarla. Los productos de terceros se cotizan sin factores ni descuentos."]</p>
 </div>
 
 @if (clientes.Count == 0 || productos.Count == 0 || cultivos.Count == 0)
 {
     <div class="alert alert-warning">
-        Para cotizar necesitas al menos un cliente activo, un producto de catálogo activo y un cultivo activo.
-        <div class="mt-2 d-flex gap-2">
-            @if (clientes.Count == 0)
-            {
-                <a asp-controller="Cliente" asp-action="Create" class="btn btn-sm btn-outline-dark">Crear cliente</a>
-            }
-            @if (productos.Count == 0)
-            {
-                <a asp-controller="Producto" asp-action="Create" class="btn btn-sm btn-outline-dark">Crear producto</a>
-            }
-            @if (cultivos.Count == 0)
-            {
-                <a asp-controller="Cultivo" asp-action="Create" class="btn btn-sm btn-outline-dark">Crear cultivo</a>
-            }
-        </div>
+        @T["Para cotizar necesitas al menos un cliente activo, un producto de catálogo activo y un cultivo activo."]
+        @if (User.IsInRole("Administrador"))
+        {
+            <div class="mt-2 d-flex gap-2">
+                @if (clientes.Count == 0)
+                {
+                    <a asp-controller="Cliente" asp-action="Create" class="btn btn-sm btn-outline-dark">@T["Crear cliente"]</a>
+                }
+                @if (productos.Count == 0)
+                {
+                    <a asp-controller="Producto" asp-action="Create" class="btn btn-sm btn-outline-dark">@T["Crear producto"]</a>
+                }
+                @if (cultivos.Count == 0)
+                {
+                    <a asp-controller="Cultivo" asp-action="Create" class="btn btn-sm btn-outline-dark">@T["Crear cultivo"]</a>
+                }
+            </div>
+        }
     </div>
 }
 
-<form asp-action="Create" method="post" class="card card-body p-3 quote-form-compact" id="quote-form">
+<form asp-action="Create" method="post" class="card card-body p-3 quote-form-compact" id="quote-form"
+      data-product-singular="@T["ProductSingular"]" data-product-plural="@T["ProductPlural"]"
+      data-page-label="@T["Página {0}"]" data-page-status="@T["Mostrando {0}-{1} de {2}"]"
+      data-page-empty="@T["Sin resultados"]"
+      data-first-page="@T["Primera página"]" data-previous-page="@T["Página anterior"]"
+      data-next-page="@T["Página siguiente"]" data-last-page="@T["Última página"]"
+      data-third-party-type="@T["Producto de terceros"]" data-catalog-product="@T["Producto de catálogo"]"
+      data-base-cost="@T["Costo base"]" data-quantity-label="@T["Cantidad"]"
+      data-remove-label="@T["Quitar"]"
+      data-error-sku-required="@T["Captura el SKU."]"
+      data-error-sku-invalid="@T["El SKU solo puede incluir letras, números, guion y guion bajo."]"
+      data-error-description-required="@T["Captura la descripción."]"
+      data-error-description-invalid="@T["La descripción contiene caracteres no permitidos."]"
+      data-error-unit-required="@T["Captura la unidad."]"
+      data-error-unit-invalid="@T["La unidad contiene caracteres no permitidos."]"
+      data-error-cost="@T["El costo debe ser un número no negativo y estar dentro del límite permitido."]"
+      data-error-quantity="@T["La cantidad debe ser mayor que cero y estar dentro del límite permitido."]"
+      data-validity-error="@T["La vigencia debe ser igual o posterior a la fecha de cotización."]">
     <div asp-validation-summary="All" class="text-danger mb-3"></div>
-    <div class="alert alert-info d-inline-flex align-items-center quote-account-notice mb-2 py-2 px-3 small">
-        La cotización quedará asociada a tu cuenta: <strong class="ms-1">@User.Identity?.Name</strong>
+    <div class="alert alert-info d-inline-flex align-items-center quote-account-notice mb-2 py-2 px-3 small" role="status">
+        @T["La cotización quedará asociada a tu cuenta:"] <strong class="ms-1">@User.Identity?.Name</strong>
     </div>
-    <p class="form-text mb-2">Los campos marcados con * son obligatorios.</p>
+    <p class="form-text mb-2">@T["Los campos marcados con * son obligatorios."]</p>
     <div class="row g-2">
         <div class="col-md-4">
-            <label asp-for="ClienteId" class="form-label">Cliente*</label>
+            <label asp-for="ClienteId" class="form-label">@T["Cliente"]*</label>
             <select asp-for="ClienteId" class="form-select form-select-sm">
-                <option value="0">Selecciona un cliente</option>
+                <option value="0">@T["Selecciona un cliente"]</option>
                 @foreach (var cliente in clientes)
                 {
-                    <option value="@cliente.Id">@cliente.Nombre (@(cliente.CodigoSap ?? "Sin código SAP"))</option>
+                    <option value="@cliente.Id">@cliente.Nombre (@(cliente.CodigoSap ?? T["Sin código SAP"].Value))</option>
                 }
             </select>
             <span asp-validation-for="ClienteId" class="text-danger"></span>
         </div>
         <div class="col-6 col-md-3 col-lg-2">
-            <label asp-for="FechaCotizacion" class="form-label">Fecha de cotización*</label>
-            <input asp-for="FechaCotizacion" asp-format="{0:yyyy-MM-dd}" class="form-control form-control-sm" type="date" min="2000-01-01" max="2100-12-31" required />
+            <label asp-for="FechaCotizacion" class="form-label">@T["Fecha de cotización"]*</label>
+            <input asp-for="FechaCotizacion" asp-format="{0:yyyy-MM-dd}" class="form-control form-control-sm" type="date" min="2000-01-01" max="2100-12-31" required
+                   placeholder="@T["Seleccione una fecha"]" />
             <span asp-validation-for="FechaCotizacion" class="text-danger"></span>
         </div>
         <div class="col-6 col-md-3 col-lg-2">
-            <label asp-for="FechaVigencia" class="form-label">Fecha de vigencia*</label>
-            <input asp-for="FechaVigencia" asp-format="{0:yyyy-MM-dd}" class="form-control form-control-sm" type="date" min="2000-01-01" max="2100-12-31" required />
+            <label asp-for="FechaVigencia" class="form-label">@T["Fecha de vigencia"]*</label>
+            <input asp-for="FechaVigencia" asp-format="{0:yyyy-MM-dd}" class="form-control form-control-sm" type="date" min="2000-01-01" max="2100-12-31" required
+                   placeholder="@T["Seleccione una fecha"]" />
             <span asp-validation-for="FechaVigencia" class="text-danger"></span>
         </div>
         <div class="col-6 col-md-3 col-lg-2">
-            <label asp-for="TipoCambio" class="form-label">Tipo de cambio*</label>
-            <input asp-for="TipoCambio" class="form-control form-control-sm" type="number" min="0.000001" max="999999999" step="0.000001" required />
+            <label asp-for="TipoCambio" class="form-label">@T["Tipo de cambio"]*</label>
+            <input asp-for="TipoCambio" class="form-control form-control-sm" type="number" min="0.000001" max="999999999" step="0.000001" required
+                   placeholder="0.000001" />
             <span asp-validation-for="TipoCambio" class="text-danger"></span>
             @if (ViewBag.TipoCambioInfo is string tipoCambioInfo)
             {
@@ -75,9 +106,9 @@
             }
         </div>
         <div class="col-6 col-md-3">
-            <label asp-for="CultivoId" class="form-label">Cultivo*</label>
+            <label asp-for="CultivoId" class="form-label">@T["Cultivo"]*</label>
             <select asp-for="CultivoId" id="cultivo-select" class="form-select form-select-sm">
-                <option value="0">Selecciona un cultivo</option>
+                <option value="0">@T["Selecciona un cultivo"]</option>
                 @foreach (var cultivo in cultivos)
                 {
                     <option value="@cultivo.Id" data-crop-group="@cultivo.Grupo.Nombre">@cultivo.Nombre</option>
@@ -86,112 +117,151 @@
             <span asp-validation-for="CultivoId" class="text-danger"></span>
         </div>
         <div class="col-6 col-md-3">
-            <label for="crop-group-display" class="form-label">Grupo de cultivo</label>
+            <label for="crop-group-display" class="form-label">@T["Grupo de cultivo"]</label>
             <input id="crop-group-display"
                    class="form-control form-control-sm bg-light text-secondary"
                    type="text"
-                   placeholder="Se asigna automáticamente"
+                   placeholder="@T["Se asigna automáticamente"]"
                    readonly
                    aria-readonly="true" />
         </div>
         <div class="col-md-2">
-            <label asp-for="PorcentajeDescuento" class="form-label">Descuento solicitado (%)</label>
-            <input asp-for="PorcentajeDescuento" class="form-control form-control-sm" type="number" min="0" max="20" step="0.01" />
+            <label asp-for="PorcentajeDescuento" class="form-label">@T["Descuento solicitado (%)"]</label>
+            <input asp-for="PorcentajeDescuento" class="form-control form-control-sm" type="number" min="0" max="20" step="0.01"
+                   placeholder="0" />
             <span asp-validation-for="PorcentajeDescuento" class="text-danger"></span>
-            <div class="form-text small">Solo se aplicará si cumple las reglas comerciales.</div>
+            <div class="form-text small">@T["Solo se aplicará si cumple las reglas comerciales."]</div>
         </div>
         <div class="col-md-4 d-flex flex-column justify-content-center gap-2">
             <div class="form-check">
                 <input asp-for="AplicarIva" class="form-check-input" />
-                <label asp-for="AplicarIva" class="form-check-label">Aplicar IVA (16 %)</label>
+                <label asp-for="AplicarIva" class="form-check-label">@T["Aplicar IVA (16 %)"]</label>
             </div>
             <div class="form-check">
                 <input asp-for="ProyectoGrowSphere" class="form-check-input" />
-                <label asp-for="ProyectoGrowSphere" class="form-check-label">Proyecto GrowSphere</label>
+                <label asp-for="ProyectoGrowSphere" class="form-check-label">@T["Proyecto GrowSphere"]</label>
             </div>
         </div>
         <div class="col-12 col-md-6">
-            <label class="form-label mb-1" for="product-search">Buscar por SKU o descripción</label>
-            <input id="product-search" class="form-control form-control-sm" type="search" placeholder="Escribe el SKU o parte de la descripción" autocomplete="off" />
+            <label class="form-label mb-1" for="product-search">@T["Buscar por SKU o descripción"]</label>
+            <input id="product-search" class="form-control form-control-sm" type="search" placeholder="@T["Escribe el SKU o parte de la descripción"]" autocomplete="off" />
         </div>
         <div class="col-12">
-            <div id="product-list" class="border rounded p-2 overflow-auto quote-product-list" aria-label="Productos disponibles">
-                @foreach (var producto in productos)
-                {
-                    <div class="product-option form-check py-0"
-                         data-sku="@producto.CodigoCatalogo"
-                         data-description="@producto.Descripcion">
-                        <input class="form-check-input product-checkbox"
-                               type="checkbox"
-                               id="product-@producto.Id"
-                               value="@producto.Id"
-                               data-sku="@producto.CodigoCatalogo"
-                               data-description="@producto.Descripcion"
-                               data-unit="@producto.Unidad"
-                               data-price="@producto.PrecioLista.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
-                        <label class="form-check-label" for="product-@producto.Id">
-                            <span class="fw-semibold">@producto.CodigoCatalogo</span>
-                            <span> — @producto.Descripcion</span>
-                        </label>
-                    </div>
-                }
-                <p id="no-products-match" class="small text-muted mb-0 d-none">No se encontraron productos para esa búsqueda.</p>
-            </div>
-            <nav class="mt-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2"
-                 aria-label="Paginación de productos">
-                <label class="d-flex align-items-center gap-2 small mb-0">
-                    <span>Mostrar</span>
-                    <select id="product-page-size" class="form-select form-select-sm w-auto" aria-label="Productos por página">
-                        <option value="5">5</option>
-                        <option value="10" selected>10</option>
-                        <option value="15">15</option>
-                        <option value="20">20</option>
-                        <option value="25">25</option>
-                        <option value="30">30</option>
-                    </select>
-                    <span>productos por página</span>
-                </label>
-                <div class="d-flex flex-column flex-sm-row align-items-center gap-2">
-                    <span id="product-page-status" class="small text-muted" aria-live="polite"></span>
-                    <div id="product-pagination" class="d-flex justify-content-center align-items-center gap-1" role="group" aria-label="Páginas de productos"></div>
+            <div id="product-list" class="border rounded p-2 quote-product-list" aria-label="@T["Productos disponibles"]">
+                <div id="product-family-accordion"
+                     class="accordion"
+                     data-list-pagination
+                     data-pagination-label="@T["Familias de productos"]"
+                     data-pagination-page-size="5"
+                     data-pagination-fixed-page-size="true">
+                    @for (var familyIndex = 0; familyIndex < familiasProducto.Count; familyIndex++)
+                    {
+                        var familia = familiasProducto[familyIndex];
+                        var familyOptionsId = $"product-family-options-{familyIndex}";
+                        var familyCollapseId = $"product-family-collapse-{familyIndex}";
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed py-2"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#@familyCollapseId"
+                                        aria-expanded="false"
+                                        aria-controls="@familyCollapseId">
+                                    <span>@familia.Key.Nombre</span>
+                                    <span class="ms-2 text-muted">(@familia.Count() SKU)</span>
+                                </button>
+                            </h3>
+                            <div id="@familyCollapseId"
+                                 class="accordion-collapse collapse"
+                                 data-bs-parent="#product-family-accordion">
+                                <div id="@familyOptionsId" class="accordion-body p-2">
+                                    @foreach (var producto in familia)
+                                    {
+                                        <div class="product-option form-check py-0"
+                                             data-family-container="@familyOptionsId"
+                                             data-sku="@producto.CodigoCatalogo"
+                                             data-description="@producto.Descripcion">
+                                            <input class="form-check-input product-checkbox"
+                                                   type="checkbox"
+                                                   id="product-@producto.Id"
+                                                   value="@producto.Id"
+                                                   data-sku="@producto.CodigoCatalogo"
+                                                   data-description="@producto.Descripcion"
+                                                   data-unit="@producto.Unidad"
+                                                   data-price="@producto.PrecioLista.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                                            <label class="form-check-label" for="product-@producto.Id">
+                                                <span class="fw-semibold">@producto.CodigoCatalogo</span>
+                                                <span> — @producto.Descripcion</span>
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
                 </div>
-            </nav>
-            <div class="form-text small">Marca uno o varios productos y agrégalos juntos.</div>
+                <div id="product-search-results" class="d-none" aria-label="@T["Resultados de búsqueda"]"></div>
+                <p id="no-products-match" class="small text-muted mb-0 d-none">@T["No se encontraron productos para esa búsqueda."]</p>
+            </div>
+            <div id="product-search-pagination-controls" class="d-none">
+                <nav class="mt-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2"
+                     aria-label="@T["Paginación de productos"]">
+                    <label class="d-flex align-items-center gap-2 small mb-0">
+                        <span>@T["Mostrar"]</span>
+                        <select id="product-page-size" class="form-select form-select-sm w-auto" aria-label="@T["Productos por página"]">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="15">15</option>
+                            <option value="20">20</option>
+                            <option value="25">25</option>
+                            <option value="30">30</option>
+                        </select>
+                        <span>@T["ProductsPerPageText"]</span>
+                    </label>
+                    <div class="d-flex flex-column flex-sm-row align-items-center gap-2">
+                        <span id="product-page-status" class="small text-muted" aria-live="polite"></span>
+                        <div id="product-pagination" class="d-flex justify-content-center align-items-center gap-1" role="group" aria-label="@T["Páginas de productos"]"></div>
+                    </div>
+                </nav>
+            </div>
+            <div class="form-text small">@T["Marca uno o varios productos y agrégalos juntos."]</div>
         </div>
     </div>
 
     <div class="d-flex flex-wrap gap-2 mt-2">
         <button type="button" class="btn btn-sm btn-outline-primary" id="add-selected-products" disabled="@(productos.Count == 0)">
-            Agregar seleccionados
+            @T["Agregar seleccionados"]
         </button>
         <button type="button"
                 class="btn btn-sm btn-outline-secondary"
                 id="toggle-third-party"
                 aria-expanded="false"
                 aria-controls="third-party-panel">
-            Agregar producto de terceros
+            @T["Agregar producto de terceros"]
         </button>
     </div>
     <div id="third-party-panel" class="border rounded p-3 mt-2 d-none text-start">
-        <h2 class="h6 mb-1">Producto de terceros</h2>
-        <p class="small text-muted mb-2">Solo se agrega a esta cotización. El costo capturado se cotiza directamente, sin factores ni descuentos; únicamente puede aplicarse IVA.</p>
+        <h2 class="h6 mb-1">@T["Producto de terceros"]</h2>
+        <p class="small text-muted mb-2">@T["Solo se agrega a esta cotización. El costo capturado se cotiza directamente, sin factores ni descuentos; únicamente puede aplicarse IVA."]</p>
         <div class="row g-2 align-items-end">
             <div class="col-sm-2">
-                <label for="third-party-sku" class="form-label">SKU*</label>
+                <label for="third-party-sku" class="form-label">@T["SKU / código"]*</label>
                 <input id="third-party-sku"
                        class="form-control form-control-sm"
                        maxlength="50"
+                       placeholder="@string.Format(T["Ingrese {0}"].Value, T["SKU / código"].Value)"
                        data-validation-pattern="@CotizadorIA.Models.InputValidationPatterns.CodigoAlfanumerico" />
             </div>
             <div class="col-sm-4">
-                <label for="third-party-description" class="form-label">Descripción*</label>
+                <label for="third-party-description" class="form-label">@T["Descripción"]*</label>
                 <input id="third-party-description"
                        class="form-control form-control-sm"
                        maxlength="500"
+                       placeholder="@string.Format(T["Ingrese {0}"].Value, T["Descripción"].Value)"
                        data-validation-pattern="@CotizadorIA.Models.InputValidationPatterns.TextoLibre" />
             </div>
             <div class="col-sm-2">
-                <label for="third-party-unit" class="form-label">Unidad*</label>
+                <label for="third-party-unit" class="form-label">@T["Unidad"]*</label>
                 <input id="third-party-unit"
                        class="form-control form-control-sm"
                        maxlength="20"
@@ -199,15 +269,15 @@
                        data-validation-pattern="@CotizadorIA.Models.InputValidationPatterns.TextoLibre" />
             </div>
             <div class="col-sm-2">
-                <label for="third-party-cost" class="form-label">Costo unitario*</label>
-                <input id="third-party-cost" class="form-control form-control-sm" type="number" min="0" max="999999999999" step="0.0001" />
+                <label for="third-party-cost" class="form-label">@T["Costo unitario"]*</label>
+                <input id="third-party-cost" class="form-control form-control-sm" type="number" min="0" max="999999999999" step="0.0001" placeholder="0.00" />
             </div>
             <div class="col-sm-2">
-                <label for="third-party-quantity" class="form-label">Cant.*</label>
-                <input id="third-party-quantity" class="form-control form-control-sm" type="number" min="0.001" max="999999999" step="0.001" value="1" />
+                <label for="third-party-quantity" class="form-label">@T["Cantidad"]*</label>
+                <input id="third-party-quantity" class="form-control form-control-sm" type="number" min="0.001" max="999999999" step="0.001" value="1" placeholder="1" />
             </div>
             <div class="col-12">
-                <button type="button" class="btn btn-sm btn-outline-primary" id="add-third-party">Agregar a la cotización</button>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="add-third-party">@T["Agregar a la cotización"]</button>
             </div>
         </div>
         <div id="third-party-validation-message" class="small text-danger mt-2 d-none" role="alert"></div>
@@ -216,13 +286,13 @@
     <hr class="my-3" />
     <div class="d-flex justify-content-between align-items-center mb-2">
         <div>
-            <h2 class="h6 mb-0">Productos en la cotización*</h2>
+            <h2 class="h6 mb-0">@T["Productos en la cotización"]*</h2>
             <span asp-validation-for="Lineas" class="text-danger"></span>
         </div>
-        <span class="text-muted small" id="line-count">0 productos</span>
+        <span class="text-muted small" id="line-count">0 @T["ProductPlural"]</span>
     </div>
 
-    <div id="quote-lines" class="vstack gap-1" data-list-pagination data-pagination-label="productos de la cotización">
+    <div id="quote-lines" class="vstack gap-1" data-list-pagination data-pagination-label="@T["Productos en la cotización"]">
         @for (var index = 0; index < Model.Lineas.Count; index++)
         {
             var linea = Model.Lineas[index];
@@ -239,20 +309,20 @@
                     <div class="col-md-8">
                         <strong class="line-title">@textoProducto</strong>
                         <div class="small text-muted line-subtitle">
-                            @(linea.EsTercero ? "Producto de terceros" : "Producto de catálogo")
+                            @(linea.EsTercero ? T["Producto de terceros"] : T["Producto de catálogo"])
                             @if (linea.EsTercero)
                             {
-                                <span> · Costo base: @(linea.PrecioBase?.ToString("N4") ?? "—")</span>
+                                <span> · @T["Costo base"]: @(linea.PrecioBase?.ToString("N4") ?? "—")</span>
                             }
                         </div>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">Cantidad*</label>
-                        <input name="Lineas[@index].Cantidad" value="@linea.Cantidad" class="form-control form-control-sm" type="number" min="0.001" max="999999999" step="0.001" required />
+                        <label class="form-label" for="quote-quantity-@index">@T["Cantidad"]*</label>
+                        <input id="quote-quantity-@index" name="Lineas[@index].Cantidad" value="@linea.Cantidad" class="form-control form-control-sm" type="number" min="0.001" max="999999999" step="0.001" required placeholder="1" />
                         <span class="text-danger" data-valmsg-for="Lineas[@index].Cantidad"></span>
                     </div>
                     <div class="col-md-2 text-end">
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-line">Quitar</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-line">@T["Quitar"]</button>
                     </div>
                 </div>
                 <input type="hidden" name="Lineas[@index].EsTercero" value="@linea.EsTercero.ToString().ToLowerInvariant()" />
@@ -265,16 +335,69 @@
         }
     </div>
     <p id="empty-lines" class="text-muted small mt-1 mb-0 @(Model.Lineas.Count == 0 ? "" : "d-none")">
-        Aún no agregas productos a esta cotización.
+        @T["Aún no agregas productos a esta cotización."]
     </p>
 
+    <div class="mt-3">
+        <label asp-for="Observaciones" class="form-label">@T["Observaciones comerciales"]</label>
+        <textarea asp-for="Observaciones" class="form-control" rows="3" maxlength="4000"
+                  placeholder="@T["Captura observaciones, condiciones o notas comerciales"]"></textarea>
+        <span asp-validation-for="Observaciones" class="text-danger"></span>
+    </div>
+
     <div class="d-flex gap-2 mt-3">
-        <button type="submit" class="btn btn-sm btn-primary" disabled="@(clientes.Count == 0 || productos.Count == 0 || cultivos.Count == 0)">
-            Calcular y guardar cotización
+        <button type="button" class="btn btn-sm btn-outline-primary" id="analyze-quotation">
+            @T["Analizar Cotización"]
         </button>
-        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-sm btn-primary" disabled="@(clientes.Count == 0 || productos.Count == 0 || cultivos.Count == 0)">
+            @T["Calcular y guardar cotización"]
+        </button>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary" data-history-back>@T["Cancelar"]</a>
     </div>
 </form>
+
+<div class="modal fade" id="quotation-assistant-modal" tabindex="-1"
+     aria-labelledby="quotation-assistant-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="quotation-assistant-title">
+                    Asistente Inteligente de Cotizaciones
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div id="quotation-assistant-loading" class="text-center py-4 d-none" role="status">
+                    <div class="spinner-border text-primary" aria-hidden="true"></div>
+                    <div class="mt-2 text-muted">Generando análisis comercial...</div>
+                </div>
+                <div id="quotation-assistant-error" class="alert alert-danger d-none" role="alert"></div>
+                <div id="quotation-assistant-content">
+                    <section class="mb-4">
+                        <h3 class="h6 border-bottom pb-2">RESUMEN COMERCIAL</h3>
+                        <textarea id="quotation-summary" class="form-control" rows="5"
+                                  aria-label="Resumen comercial generado"></textarea>
+                    </section>
+                    <section>
+                        <h3 class="h6 border-bottom pb-2">RECOMENDACIONES</h3>
+                        <ul id="quotation-recommendations" class="mb-0 ps-3"></ul>
+                    </section>
+                </div>
+            </div>
+            <div class="modal-footer flex-wrap">
+                <button type="button" class="btn btn-outline-secondary" id="rerun-quotation-analysis">
+                    Volver a ejecutar
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="copy-quotation-summary">
+                    Copiar resumen
+                </button>
+                <button type="button" class="btn btn-primary" id="insert-quotation-summary">
+                    Insertar resumen en observaciones
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
@@ -284,6 +407,11 @@
             const cultivoSelect = document.getElementById("cultivo-select");
             const cropGroupDisplay = document.getElementById("crop-group-display");
             const productList = document.getElementById("product-list");
+            const productFamilyAccordion = document.getElementById("product-family-accordion");
+            const productFamilyPagination = productList.querySelector(".list-pagination-controls");
+            const productSearchResults = document.getElementById("product-search-results");
+            const productSearchPaginationControls = document.getElementById("product-search-pagination-controls");
+            const productRows = Array.from(productList.querySelectorAll(".product-option"));
             const lines = document.getElementById("quote-lines");
             let firstInvalidLine = null;
             const emptyMessage = document.getElementById("empty-lines");
@@ -291,6 +419,7 @@
             const productPageSizeSelect = document.getElementById("product-page-size");
             let productPageSize = Number(productPageSizeSelect.value);
             let productPage = 0;
+            let showingSearchResults = false;
 
             function updateCropGroup() {
                 const selectedOption = cultivoSelect.options[cultivoSelect.selectedIndex];
@@ -299,6 +428,38 @@
 
             function renderProductPage() {
                 const query = document.getElementById("product-search").value.trim().toLocaleLowerCase();
+                const pagination = document.getElementById("product-pagination");
+                const noProductsMatch = document.getElementById("no-products-match");
+                const pageStatus = document.getElementById("product-page-status");
+
+                if (!query) {
+                    if (showingSearchResults) {
+                        productRows.forEach(row => {
+                            document.getElementById(row.dataset.familyContainer).append(row);
+                        });
+                        showingSearchResults = false;
+                    }
+
+                    productFamilyAccordion.classList.remove("d-none");
+                    productFamilyPagination?.classList.remove("d-none");
+                    productSearchResults.classList.add("d-none");
+                    productSearchPaginationControls.classList.add("d-none");
+                    productRows.forEach(row => row.classList.remove("d-none"));
+                    noProductsMatch.classList.add("d-none");
+                    pageStatus.textContent = "";
+                    pagination.replaceChildren();
+                    return;
+                }
+
+                if (!showingSearchResults) {
+                    productRows.forEach(row => productSearchResults.append(row));
+                    productFamilyAccordion.classList.add("d-none");
+                    productFamilyPagination?.classList.add("d-none");
+                    productSearchResults.classList.remove("d-none");
+                    showingSearchResults = true;
+                }
+                productSearchPaginationControls.classList.remove("d-none");
+
                 const matchingProducts = Array.from(productList.querySelectorAll(".product-option"))
                     .filter(row => row.dataset.sku.toLocaleLowerCase().includes(query)
                         || row.dataset.description.toLocaleLowerCase().includes(query));
@@ -310,12 +471,14 @@
                     .slice(productPage * productPageSize, (productPage + 1) * productPageSize)
                     .forEach(row => row.classList.remove("d-none"));
 
-                document.getElementById("no-products-match").classList.toggle("d-none", matchingProducts.length > 0);
-                document.getElementById("product-page-status").textContent = matchingProducts.length === 0
-                    ? "0 productos"
-                    : `${productPage * productPageSize + 1}-${Math.min((productPage + 1) * productPageSize, matchingProducts.length)} de ${matchingProducts.length}`;
+                noProductsMatch.classList.toggle("d-none", matchingProducts.length > 0);
+                pageStatus.textContent = matchingProducts.length === 0
+                    ? form.dataset.pageEmpty
+                    : form.dataset.pageStatus
+                        .replace("{0}", String(productPage * productPageSize + 1))
+                        .replace("{1}", String(Math.min((productPage + 1) * productPageSize, matchingProducts.length)))
+                        .replace("{2}", String(matchingProducts.length));
 
-                const pagination = document.getElementById("product-pagination");
                 pagination.replaceChildren();
                 if (pageCount === 0) {
                     return;
@@ -330,7 +493,9 @@
                     if (options.active) {
                         button.setAttribute("aria-current", "page");
                     }
-                    button.setAttribute("aria-label", options.label ?? `Página ${page + 1}`);
+                    button.setAttribute(
+                        "aria-label",
+                        options.label ?? form.dataset.pageLabel.replace("{0}", String(page + 1)));
                     button.addEventListener("click", () => {
                         if (productPage === page) {
                             return;
@@ -345,11 +510,11 @@
 
                 addPageButton("«", 0, {
                     disabled: productPage === 0,
-                    label: "Primera página"
+                    label: form.dataset.firstPage
                 });
                 addPageButton("‹", Math.max(productPage - 1, 0), {
                     disabled: productPage === 0,
-                    label: "Página anterior"
+                    label: form.dataset.previousPage
                 });
 
                 let pageItems;
@@ -376,11 +541,11 @@
 
                 addPageButton("›", Math.min(productPage + 1, pageCount - 1), {
                     disabled: productPage >= pageCount - 1,
-                    label: "Página siguiente"
+                    label: form.dataset.nextPage
                 });
                 addPageButton("»", pageCount - 1, {
                     disabled: productPage >= pageCount - 1,
-                    label: "Última página"
+                    label: form.dataset.lastPage
                 });
             }
 
@@ -394,7 +559,7 @@
 
             function updateLineCount() {
                 const count = lines.querySelectorAll(".quote-line").length;
-                lineCount.textContent = `${count} ${count === 1 ? "producto" : "productos"}`;
+                lineCount.textContent = `${count} ${count === 1 ? form.dataset.productSingular : form.dataset.productPlural}`;
                 emptyMessage.classList.toggle("d-none", count > 0);
                 window.refreshListPagination(lines);
             }
@@ -433,15 +598,16 @@
                 const subtitle = document.createElement("div");
                 subtitle.className = "small text-muted line-subtitle";
                 subtitle.textContent = details.esTercero
-                    ? `Producto de terceros · Costo base: ${Number(details.price).toFixed(4)}`
-                    : "Producto de catálogo";
+                    ? `${form.dataset.thirdPartyType} · ${form.dataset.baseCost}: ${Number(details.price).toFixed(4)}`
+                    : form.dataset.catalogProduct;
                 titleColumn.append(title, subtitle);
 
                 const quantityColumn = document.createElement("div");
                 quantityColumn.className = "col-md-2";
                 const quantityLabel = document.createElement("label");
                 quantityLabel.className = "form-label";
-                quantityLabel.textContent = "Cantidad*";
+                quantityLabel.htmlFor = `quote-quantity-${index}`;
+                quantityLabel.textContent = `${form.dataset.quantityLabel}*`;
                 const quantity = document.createElement("input");
                 quantity.type = "number";
                 quantity.min = "0.001";
@@ -449,7 +615,9 @@
                 quantity.step = "0.001";
                 quantity.required = true;
                 quantity.value = details.quantity ?? "1";
+                quantity.placeholder = "1";
                 quantity.className = "form-control form-control-sm";
+                quantity.id = `quote-quantity-${index}`;
                 quantity.name = `Lineas[${index}].Cantidad`;
                 quantityColumn.append(quantityLabel, quantity);
 
@@ -458,7 +626,7 @@
                 const removeButton = document.createElement("button");
                 removeButton.type = "button";
                 removeButton.className = "btn btn-sm btn-outline-danger remove-line";
-                removeButton.textContent = "Quitar";
+                removeButton.textContent = form.dataset.removeLabel;
                 removeColumn.append(removeButton);
                 rowContent.append(titleColumn, quantityColumn, removeColumn);
                 row.append(rowContent);
@@ -527,25 +695,25 @@
                 const textoLibreValido = value => new RegExp(description.dataset.validationPattern).test(value.trim());
                 const errores = [];
                 if (!sku.value.trim()) {
-                    errores.push("Captura el SKU.");
+                    errores.push(form.dataset.errorSkuRequired);
                 } else if (!codigoValido) {
-                    errores.push("El SKU solo puede incluir letras, números, guion y guion bajo.");
+                    errores.push(form.dataset.errorSkuInvalid);
                 }
                 if (!description.value.trim()) {
-                    errores.push("Captura la descripción.");
+                    errores.push(form.dataset.errorDescriptionRequired);
                 } else if (!textoLibreValido(description.value)) {
-                    errores.push("La descripción contiene caracteres no permitidos.");
+                    errores.push(form.dataset.errorDescriptionInvalid);
                 }
                 if (!unit.value.trim()) {
-                    errores.push("Captura la unidad.");
+                    errores.push(form.dataset.errorUnitRequired);
                 } else if (!textoLibreValido(unit.value)) {
-                    errores.push("La unidad contiene caracteres no permitidos.");
+                    errores.push(form.dataset.errorUnitInvalid);
                 }
                 if (price.value === "" || !price.validity.valid) {
-                    errores.push("El costo debe ser un número no negativo y estar dentro del límite permitido.");
+                    errores.push(form.dataset.errorCost);
                 }
                 if (quantity.value === "" || !quantity.validity.valid) {
-                    errores.push("La cantidad debe ser mayor que cero y estar dentro del límite permitido.");
+                    errores.push(form.dataset.errorQuantity);
                 }
 
                 if (errores.length > 0) {
@@ -600,7 +768,7 @@
                 fechaVigencia.min = fechaCotizacion.value || "2000-01-01";
                 fechaVigencia.setCustomValidity(
                     fechaVigencia.value && fechaVigencia.value < fechaCotizacion.value
-                        ? "La vigencia debe ser igual o posterior a la fecha de cotización."
+                        ? form.dataset.validityError
                         : "");
             };
             fechaCotizacion.addEventListener("change", validarVigencia);
@@ -618,6 +786,95 @@
             updateCropGroup();
             renderProductPage();
             updateLineCount();
+        })();
+    </script>
+    <script>
+        (() => {
+            const form = document.getElementById("quote-form");
+            const modalElement = document.getElementById("quotation-assistant-modal");
+            const modal = new bootstrap.Modal(modalElement);
+            const loading = document.getElementById("quotation-assistant-loading");
+            const error = document.getElementById("quotation-assistant-error");
+            const content = document.getElementById("quotation-assistant-content");
+            const summary = document.getElementById("quotation-summary");
+            const recommendations = document.getElementById("quotation-recommendations");
+            const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+            function buildRequest() {
+                const clienteSelect = form.querySelector('[name="ClienteId"]');
+                const cultivoSelect = document.getElementById("cultivo-select");
+                const lineas = Array.from(form.querySelectorAll(".quote-line")).map(row => ({
+                    productoId: row.querySelector('[name$=".ProductoId"]')?.value
+                        ? Number(row.querySelector('[name$=".ProductoId"]').value)
+                        : null,
+                    codigo: row.querySelector('[name$=".CodigoCatalogo"]')?.value || "",
+                    descripcion: row.querySelector('[name$=".DescripcionProducto"]')?.value || "",
+                    unidad: row.querySelector('[name$=".Unidad"]')?.value || "",
+                    cantidad: Number(row.querySelector('[name$=".Cantidad"]')?.value || 0)
+                }));
+
+                return {
+                    clienteId: Number(clienteSelect?.value || 0),
+                    zona: null,
+                    moneda: "USD",
+                    cultivo: cultivoSelect.options[cultivoSelect.selectedIndex]?.text || "",
+                    observaciones: form.querySelector('[name="Observaciones"]')?.value || "",
+                    lineas
+                };
+            }
+
+            async function analyze() {
+                loading.classList.remove("d-none");
+                error.classList.add("d-none");
+                content.classList.add("d-none");
+
+                try {
+                    const response = await fetch("@Url.Action("Analizar", "Cotizacion")", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "__RequestVerificationToken": token || "",
+                            "RequestVerificationToken": token || ""
+                        },
+                        body: JSON.stringify(buildRequest())
+                    });
+                    if (!response.ok) {
+                        throw new Error(await response.text());
+                    }
+                    const result = await response.json();
+                    summary.value = result.resumenComercial || "";
+                    recommendations.replaceChildren();
+                    (result.recomendaciones || []).forEach(item => {
+                        const li = document.createElement("li");
+                        li.textContent = item;
+                        recommendations.append(li);
+                    });
+                    content.classList.remove("d-none");
+                } catch (requestError) {
+                    error.textContent = requestError.message
+                        || "El asistente inteligente no está disponible en este momento.";
+                    error.classList.remove("d-none");
+                } finally {
+                    loading.classList.add("d-none");
+                }
+            }
+
+            document.getElementById("analyze-quotation").addEventListener("click", () => {
+                modal.show();
+                analyze();
+            });
+            document.getElementById("rerun-quotation-analysis").addEventListener("click", analyze);
+            document.getElementById("copy-quotation-summary").addEventListener("click", async () => {
+                await navigator.clipboard.writeText(summary.value);
+            });
+            document.getElementById("insert-quotation-summary").addEventListener("click", () => {
+                const observations = form.querySelector('[name="Observaciones"]');
+                const current = observations.value.trim();
+                observations.value = current
+                    ? `${current}\n\n${summary.value.trim()}`
+                    : summary.value.trim();
+                modal.hide();
+            });
         })();
     </script>
 }

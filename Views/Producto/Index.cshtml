@@ -1,35 +1,38 @@
 @model IReadOnlyList<CotizadorIA.Models.Producto>
 @{
-    ViewData["Title"] = "Productos";
+    ViewData["Title"] = T["Productos"];
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h1 class="h2 mb-1">Productos</h1>
-        <p class="text-muted mb-0">Administra el catálogo, sus precios y disponibilidad.</p>
+        <h1 class="h2 mb-1">@T["Productos"]</h1>
+        <p class="text-muted mb-0">@T["Administra el catálogo, sus precios y disponibilidad."]</p>
     </div>
-    <a asp-action="Create" class="btn btn-primary">Nuevo producto</a>
+    <div class="d-flex gap-2">
+        <a asp-controller="Importacion" asp-action="Cargar" asp-route-entidad="Producto" class="btn btn-outline-primary">@T["Importar Excel"]</a>
+        <a asp-action="Create" class="btn btn-primary">@T["Nuevo producto"]</a>
+    </div>
 </div>
 
 @if (TempData["SuccessMessage"] is string mensaje)
 {
-    <div class="alert alert-success">@mensaje</div>
+    <div class="alert alert-success" role="status">@T[mensaje]</div>
 }
 
 <div class="table-responsive card">
     <table class="table table-hover align-middle mb-0">
         <thead class="table-light">
             <tr>
-                <th>SKU</th>
-                <th>Descripción</th>
-                <th>Familia / subfamilia</th>
-                <th>Unidad</th>
-                <th class="text-end">Precio de lista</th>
-                <th>Estado</th>
+                <th>@T["SKU / código"]</th>
+                <th>@T["Descripción"]</th>
+                <th>@T["Familia / subfamilia"]</th>
+                <th>@T["Unidad"]</th>
+                <th class="text-end">@T["Precio de lista (USD)"]</th>
+                <th>@T["Estado"]</th>
                 <th></th>
             </tr>
         </thead>
-        <tbody data-list-pagination data-pagination-label="productos">
+        <tbody data-list-pagination data-pagination-label="@T["Productos"]">
         @foreach (var producto in Model)
         {
             <tr>
@@ -40,17 +43,17 @@
                 <td class="text-end">@producto.PrecioLista.ToString("N2")</td>
                 <td>
                     <span class="badge @(producto.Activo ? "text-bg-success" : "text-bg-secondary")">
-                        @(producto.Activo ? "Activo" : "Inactivo")
+                        @(producto.Activo ? T["Activo"] : T["Inactivo"])
                     </span>
                 </td>
                 <td class="text-end">
-                    <a asp-action="Edit" asp-route-id="@producto.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                    <a asp-action="Edit" asp-route-id="@producto.Id" class="btn btn-sm btn-outline-primary">@T["Editar"]</a>
                 </td>
             </tr>
         }
         @if (Model.Count == 0)
         {
-            <tr data-pagination-empty><td colspan="7" class="text-center text-muted py-4">Aún no hay productos registrados.</td></tr>
+            <tr data-pagination-empty><td colspan="7" class="text-center text-muted py-4">@T["Aún no hay productos registrados."]</td></tr>
         }
         </tbody>
     </table>

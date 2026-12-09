@@ -1,83 +1,117 @@
 @model CotizadorIA.Models.ProductoFormViewModel
 @{
     var editando = Model.Id > 0;
-    ViewData["Title"] = editando ? "Editar producto" : "Nuevo producto";
+    var subfamilias = (IReadOnlyList<CotizadorIA.Models.SubfamiliaProducto>)ViewBag.Subfamilias;
+    var familiasSubfamilias = subfamilias
+        .GroupBy(subfamilia => new
+        {
+            subfamilia.Familia.Id,
+            subfamilia.Familia.Nombre
+        })
+        .OrderBy(familia => familia.Key.Id)
+        .ToList();
+    ViewData["Title"] = editando ? T["Editar producto"] : T["Nuevo producto"];
 }
 
 <div class="mb-4">
-    <a asp-action="Index" class="text-decoration-none">&larr; Volver a productos</a>
-    <h1 class="h2 mt-2">@(editando ? "Editar producto" : "Nuevo producto")</h1>
-    <p class="text-muted">Los productos se organizan por familia y subfamilia.</p>
+    <a asp-action="Index" class="text-decoration-none" data-history-back>&larr; @T["Volver"] @T["Productos"]</a>
+    <h1 class="h2 mt-2">@(editando ? T["Editar producto"] : T["Nuevo producto"])</h1>
+    <p class="text-muted">@T["Selecciona una subfamilia; su familia se asigna automáticamente."]</p>
 </div>
 
 <form asp-action="@(editando ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="card card-body">
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-    <p class="form-text mb-3">Los campos marcados con * son obligatorios.</p>
+    <p class="form-text mb-3">@T["Los campos marcados con * son obligatorios."]</p>
     <input asp-for="Id" type="hidden" />
     <div class="row g-3">
         <div class="col-md-4">
-            <label asp-for="CodigoCatalogo" class="form-label">SKU / código*</label>
-            <input asp-for="CodigoCatalogo" class="form-control" maxlength="50" />
+            <label asp-for="CodigoCatalogo" class="form-label">@T["SKU / código"]*</label>
+            <input asp-for="CodigoCatalogo" class="form-control" maxlength="50"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["SKU / código"].Value)" />
             <span asp-validation-for="CodigoCatalogo" class="text-danger"></span>
         </div>
         <div class="col-md-8">
-            <label asp-for="Descripcion" class="form-label">Descripción*</label>
-            <input asp-for="Descripcion" class="form-control" maxlength="500" />
+            <label asp-for="Descripcion" class="form-label">@T["Descripción"]*</label>
+            <input asp-for="Descripcion" class="form-control" maxlength="500"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Descripción"].Value)" />
             <span asp-validation-for="Descripcion" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Familia" class="form-label">Familia*</label>
-            <input asp-for="Familia" class="form-control" maxlength="120" />
-            <span asp-validation-for="Familia" class="text-danger"></span>
+            <label asp-for="SubfamiliaProductoId" class="form-label">@T["Subfamilia"]*</label>
+            <select asp-for="SubfamiliaProductoId" class="form-select" id="subfamilia-select">
+                <option value="0">@T["Selecciona una subfamilia"]</option>
+                @foreach (var familia in familiasSubfamilias)
+                {
+                    <optgroup label="@familia.Key.Nombre">
+                        @foreach (var subfamilia in familia)
+                        {
+                            <option value="@subfamilia.Id" data-family="@subfamilia.Familia.Nombre">
+                                @subfamilia.Nombre
+                            </option>
+                        }
+                    </optgroup>
+                }
+            </select>
+            <span asp-validation-for="SubfamiliaProductoId" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Subfamilia" class="form-label">Subfamilia*</label>
-            <input asp-for="Subfamilia" class="form-control" maxlength="160" />
-            <span asp-validation-for="Subfamilia" class="text-danger"></span>
+            <label for="familia-display" class="form-label">@T["Familia"]</label>
+            <input id="familia-display"
+                   class="form-control bg-light text-secondary"
+                   type="text"
+                   value="@Model.Familia"
+                   readonly
+                   aria-readonly="true" />
         </div>
         <div class="col-md-4">
-            <label asp-for="Clasificacion" class="form-label">Clasificación*</label>
-            <input asp-for="Clasificacion" class="form-control" maxlength="100" />
+            <label asp-for="Clasificacion" class="form-label">@T["Clasificación"]*</label>
+            <input asp-for="Clasificacion" class="form-control" maxlength="100"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Clasificación"].Value)" />
             <span asp-validation-for="Clasificacion" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Unidad" class="form-label">Unidad*</label>
-            <input asp-for="Unidad" class="form-control" maxlength="20" />
+            <label asp-for="Unidad" class="form-label">@T["Unidad"]*</label>
+            <input asp-for="Unidad" class="form-control" maxlength="20"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Unidad"].Value)" />
             <span asp-validation-for="Unidad" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="PrecioLista" class="form-label">Precio de lista (USD)*</label>
+            <label asp-for="PrecioLista" class="form-label">@T["Precio de lista (USD)"]*</label>
             <input asp-for="PrecioLista" class="form-control" type="number" min="0" max="999999999999" step="0.0001" required />
             <span asp-validation-for="PrecioLista" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="SemanasEntrega" class="form-label">Semanas de entrega</label>
+            <label asp-for="SemanasEntrega" class="form-label">@T["Semanas de entrega"]</label>
             <input asp-for="SemanasEntrega" class="form-control" type="number" min="0" max="10000" step="0.01" />
             <span asp-validation-for="SemanasEntrega" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="CantidadMinima" class="form-label">Cantidad mínima</label>
+            <label asp-for="CantidadMinima" class="form-label">@T["Cantidad mínima"]</label>
             <input asp-for="CantidadMinima" class="form-control" type="number" min="0" max="100000000" step="0.001" />
             <span asp-validation-for="CantidadMinima" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="CantidadMinimaTexto" class="form-label">Mínimo mostrado (opcional)</label>
-            <input asp-for="CantidadMinimaTexto" class="form-control" maxlength="100" />
+            <label asp-for="CantidadMinimaTexto" class="form-label">@T["Mínimo mostrado (opcional)"]</label>
+            <input asp-for="CantidadMinimaTexto" class="form-control" maxlength="100"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Mínimo mostrado (opcional)"].Value)" />
             <span asp-validation-for="CantidadMinimaTexto" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Calibre" class="form-label">Calibre</label>
-            <input asp-for="Calibre" class="form-control" maxlength="100" />
+            <label asp-for="Calibre" class="form-label">@T["Calibre"]</label>
+            <input asp-for="Calibre" class="form-control" maxlength="100"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Calibre"].Value)" />
             <span asp-validation-for="Calibre" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Caudal" class="form-label">Caudal</label>
-            <input asp-for="Caudal" class="form-control" maxlength="100" />
+            <label asp-for="Caudal" class="form-label">@T["Caudal"]</label>
+            <input asp-for="Caudal" class="form-control" maxlength="100"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Caudal"].Value)" />
             <span asp-validation-for="Caudal" class="text-danger"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Espaciamiento" class="form-label">Espaciamiento</label>
-            <input asp-for="Espaciamiento" class="form-control" maxlength="100" />
+            <label asp-for="Espaciamiento" class="form-label">@T["Espaciamiento"]</label>
+            <input asp-for="Espaciamiento" class="form-control" maxlength="100"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Espaciamiento"].Value)" />
             <span asp-validation-for="Espaciamiento" class="text-danger"></span>
         </div>
         @if (editando)
@@ -85,17 +119,31 @@
             <div class="col-12">
                 <div class="form-check">
                     <input asp-for="Activo" class="form-check-input" />
-                    <label asp-for="Activo" class="form-check-label">Producto activo</label>
+                    <label asp-for="Activo" class="form-check-label">@T["Producto activo"]</label>
                 </div>
             </div>
         }
     </div>
     <div class="d-flex gap-2 mt-4">
-        <button type="submit" class="btn btn-primary">Guardar</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">@T["Guardar"]</button>
+        <a asp-action="Index" class="btn btn-outline-secondary" data-history-back>@T["Cancelar"]</a>
     </div>
 </form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const subfamiliaSelect = document.getElementById("subfamilia-select");
+            const familiaDisplay = document.getElementById("familia-display");
+
+            function actualizarFamilia() {
+                const opcion = subfamiliaSelect.options[subfamiliaSelect.selectedIndex];
+                familiaDisplay.value = opcion.dataset.family || "";
+            }
+
+            subfamiliaSelect.addEventListener("change", actualizarFamilia);
+            actualizarFamilia();
+        })();
+    </script>
 }

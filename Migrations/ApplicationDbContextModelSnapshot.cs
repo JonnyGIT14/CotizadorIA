@@ -121,6 +121,9 @@ namespace CotizadorIA.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Zona")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ClaveImportacion")
@@ -160,11 +163,6 @@ namespace CotizadorIA.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
-                    b.Property<string>("Estado")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
-
                     b.Property<DateTime>("FechaCotizacion")
                         .HasColumnType("date");
 
@@ -202,6 +200,9 @@ namespace CotizadorIA.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
 
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("text");
+
                     b.Property<decimal>("PorcentajeDescuento")
                         .HasPrecision(8, 4)
                         .HasColumnType("numeric(8,4)");
@@ -228,6 +229,10 @@ namespace CotizadorIA.Migrations
 
                     b.Property<int?>("UsuarioId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Zona")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.HasKey("Id");
 
@@ -279,6 +284,10 @@ namespace CotizadorIA.Migrations
                     b.Property<decimal?>("FactorAplicado")
                         .HasPrecision(8, 6)
                         .HasColumnType("numeric(8,6)");
+
+                    b.Property<string>("FamiliaProducto")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
 
                     b.Property<decimal>("ImporteNeto")
                         .HasPrecision(18, 4)
@@ -393,6 +402,133 @@ namespace CotizadorIA.Migrations
                     b.ToTable("GruposCultivo", (string)null);
                 });
 
+            modelBuilder.Entity("CotizadorIA.Models.ImportacionCarga", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ColumnasJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Entidad")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MapeoJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("NombreArchivo")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("RegistrosActualizados")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RegistrosConError")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RegistrosCreados")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Usuario")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Importaciones", (string)null);
+                });
+
+            modelBuilder.Entity("CotizadorIA.Models.ImportacionFila", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DatosJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DatosOrigenJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("EntidadId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ErrorJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("ImportacionCargaId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NumeroFila")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImportacionCargaId", "NumeroFila")
+                        .IsUnique();
+
+                    b.ToTable("ImportacionFilas", (string)null);
+                });
+
+            modelBuilder.Entity("CotizadorIA.Models.ImportacionPerfil", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Entidad")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MapeoJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Usuario")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Usuario", "Entidad", "Nombre")
+                        .IsUnique();
+
+                    b.ToTable("ImportacionPerfiles", (string)null);
+                });
+
             modelBuilder.Entity("CotizadorIA.Models.Producto", b =>
                 {
                     b.Property<int>("Id")
@@ -452,9 +588,6 @@ namespace CotizadorIA.Migrations
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<decimal>("Precio")
-                        .HasColumnType("numeric");
 
                     b.Property<decimal>("PrecioLista")
                         .HasPrecision(18, 4)
@@ -577,6 +710,13 @@ namespace CotizadorIA.Migrations
                     b.Property<DateTime>("FechaModificacion")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("FechaUltimoAcceso")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IdiomaPreferido")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
                     b.Property<int>("IntentosFallidos")
                         .HasColumnType("integer");
 
@@ -590,6 +730,10 @@ namespace CotizadorIA.Migrations
 
                     b.Property<int>("RolId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("TemaPreferido")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
 
                     b.HasKey("Id");
 
@@ -648,6 +792,17 @@ namespace CotizadorIA.Migrations
                     b.Navigation("Grupo");
                 });
 
+            modelBuilder.Entity("CotizadorIA.Models.ImportacionFila", b =>
+                {
+                    b.HasOne("CotizadorIA.Models.ImportacionCarga", "Importacion")
+                        .WithMany("Filas")
+                        .HasForeignKey("ImportacionCargaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Importacion");
+                });
+
             modelBuilder.Entity("CotizadorIA.Models.Producto", b =>
                 {
                     b.HasOne("CotizadorIA.Models.SubfamiliaProducto", "Subfamilia")
@@ -694,6 +849,11 @@ namespace CotizadorIA.Migrations
             modelBuilder.Entity("CotizadorIA.Models.GrupoCultivo", b =>
                 {
                     b.Navigation("Cultivos");
+                });
+
+            modelBuilder.Entity("CotizadorIA.Models.ImportacionCarga", b =>
+                {
+                    b.Navigation("Filas");
                 });
 
             modelBuilder.Entity("CotizadorIA.Models.SubfamiliaProducto", b =>

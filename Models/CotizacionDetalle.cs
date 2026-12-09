@@ -8,6 +8,7 @@ public class CotizacionDetalle
     public bool EsProductoTercero { get; set; }
     public string CodigoCatalogo { get; set; } = string.Empty;
     public string DescripcionProducto { get; set; } = string.Empty;
+    public string? FamiliaProducto { get; set; }
     public string? Clasificacion { get; set; }
     public string Unidad { get; set; } = string.Empty;
     public string? CantidadMinimaTexto { get; set; }

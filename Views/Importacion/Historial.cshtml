@@ -1,0 +1,42 @@
+@model IReadOnlyList<CotizadorIA.Models.ImportacionResumenViewModel>
+@{
+    ViewData["Title"] = T["Historial de importaciones"];
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-1">@T["Historial de importaciones"]</h1>
+        <p class="text-muted mb-0">@T["Cargas recientes de Clientes y Productos."]</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Cargar" asp-route-entidad="Cliente" class="btn btn-outline-primary">@T["Importar clientes"]</a>
+        <a asp-action="Cargar" asp-route-entidad="Producto" class="btn btn-primary">@T["Importar productos"]</a>
+    </div>
+</div>
+
+<div class="table-responsive card">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr><th>@T["Fecha"]</th><th>@T["Módulo"]</th><th>@T["Archivo"]</th><th>@T["Creados"]</th><th>@T["Actualizados"]</th><th>@T["Procesados"]</th><th>@T["Errores"]</th><th></th></tr>
+        </thead>
+        <tbody data-list-pagination data-pagination-label="@T["Importaciones"]">
+        @foreach (var importacion in Model)
+        {
+            <tr>
+                <td>@importacion.FechaCreacion.ToLocalTime().ToString("g")</td>
+                <td>@T[importacion.Entidad]</td>
+                <td>@importacion.NombreArchivo</td>
+                <td>@importacion.Nuevos</td>
+                <td>@importacion.Actualizaciones</td>
+                <td>@importacion.Procesados</td>
+                <td>@importacion.Errores</td>
+                <td class="text-end"><a asp-action="Preview" asp-route-id="@importacion.Id" class="btn btn-sm btn-outline-primary">@T["Abrir"]</a></td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr data-pagination-empty><td colspan="8" class="text-center text-muted py-4">@T["Todavía no hay importaciones registradas."]</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

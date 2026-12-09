@@ -38,6 +38,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<Cotizacion> Cotizaciones => Set<Cotizacion>();
     public DbSet<CotizacionDetalle> CotizacionesDetalle => Set<CotizacionDetalle>();
     public DbSet<Auditoria> Auditorias => Set<Auditoria>();
+    public DbSet<ImportacionPerfil> ImportacionPerfiles => Set<ImportacionPerfil>();
+    public DbSet<ImportacionCarga> Importaciones => Set<ImportacionCarga>();
+    public DbSet<ImportacionFila> ImportacionFilas => Set<ImportacionFila>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -48,6 +51,8 @@ public class ApplicationDbContext : DbContext
         {
             entity.Property(x => x.Password).IsRequired();
             entity.Property(x => x.Email).HasMaxLength(254).IsRequired();
+            entity.Property(x => x.IdiomaPreferido).HasMaxLength(10);
+            entity.Property(x => x.TemaPreferido).HasMaxLength(10);
             entity.HasIndex(x => x.Email).IsUnique();
         });
 
@@ -60,6 +65,43 @@ public class ApplicationDbContext : DbContext
             entity.Property(x => x.Entidad).HasMaxLength(100).IsRequired();
             entity.Property(x => x.EntidadId).HasMaxLength(100);
             entity.Property(x => x.DireccionIp).HasMaxLength(45);
+        });
+
+        modelBuilder.Entity<ImportacionPerfil>(entity =>
+        {
+            entity.ToTable("ImportacionPerfiles");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Usuario).HasMaxLength(254).IsRequired();
+            entity.Property(x => x.Entidad).HasMaxLength(20).IsRequired();
+            entity.Property(x => x.Nombre).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.MapeoJson).IsRequired();
+            entity.HasIndex(x => new { x.Usuario, x.Entidad, x.Nombre }).IsUnique();
+        });
+
+        modelBuilder.Entity<ImportacionCarga>(entity =>
+        {
+            entity.ToTable("Importaciones");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Usuario).HasMaxLength(254).IsRequired();
+            entity.Property(x => x.Entidad).HasMaxLength(20).IsRequired();
+            entity.Property(x => x.NombreArchivo).HasMaxLength(255).IsRequired();
+            entity.Property(x => x.ColumnasJson).IsRequired();
+            entity.Property(x => x.MapeoJson).IsRequired();
+        });
+
+        modelBuilder.Entity<ImportacionFila>(entity =>
+        {
+            entity.ToTable("ImportacionFilas");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.DatosJson).IsRequired();
+            entity.Property(x => x.DatosOrigenJson).IsRequired();
+            entity.Property(x => x.Estado).HasMaxLength(20).IsRequired();
+            entity.Property(x => x.ErrorJson);
+            entity.HasIndex(x => new { x.ImportacionCargaId, x.NumeroFila }).IsUnique();
+            entity.HasOne(x => x.Importacion)
+                .WithMany(x => x.Filas)
+                .HasForeignKey(x => x.ImportacionCargaId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 

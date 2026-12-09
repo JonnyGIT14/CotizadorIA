@@ -24,17 +24,10 @@ public class ProductoFormViewModel
         ErrorMessage = "La unidad contiene caracteres no permitidos.")]
     public string Unidad { get; set; } = "PZA";
 
-    [Required, StringLength(120)]
-    [RegularExpression(
-        InputValidationPatterns.LetrasYEspacios,
-        ErrorMessage = "La familia solo puede incluir letras y espacios.")]
     public string Familia { get; set; } = string.Empty;
 
-    [Required, StringLength(160)]
-    [RegularExpression(
-        InputValidationPatterns.LetrasYEspacios,
-        ErrorMessage = "La subfamilia solo puede incluir letras y espacios.")]
-    public string Subfamilia { get; set; } = string.Empty;
+    [Range(1, int.MaxValue, ErrorMessage = "Selecciona una subfamilia.")]
+    public int SubfamiliaProductoId { get; set; }
 
     [StringLength(100)]
     [RegularExpression(

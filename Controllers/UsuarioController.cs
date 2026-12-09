@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using CotizadorIA.Data;
 using CotizadorIA.Models;
 using Microsoft.AspNetCore.Authorization;
+using CotizadorIA;
+using Microsoft.Extensions.Localization;
 
 namespace CotizadorIA.Controllers;
 
@@ -12,18 +14,30 @@ public class UsuarioController : Controller
 {
     private readonly UsuarioData _usuarioData;
     private readonly RolData _rolData;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public UsuarioController(RolData rolData, UsuarioData usuarioData)
+    public UsuarioController(
+        RolData rolData,
+        UsuarioData usuarioData,
+        IStringLocalizer<SharedResource> localizer)
     {
         _rolData = rolData;
         _usuarioData = usuarioData;
+        _localizer = localizer;
     }
 
     private async Task CargarRoles(int? rolSeleccionado = null)
     {
         var roles = await _rolData.ObtenerRoles();
         var rolesDisponibles = roles.Where(x => x.Activo || x.Id == rolSeleccionado);
-        ViewBag.Roles = new SelectList(rolesDisponibles, "Id", "Nombre", rolSeleccionado);
+        ViewBag.Roles = rolesDisponibles
+            .Select(role => new SelectListItem
+            {
+                Text = _localizer[role.Nombre],
+                Value = role.Id.ToString(),
+                Selected = role.Id == rolSeleccionado
+            })
+            .ToList();
     }
 
     public async Task<IActionResult> Index(CancellationToken cancellationToken)

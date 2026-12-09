@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using CotizadorIA.Data;
+using CotizadorIA.Filters;
 using CotizadorIA.Models;
 using CotizadorIA.Services;
 using Microsoft.AspNetCore.Authentication;
@@ -10,51 +11,213 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Net.Http;
 using System.Security.Claims;
+using CotizadorIA;
+using Microsoft.Extensions.Localization;
 
 namespace CotizadorIA.Controllers;
 
-[Authorize(Roles = "Administrador,Ejecutivo Comercial,Gerente comercial")]
+[Authorize(Roles = "Administrador,Customer Services,Ejecutivo Comercial,Gerente comercial")]
 public class CotizacionController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly CotizacionCalculator _calculator;
     private readonly FrankfurterExchangeRateService _exchangeRateService;
     private readonly ILogger<CotizacionController> _logger;
-    private readonly CotizacionWorkflow _workflow;
+    private readonly IQuotationAssistant _quotationAssistant;
+    private readonly IQuotationChatAssistant _quotationChatAssistant;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
     public CotizacionController(
         ApplicationDbContext context,
         CotizacionCalculator calculator,
         FrankfurterExchangeRateService exchangeRateService,
         ILogger<CotizacionController> logger,
-        CotizacionWorkflow workflow)
+        IQuotationAssistant quotationAssistant,
+        IQuotationChatAssistant quotationChatAssistant,
+        IStringLocalizer<SharedResource> localizer)
     {
         _context = context;
         _calculator = calculator;
         _exchangeRateService = exchangeRateService;
         _logger = logger;
-        _workflow = workflow;
+        _quotationAssistant = quotationAssistant;
+        _quotationChatAssistant = quotationChatAssistant;
+        _localizer = localizer;
     }
 
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(
+        string? usuario,
+        string? sku,
+        string? cultivo,
+        string? cliente,
+        string? zona,
+        DateTime? fechaDesde,
+        DateTime? fechaHasta,
+        CancellationToken cancellationToken)
     {
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
         {
             return Challenge();
         }
 
-        var consulta = _context.Cotizaciones
-            .AsNoTracking()
-            .AsQueryable();
-        if (!PuedeVerTodasLasCotizaciones())
+        var puedeFiltrarPorUsuario = PuedeVerTodasLasCotizaciones();
+        IReadOnlyList<UsuarioCotizacionFiltroViewModel> usuarios =
+            Array.Empty<UsuarioCotizacionFiltroViewModel>();
+        var busquedaUsuario = usuario?.Trim();
+        var usuariosCoincidentes = 0;
+        if (puedeFiltrarPorUsuario)
         {
-            consulta = consulta.Where(x => x.UsuarioId == usuarioId);
+            usuarios = await ObtenerUsuariosFiltroAsync(cancellationToken);
         }
 
-        var cotizaciones = await consulta
-            .OrderByDescending(x => x.FechaCreacion)
+        var consulta = CrearConsultaCotizaciones(usuarioId);
+        if (puedeFiltrarPorUsuario && !string.IsNullOrWhiteSpace(busquedaUsuario))
+        {
+            consulta = FiltrarPorUsuario(consulta, usuarios, busquedaUsuario, out usuariosCoincidentes);
+        }
+
+        var cultivosDisponibles = await _context.Cultivos
+            .AsNoTracking()
+            .Select(x => x.Nombre)
+            .Distinct()
+            .OrderBy(x => x)
             .ToListAsync(cancellationToken);
-        return View(cotizaciones);
+        var clientesDisponibles = await _context.Clientes
+            .AsNoTracking()
+            .Select(x => x.Nombre)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync(cancellationToken);
+        var skusDisponibles = await consulta
+            .SelectMany(x => x.Detalles)
+            .Select(x => x.CodigoCatalogo)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync(cancellationToken);
+
+        var zonaSeleccionada = zona?.Trim();
+        var rangoFechasInvalido = fechaDesde.HasValue
+            && fechaHasta.HasValue
+            && fechaDesde.Value.Date > fechaHasta.Value.Date;
+        if (rangoFechasInvalido)
+        {
+            ModelState.AddModelError(
+                nameof(fechaHasta),
+                "La fecha final debe ser igual o posterior a la fecha inicial.");
+            consulta = consulta.Where(_ => false);
+        }
+        else
+        {
+            consulta = AplicarFiltrosCotizacion(
+                consulta,
+                zonaSeleccionada,
+                fechaDesde,
+                fechaHasta);
+        }
+
+        var busquedaSku = sku?.Trim();
+        var busquedaCultivo = cultivo?.Trim();
+        var busquedaCliente = cliente?.Trim();
+        var lineas = await AplicarFiltrosLinea(
+                ProyectarLineas(consulta),
+                busquedaSku,
+                busquedaCultivo,
+                busquedaCliente)
+            .ToListAsync(cancellationToken);
+        var model = new CotizacionIndexViewModel
+        {
+            Lineas = lineas,
+            Usuarios = usuarios,
+            CultivosDisponibles = cultivosDisponibles,
+            ClientesDisponibles = clientesDisponibles,
+            SkusDisponibles = skusDisponibles,
+            BusquedaUsuario = puedeFiltrarPorUsuario ? busquedaUsuario : null,
+            BusquedaSku = busquedaSku,
+            BusquedaCultivo = busquedaCultivo,
+            BusquedaCliente = busquedaCliente,
+            ZonaSeleccionada = zonaSeleccionada,
+            FechaDesde = fechaDesde,
+            FechaHasta = fechaHasta,
+            UsuariosCoincidentes = usuariosCoincidentes,
+            MostrarFiltroUsuarios = puedeFiltrarPorUsuario,
+            PuedeExportarExcel = puedeFiltrarPorUsuario
+        };
+        if (TempData["QuoteWarnings"] is string avisosJson)
+        {
+            ViewBag.Avisos = JsonSerializer.Deserialize<List<string>>(avisosJson) ?? new List<string>();
+        }
+
+        return View(model);
+    }
+
+    [HttpGet]
+    [Authorize(Roles = "Administrador,Customer Services,Ejecutivo Comercial,Gerente comercial")]
+    public async Task<IActionResult> Exportar(
+        string? usuario,
+        string? sku,
+        string? cultivo,
+        string? cliente,
+        string? zona,
+        DateTime? fechaDesde,
+        DateTime? fechaHasta,
+        CancellationToken cancellationToken)
+    {
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+        {
+            return Challenge();
+        }
+
+        if (fechaDesde.HasValue
+            && fechaHasta.HasValue
+            && fechaDesde.Value.Date > fechaHasta.Value.Date)
+        {
+            return BadRequest("La fecha final debe ser igual o posterior a la fecha inicial.");
+        }
+
+        var consulta = CrearConsultaCotizaciones(usuarioId);
+        var busquedaUsuario = usuario?.Trim();
+        if (PuedeVerTodasLasCotizaciones() && !string.IsNullOrWhiteSpace(busquedaUsuario))
+        {
+            var usuarios = await ObtenerUsuariosFiltroAsync(cancellationToken);
+            consulta = FiltrarPorUsuario(consulta, usuarios, busquedaUsuario, out _);
+        }
+
+        consulta = AplicarFiltrosCotizacion(
+            consulta,
+            zona?.Trim(),
+            fechaDesde,
+            fechaHasta);
+        var lineas = await AplicarFiltrosLinea(
+                ProyectarLineas(consulta),
+                sku?.Trim(),
+                cultivo?.Trim(),
+                cliente?.Trim())
+            .ToListAsync(cancellationToken);
+
+        var encabezados = new[]
+        {
+            _localizer["Folio"].Value,
+            _localizer["Zona"].Value,
+            _localizer["Cliente"].Value,
+            _localizer["Vendedor"].Value,
+            _localizer["Fecha"].Value,
+            _localizer["Cultivo"].Value,
+            _localizer["Grupo de cultivo"].Value,
+            _localizer["Familia de producto"].Value,
+            _localizer["SKU / código"].Value,
+            _localizer["Descripción"].Value,
+            _localizer["QTY"].Value,
+            _localizer["PU"].Value,
+            _localizer["Descuento"].Value,
+            _localizer["Total (USD)"].Value
+        };
+        return File(
+            CotizacionExcelExporter.Crear(
+                lineas,
+                encabezados,
+                _localizer["Cotizaciones"].Value),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            $"{_localizer["Cotizaciones"].Value}_{DateTime.UtcNow:yyyyMMdd_HHmmss}.xlsx");
     }
 
     [HttpGet]
@@ -277,6 +440,7 @@ public class CotizacionController : Controller
             CodigoSapCliente = cliente.CodigoSap,
             ReferenciaCliente = cliente.ClaveImportacion,
             DireccionCliente = cliente.Direccion,
+            Zona = cliente.Zona,
             NombreVendedor = string.Join(
                 " ",
                 new[] { usuario.Nombre, usuario.ApellidoPaterno, usuario.ApellidoMaterno }
@@ -295,7 +459,7 @@ public class CotizacionController : Controller
             MontoDescuento = calculo.MontoDescuento,
             MontoIva = calculo.MontoIva,
             Total = calculo.Total,
-            Estado = EstadoCotizacion.Borrador
+            Observaciones = model.Observaciones?.Trim()
         };
 
         foreach (var linea in calculo.Lineas)
@@ -306,6 +470,8 @@ public class CotizacionController : Controller
                 EsProductoTercero = linea.EsProductoTercero,
                 CodigoCatalogo = linea.CodigoCatalogo,
                 DescripcionProducto = linea.DescripcionProducto,
+                FamiliaProducto = linea.Producto?.Subfamilia.Familia.Nombre
+                    ?? (linea.EsProductoTercero ? "Producto de terceros" : null),
                 Clasificacion = linea.Producto?.Clasificacion
                     ?? (linea.EsProductoTercero ? "Producto de terceros" : null),
                 Unidad = linea.Unidad,
@@ -323,9 +489,212 @@ public class CotizacionController : Controller
 
         _context.Cotizaciones.Add(cotizacion);
         await _context.SaveChangesAsync(cancellationToken);
-        TempData["SuccessMessage"] = $"Cotización {cotizacion.Folio} creada correctamente.";
+        TempData["SuccessMessage"] = "Cotización creada correctamente.";
         TempData["QuoteWarnings"] = JsonSerializer.Serialize(calculo.Avisos);
-        return RedirectToAction(nameof(Details), new { id = cotizacion.Id });
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> Analizar(
+        QuotationAnalysisRequest request,
+        CancellationToken cancellationToken)
+    {
+        return AnalizarCotizacion(request, cancellationToken);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [ActionName("Analyze")]
+    public Task<IActionResult> Analyze(
+        QuotationAnalysisRequest request,
+        CancellationToken cancellationToken)
+    {
+        return AnalizarCotizacion(request, cancellationToken);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChatearCotizacion(
+        QuotationChatRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request.CotizacionId <= 0)
+        {
+            return BadRequest("Cotización no válida.");
+        }
+
+        var message = request.Message?.Trim() ?? string.Empty;
+        if (message.Length == 0)
+        {
+            return BadRequest("Captura una pregunta para el asistente.");
+        }
+        if (message.Length > 2000)
+        {
+            return BadRequest("La pregunta no puede superar 2000 caracteres.");
+        }
+
+        var cotizacion = await _context.Cotizaciones
+            .AsNoTracking()
+            .Include(x => x.Cliente)
+            .Include(x => x.Detalles)
+            .FirstOrDefaultAsync(x => x.Id == request.CotizacionId, cancellationToken);
+        if (cotizacion is null)
+        {
+            return NotFound();
+        }
+
+        if (!PuedeVerTodasLasCotizaciones()
+            && cotizacion.UsuarioId != ObtenerUsuarioIdActual())
+        {
+            return Forbid();
+        }
+
+        var context = new QuotationAnalysisRequest
+        {
+            CotizacionId = cotizacion.Id,
+            Cliente = cotizacion.NombreCliente,
+            Zona = cotizacion.Zona ?? cotizacion.Cliente.Zona,
+            Cultivo = cotizacion.Cultivo,
+            Moneda = cotizacion.Moneda,
+            Observaciones = cotizacion.Observaciones,
+            Lineas = cotizacion.Detalles
+                .Select(x => new QuotationAnalysisLine
+                {
+                    ProductoId = x.ProductoId,
+                    Codigo = x.CodigoCatalogo,
+                    Descripcion = x.DescripcionProducto,
+                    Unidad = x.Unidad,
+                    Cantidad = x.Cantidad
+                })
+                .ToArray()
+        };
+
+        try
+        {
+            var answer = await _quotationChatAssistant.ChatAsync(
+                request,
+                context,
+                cancellationToken);
+            await RegistrarAnalisisAsync(cotizacion.Id, cancellationToken);
+            return Json(new QuotationChatResult { Respuesta = answer });
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                ex,
+                "El asistente local de cotización no respondió para la cotización {CotizacionId}.",
+                cotizacion.Id);
+            return StatusCode(
+                503,
+                "El asistente local no está disponible. Verifica que Ollama esté ejecutándose y que el modelo esté instalado.");
+        }
+    }
+
+    private async Task<IActionResult> AnalizarCotizacion(
+        QuotationAnalysisRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request.CotizacionId.HasValue)
+        {
+            var cotizacion = await _context.Cotizaciones
+                .AsNoTracking()
+                .Include(x => x.Cliente)
+                .Include(x => x.Detalles)
+                .FirstOrDefaultAsync(x => x.Id == request.CotizacionId.Value, cancellationToken);
+            if (cotizacion is null)
+            {
+                return NotFound();
+            }
+
+            var puedeVer = PuedeVerTodasLasCotizaciones()
+                || cotizacion.UsuarioId == ObtenerUsuarioIdActual();
+            if (!puedeVer)
+            {
+                return Forbid();
+            }
+
+            request.Cliente = cotizacion.NombreCliente;
+            request.Zona = cotizacion.Zona ?? cotizacion.Cliente.Zona;
+            request.Moneda = cotizacion.Moneda;
+            request.Cultivo = cotizacion.Cultivo;
+            request.Observaciones = cotizacion.Observaciones;
+            request.Lineas = cotizacion.Detalles
+                .Select(x => new QuotationAnalysisLine
+                {
+                    ProductoId = x.ProductoId,
+                    Codigo = x.CodigoCatalogo,
+                    Descripcion = x.DescripcionProducto,
+                    Unidad = x.Unidad,
+                    Cantidad = x.Cantidad
+                })
+                .ToArray();
+        }
+        else if (request.ClienteId.HasValue)
+        {
+            var cliente = await _context.Clientes
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x =>
+                    x.Id == request.ClienteId.Value && x.Activo,
+                    cancellationToken);
+            if (cliente is not null)
+            {
+                request.Cliente = cliente.Nombre;
+                request.Zona = cliente.Zona;
+            }
+        }
+
+        try
+        {
+            var resultado = await _quotationAssistant.AnalyzeAsync(request, cancellationToken);
+            await RegistrarAnalisisAsync(request.CotizacionId, cancellationToken);
+            return Json(resultado);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "No fue posible generar el análisis inteligente de la cotización.");
+            return StatusCode(
+                503,
+                "El asistente inteligente no está disponible en este momento. Puedes continuar con el guardado normal de la cotización.");
+        }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GuardarObservaciones(
+        int id,
+        string? observaciones,
+        CancellationToken cancellationToken)
+    {
+        var usuarioId = ObtenerUsuarioIdActual();
+        if (!usuarioId.HasValue)
+        {
+            return Challenge();
+        }
+
+        var cotizacion = await _context.Cotizaciones
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        if (cotizacion is null)
+        {
+            return NotFound();
+        }
+        if (!PuedeVerTodasLasCotizaciones() && cotizacion.UsuarioId != usuarioId)
+        {
+            return Forbid();
+        }
+
+        cotizacion.Observaciones = observaciones?.Trim();
+        await _context.SaveChangesAsync(cancellationToken);
+        TempData["SuccessMessage"] = "Observaciones comerciales guardadas correctamente.";
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
@@ -339,6 +708,7 @@ public class CotizacionController : Controller
             .AsNoTracking()
             .Include(x => x.Detalles)
             .Include(x => x.Usuario)
+            .Include(x => x.Cliente)
             .AsQueryable();
         if (!PuedeVerTodasLasCotizaciones())
         {
@@ -356,96 +726,7 @@ public class CotizacionController : Controller
             ViewBag.Avisos = JsonSerializer.Deserialize<List<string>>(avisosJson) ?? new List<string>();
         }
 
-        ViewBag.PuedeEnviarARevision = _workflow.TryObtenerEstadoSiguiente(
-            cotizacion,
-            AccionCotizacion.EnviarARevision,
-            usuarioId,
-            User.IsInRole("Administrador"),
-            User.IsInRole("Gerente comercial"),
-            out _);
-        ViewBag.PuedeAprobar = _workflow.TryObtenerEstadoSiguiente(
-            cotizacion,
-            AccionCotizacion.Aprobar,
-            usuarioId,
-            User.IsInRole("Administrador"),
-            User.IsInRole("Gerente comercial"),
-            out _);
-        ViewBag.PuedeRechazar = _workflow.TryObtenerEstadoSiguiente(
-            cotizacion,
-            AccionCotizacion.Rechazar,
-            usuarioId,
-            User.IsInRole("Administrador"),
-            User.IsInRole("Gerente comercial"),
-            out _);
-        ViewBag.PuedeMarcarEnviada = _workflow.TryObtenerEstadoSiguiente(
-            cotizacion,
-            AccionCotizacion.MarcarEnviada,
-            usuarioId,
-            User.IsInRole("Administrador"),
-            User.IsInRole("Gerente comercial"),
-            out _);
-        ViewBag.PuedeMarcarAceptada = _workflow.TryObtenerEstadoSiguiente(
-            cotizacion,
-            AccionCotizacion.MarcarAceptada,
-            usuarioId,
-            User.IsInRole("Administrador"),
-            User.IsInRole("Gerente comercial"),
-            out _);
-        ViewBag.PuedeCancelar = _workflow.TryObtenerEstadoSiguiente(
-            cotizacion,
-            AccionCotizacion.Cancelar,
-            usuarioId,
-            User.IsInRole("Administrador"),
-            User.IsInRole("Gerente comercial"),
-            out _);
         return View(cotizacion);
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CambiarEstado(
-        int id,
-        AccionCotizacion accion,
-        CancellationToken cancellationToken)
-    {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest();
-        }
-
-        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
-        {
-            return Challenge();
-        }
-
-        var consulta = _context.Cotizaciones.AsQueryable();
-        if (!PuedeVerTodasLasCotizaciones())
-        {
-            consulta = consulta.Where(x => x.UsuarioId == usuarioId);
-        }
-
-        var cotizacion = await consulta.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-        if (cotizacion is null)
-        {
-            return NotFound();
-        }
-
-        if (!_workflow.TryObtenerEstadoSiguiente(
-            cotizacion,
-            accion,
-            usuarioId,
-            User.IsInRole("Administrador"),
-            User.IsInRole("Gerente comercial"),
-            out var estadoSiguiente))
-        {
-            TempData["ErrorMessage"] = "La acción no está permitida para el estado actual de la cotización.";
-            return RedirectToAction(nameof(Details), new { id });
-        }
-
-        cotizacion.Estado = estadoSiguiente;
-        await _context.SaveChangesAsync(cancellationToken);
-        TempData["SuccessMessage"] = $"La cotización cambió a «{estadoSiguiente}».";
-        return RedirectToAction(nameof(Details), new { id });
     }
 
     private async Task CargarOpcionesAsync(CancellationToken cancellationToken)
@@ -480,8 +761,180 @@ public class CotizacionController : Controller
             "No se pudo consultar el tipo de cambio automáticamente. Captúralo manualmente para continuar.";
     }
 
+    private int? ObtenerUsuarioIdActual()
+    {
+        return int.TryParse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier),
+            out var usuarioId)
+            ? usuarioId
+            : null;
+    }
+
+    private async Task RegistrarAnalisisAsync(
+        int? cotizacionId,
+        CancellationToken cancellationToken)
+    {
+        var usuario = User.Identity?.IsAuthenticated == true
+            ? User.Identity.Name ?? "Desconocido"
+            : "Desconocido";
+
+        _context.Auditorias.Add(new Auditoria
+        {
+            Usuario = usuario,
+            Accion = "Analizar",
+            Entidad = "Cotizacion",
+            EntidadId = cotizacionId?.ToString() ?? "Nueva",
+            Detalles = "Análisis inteligente de cotización generado",
+            DireccionIp = HttpContext.Connection.RemoteIpAddress?.ToString()
+        });
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    private IQueryable<Cotizacion> CrearConsultaCotizaciones(int usuarioId)
+    {
+        var consulta = _context.Cotizaciones
+            .AsNoTracking()
+            .AsQueryable();
+        return PuedeVerTodasLasCotizaciones()
+            ? consulta
+            : consulta.Where(x => x.UsuarioId == usuarioId);
+    }
+
+    private async Task<IReadOnlyList<UsuarioCotizacionFiltroViewModel>> ObtenerUsuariosFiltroAsync(
+        CancellationToken cancellationToken)
+    {
+        var datosUsuarios = await _context.Usuarios
+            .AsNoTracking()
+            .Select(x => new
+            {
+                x.Id,
+                x.Nombre,
+                x.ApellidoPaterno,
+                x.ApellidoMaterno,
+                x.Email
+            })
+            .ToListAsync(cancellationToken);
+
+        return datosUsuarios
+            .Select(x => new UsuarioCotizacionFiltroViewModel
+            {
+                Id = x.Id,
+                NombreCompleto = string.Join(
+                    " ",
+                    new[] { x.Nombre, x.ApellidoPaterno, x.ApellidoMaterno }
+                        .Where(nombre => !string.IsNullOrWhiteSpace(nombre))),
+                Email = x.Email
+            })
+            .OrderBy(x => x.NombreCompleto)
+            .ToArray();
+    }
+
+    private static IQueryable<Cotizacion> FiltrarPorUsuario(
+        IQueryable<Cotizacion> consulta,
+        IReadOnlyList<UsuarioCotizacionFiltroViewModel> usuarios,
+        string busqueda,
+        out int usuariosCoincidentes)
+    {
+        var idsUsuariosCoincidentes = usuarios
+            .Where(x =>
+                x.NombreCompleto.Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+                || x.Email.Contains(busqueda, StringComparison.OrdinalIgnoreCase))
+            .Select(x => x.Id)
+            .ToArray();
+
+        usuariosCoincidentes = idsUsuariosCoincidentes.Length;
+        return idsUsuariosCoincidentes.Length == 0
+            ? consulta.Where(_ => false)
+            : consulta.Where(x =>
+                x.UsuarioId.HasValue
+                && idsUsuariosCoincidentes.Contains(x.UsuarioId.Value));
+    }
+
+    private static IQueryable<Cotizacion> AplicarFiltrosCotizacion(
+        IQueryable<Cotizacion> consulta,
+        string? zona,
+        DateTime? fechaDesde,
+        DateTime? fechaHasta)
+    {
+        if (!string.IsNullOrWhiteSpace(zona))
+        {
+            consulta = consulta.Where(x => (x.Zona ?? x.Cliente.Zona) == zona);
+        }
+
+        if (fechaDesde.HasValue)
+        {
+            var fechaInicial = fechaDesde.Value.Date;
+            consulta = consulta.Where(x => x.FechaCotizacion >= fechaInicial);
+        }
+
+        if (fechaHasta.HasValue)
+        {
+            var fechaFinal = fechaHasta.Value.Date;
+            consulta = consulta.Where(x => x.FechaCotizacion <= fechaFinal);
+        }
+
+        return consulta;
+    }
+
+    private static IQueryable<CotizacionLineaListadoViewModel> ProyectarLineas(
+        IQueryable<Cotizacion> consulta)
+    {
+        return consulta
+            .SelectMany(cotizacion => cotizacion.Detalles.Select(detalle =>
+                new CotizacionLineaListadoViewModel
+                {
+                    Folio = cotizacion.Folio,
+                    Zona = cotizacion.Zona ?? cotizacion.Cliente.Zona ?? "—",
+                    Cliente = cotizacion.NombreCliente,
+                    Vendedor = cotizacion.NombreVendedor,
+                    Fecha = cotizacion.FechaCotizacion,
+                    Cultivo = cotizacion.Cultivo ?? "—",
+                    GrupoCultivo = cotizacion.CropGroup ?? "—",
+                    FamiliaProducto = detalle.FamiliaProducto ?? "—",
+                    Sku = detalle.CodigoCatalogo,
+                    Descripcion = detalle.DescripcionProducto,
+                    Cantidad = detalle.Cantidad,
+                    PrecioUnitario = detalle.PrecioListaUnitario,
+                    Descuento = detalle.PorcentajeDescuento,
+                    Total = detalle.ImporteNeto,
+                    CotizacionId = cotizacion.Id,
+                    FechaCreacion = cotizacion.FechaCreacion,
+                    DetalleId = detalle.Id
+                }))
+            .OrderByDescending(x => x.FechaCreacion)
+            .ThenBy(x => x.DetalleId);
+    }
+
+    private static IQueryable<CotizacionLineaListadoViewModel> AplicarFiltrosLinea(
+        IQueryable<CotizacionLineaListadoViewModel> consulta,
+        string? sku,
+        string? cultivo,
+        string? cliente)
+    {
+        if (!string.IsNullOrWhiteSpace(sku))
+        {
+            var skuNormalizado = sku.ToLowerInvariant();
+            consulta = consulta.Where(x => x.Sku.ToLower().Contains(skuNormalizado));
+        }
+
+        if (!string.IsNullOrWhiteSpace(cultivo))
+        {
+            consulta = consulta.Where(x => x.Cultivo == cultivo);
+        }
+
+        if (!string.IsNullOrWhiteSpace(cliente))
+        {
+            consulta = consulta.Where(x => x.Cliente == cliente);
+        }
+
+        return consulta;
+    }
+
     private bool PuedeVerTodasLasCotizaciones()
     {
-        return User.IsInRole("Administrador") || User.IsInRole("Gerente comercial");
+        return User.IsInRole("Administrador")
+            || User.IsInRole("Customer Services")
+            || User.IsInRole("Ejecutivo Comercial")
+            || User.IsInRole("Gerente comercial");
     }
 }

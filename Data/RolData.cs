@@ -35,7 +35,7 @@ public class RolData
             },
             new Rol
             {
-                Nombre = "Analista de Precios",
+                Nombre = "Customer Services",
                 Descripcion = "Gestion de costos y precios",
                 Activo = true,
                 FechaCreacion = ahora,

@@ -1,18 +1,53 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Localization;
 using CotizadorIA.Data;
+using CotizadorIA.Filters;
+using CotizadorIA;
+using CotizadorIA.Models;
 using CotizadorIA.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<NavigationReturnUrlFilter>();
+builder.Services.AddScoped<LocalizationModelStateFilter>();
+builder.Services.AddLocalization();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.AddService<NavigationReturnUrlFilter>();
+    options.Filters.AddService<LocalizationModelStateFilter>();
+})
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization(options =>
+    {
+        options.DataAnnotationLocalizerProvider =
+            (_, factory) => factory.Create(typeof(SharedResource));
+    });
+
+var supportedCultures = new[]
+{
+    new CultureInfo("es-MX"),
+    new CultureInfo("en-US")
+};
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.DefaultRequestCulture = new RequestCulture("es-MX");
+    options.SupportedCultures = supportedCultures;
+    options.SupportedUICultures = supportedCultures;
+    options.RequestCultureProviders = new List<IRequestCultureProvider>
+    {
+        new CookieRequestCultureProvider()
+    };
+});
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
+        options.EventsType = typeof(CurrentUserCookieEvents);
         options.LoginPath = "/Auth/Login";
         options.AccessDeniedPath = "/Auth/AccessDenied";
         options.Cookie.HttpOnly = true;
@@ -24,10 +59,18 @@ builder.Services
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
     });
 
+builder.Services.AddScoped<CurrentUserCookieEvents>();
 builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<PasswordHashService>();
-builder.Services.AddScoped<CotizacionWorkflow>();
+builder.Services.AddScoped<ExcelImportService>();
+builder.Services.Configure<OllamaOptions>(
+    builder.Configuration.GetSection("Ollama"));
+builder.Services.AddHttpClient<OllamaQuotationAssistant>();
+builder.Services.AddScoped<IQuotationAssistant>(provider =>
+    provider.GetRequiredService<OllamaQuotationAssistant>());
+builder.Services.AddScoped<IQuotationChatAssistant>(provider =>
+    provider.GetRequiredService<OllamaQuotationAssistant>());
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 options.UseNpgsql(
@@ -73,19 +116,26 @@ using (var scope = app.Services.CreateScope())
     var usuarioData = scope.ServiceProvider.GetRequiredService<UsuarioData>();
 
     await rolData.InicializarAsync();
+    var contrasenasActualizadas = await usuarioData.HashearContrasenasLegacyAsync();
+    if (contrasenasActualizadas > 0)
+    {
+        app.Logger.LogInformation(
+            "Se actualizaron {Count} contraseñas legacy a hashes PBKDF2.",
+            contrasenasActualizadas);
+    }
 
 }
 
 
 // Configure the HTTP request pipeline.
+app.UseExceptionHandler("/Home/Error");
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization();
 app.UseRouting();
 
 app.UseAuthentication();

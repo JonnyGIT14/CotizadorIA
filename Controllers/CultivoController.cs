@@ -7,7 +7,7 @@ using Npgsql;
 
 namespace CotizadorIA.Controllers;
 
-[Authorize(Roles = "Administrador,Analista de Precios")]
+[Authorize(Roles = "Administrador")]
 public class CultivoController : Controller
 {
     private readonly ApplicationDbContext _context;

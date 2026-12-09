@@ -131,6 +131,44 @@ public class UsuarioDataTests
     }
 
     [Fact]
+    public async Task HashearContrasenasLegacy_ActualizaContrasenasEnTextoPlanoSinCambiarLaClave()
+    {
+        await using var context = CrearContexto();
+        const string passwordLegacy = "LegacyPassword1!";
+        var legacy = new Usuario
+        {
+            Id = 1,
+            Nombre = "Legacy",
+            ApellidoPaterno = "User",
+            Email = "legacy@example.com",
+            Password = passwordLegacy,
+            Rol = new Rol { Id = 1, Nombre = "Administrador" },
+            RolId = 1
+        };
+        var yaHasheado = new Usuario
+        {
+            Id = 2,
+            Nombre = "Protected",
+            ApellidoPaterno = "User",
+            Email = "protected@example.com",
+            Password = new PasswordHashService().Hash("ProtectedPassword1!"),
+            Rol = legacy.Rol,
+            RolId = 1
+        };
+        context.AddRange(legacy, yaHasheado);
+        await context.SaveChangesAsync();
+
+        var hashService = new PasswordHashService();
+        var data = new UsuarioData(context, hashService);
+        var actualizados = await data.HashearContrasenasLegacyAsync();
+
+        Assert.Equal(1, actualizados);
+        Assert.NotEqual(passwordLegacy, legacy.Password);
+        Assert.True(hashService.Verify(passwordLegacy, legacy.Password));
+        Assert.True(hashService.EstaHasheada(yaHasheado.Password));
+    }
+
+    [Fact]
     public void NuevaContrasenaPuedeQuedarVaciaPeroDebeCumplirLaPoliticaSiSeCaptura()
     {
         var model = new EditUsuarioViewModel

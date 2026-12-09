@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Inicio" xml:space="preserve"><value>Home</value></data>
+  <data name="Clientes" xml:space="preserve"><value>Customers</value></data>
+  <data name="Productos" xml:space="preserve"><value>Products</value></data>
+  <data name="Cultivos" xml:space="preserve"><value>Crops</value></data>
+  <data name="Cotizaciones" xml:space="preserve"><value>Quotes</value></data>
+  <data name="Usuarios" xml:space="preserve"><value>Users</value></data>
+  <data name="Historial de importaciones" xml:space="preserve"><value>Import history</value></data>
+  <data name="Importaciones" xml:space="preserve"><value>Imports</value></data>
+  <data name="Cerrar sesión" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Mi perfil" xml:space="preserve"><value>My profile</value></data>
+  <data name="Configuración" xml:space="preserve"><value>Settings</value></data>
+  <data name="Menú de usuario" xml:space="preserve"><value>User menu</value></data>
+  <data name="Saltar al contenido principal" xml:space="preserve"><value>Skip to main content</value></data>
+  <data name="No fue posible guardar la preferencia de tema." xml:space="preserve"><value>Could not save the theme preference.</value></data>
+  <data name="Buscar..." xml:space="preserve"><value>Search...</value></data>
+  <data name="Elementos por página" xml:space="preserve"><value>Page size for</value></data>
+  <data name="Paginación de" xml:space="preserve"><value>Pagination for</value></data>
+  <data name="No hay filas que coincidan con la búsqueda." xml:space="preserve"><value>No rows matched your search.</value></data>
+  <data name="Cliente" xml:space="preserve"><value>Customer</value></data>
+  <data name="Factor Streamline" xml:space="preserve"><value>Streamline factor</value></data>
+  <data name="Estado" xml:space="preserve"><value>Status</value></data>
+  <data name="Precio de lista" xml:space="preserve"><value>List price</value></data>
+  <data name="Sin zona" xml:space="preserve"><value>No region</value></data>
+  <data name="Sin categoría" xml:space="preserve"><value>No category</value></data>
+  <data name="Aún no hay clientes registrados." xml:space="preserve"><value>No customers have been registered yet.</value></data>
+  <data name="Aún no hay productos registrados." xml:space="preserve"><value>No products have been registered yet.</value></data>
+  <data name="Aún no hay cultivos registrados." xml:space="preserve"><value>No crops have been registered yet.</value></data>
+  <data name="Aún no hay usuarios registrados." xml:space="preserve"><value>No users have been registered yet.</value></data>
+  <data name="Privacidad" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Consulta la política de privacidad del sistema." xml:space="preserve"><value>Review the system privacy policy.</value></data>
+  <data name="Los factores se usan para calcular precios netos en las cotizaciones." xml:space="preserve"><value>Factors are used to calculate net prices in quotes.</value></data>
+  <data name="Correo electrónico (opcional)" xml:space="preserve"><value>Email address (optional)</value></data>
+  <data name="Selecciona una subfamilia; su familia se asigna automáticamente." xml:space="preserve"><value>Select a subfamily; its family is assigned automatically.</value></data>
+  <data name="El grupo se crea automáticamente si todavía no está registrado." xml:space="preserve"><value>The group is created automatically if it has not been registered yet.</value></data>
+  <data name="Registra una cuenta y asigna el rol que definirá sus permisos." xml:space="preserve"><value>Register an account and assign the role that defines its permissions.</value></data>
+  <data name="Actualiza los datos de la cuenta. Para cambiar la contraseña, escribe una nueva; si la dejas vacía, se conservará la actual." xml:space="preserve"><value>Update the account details. To change the password, enter a new one; leave it blank to keep the current password.</value></data>
+  <data name="Consulta y crea cotizaciones comerciales." xml:space="preserve"><value>Review and create sales quotes.</value></data>
+  <data name="Consideraciones comerciales" xml:space="preserve"><value>Sales considerations</value></data>
+  <data name="Filtrar por usuario" xml:space="preserve"><value>Filter by user</value></data>
+  <data name="Escribe nombre o correo electrónico" xml:space="preserve"><value>Enter a name or email address</value></data>
+  <data name="Buscar por SKU" xml:space="preserve"><value>Search by SKU</value></data>
+  <data name="Todos" xml:space="preserve"><value>All</value></data>
+  <data name="Todas" xml:space="preserve"><value>All</value></data>
+  <data name="Fecha desde" xml:space="preserve"><value>From date</value></data>
+  <data name="Fecha hasta" xml:space="preserve"><value>To date</value></data>
+  <data name="Limpiar" xml:space="preserve"><value>Clear</value></data>
+  <data name="Exportar a Excel" xml:space="preserve"><value>Export to Excel</value></data>
+  <data name="La búsqueda coincide con {0} usuarios; se muestran las cotizaciones de todos ellos." xml:space="preserve"><value>The search matches {0} users; quotes for all matches are shown.</value></data>
+  <data name="Folio" xml:space="preserve"><value>Quote number</value></data>
+  <data name="Vendedor" xml:space="preserve"><value>Sales representative</value></data>
+  <data name="Fecha" xml:space="preserve"><value>Date</value></data>
+  <data name="QTY" xml:space="preserve"><value>Quantity</value></data>
+  <data name="PU" xml:space="preserve"><value>Unit price</value></data>
+  <data name="Descuento" xml:space="preserve"><value>Discount</value></data>
+  <data name="Total (USD)" xml:space="preserve"><value>Total (USD)</value></data>
+  <data name="Familia de producto" xml:space="preserve"><value>Product family</value></data>
+  <data name="Página {0}" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="ProductSingular" xml:space="preserve"><value>product</value></data>
+  <data name="ProductPlural" xml:space="preserve"><value>products</value></data>
+  <data name="ProductsPerPageText" xml:space="preserve"><value>products per page</value></data>
+  <data name="La fecha inicia en hoy y puedes cambiarla. Los productos de terceros se cotizan sin factores ni descuentos." xml:space="preserve"><value>The date defaults to today and can be changed. Third-party products are quoted without factors or discounts.</value></data>
+  <data name="Para cotizar necesitas al menos un cliente activo, un producto de catálogo activo y un cultivo activo." xml:space="preserve"><value>A quote requires at least one active customer, catalog product, and crop.</value></data>
+  <data name="Crear cliente" xml:space="preserve"><value>Create customer</value></data>
+  <data name="Crear producto" xml:space="preserve"><value>Create product</value></data>
+  <data name="Crear cultivo" xml:space="preserve"><value>Create crop</value></data>
+  <data name="La cotización quedará asociada a tu cuenta:" xml:space="preserve"><value>This quote will be associated with your account:</value></data>
+  <data name="Selecciona un cliente" xml:space="preserve"><value>Select a customer</value></data>
+  <data name="Sin código SAP" xml:space="preserve"><value>No SAP code</value></data>
+  <data name="Selecciona un cultivo" xml:space="preserve"><value>Select a crop</value></data>
+  <data name="Se asigna automáticamente" xml:space="preserve"><value>Assigned automatically</value></data>
+  <data name="Solo se aplicará si cumple las reglas comerciales." xml:space="preserve"><value>Applied only when sales rules are met.</value></data>
+  <data name="Productos disponibles" xml:space="preserve"><value>Available products</value></data>
+  <data name="Familias de productos" xml:space="preserve"><value>Product families</value></data>
+  <data name="Resultados de búsqueda" xml:space="preserve"><value>Search results</value></data>
+  <data name="Paginación de productos" xml:space="preserve"><value>Product pagination</value></data>
+  <data name="Productos por página" xml:space="preserve"><value>Products per page</value></data>
+  <data name="Páginas de productos" xml:space="preserve"><value>Product pages</value></data>
+  <data name="Marca uno o varios productos y agrégalos juntos." xml:space="preserve"><value>Select one or more products and add them together.</value></data>
+  <data name="Costo base" xml:space="preserve"><value>Base cost</value></data>
+  <data name="Agregar a la cotización" xml:space="preserve"><value>Add to quote</value></data>
+  <data name="Producto de catálogo" xml:space="preserve"><value>Catalog product</value></data>
+  <data name="Aún no agregas productos a esta cotización." xml:space="preserve"><value>You have not added any products to this quote yet.</value></data>
+  <data name="Captura el SKU." xml:space="preserve"><value>Enter the SKU.</value></data>
+  <data name="Captura la descripción." xml:space="preserve"><value>Enter a description.</value></data>
+  <data name="Captura la unidad." xml:space="preserve"><value>Enter a unit.</value></data>
+  <data name="La unidad contiene caracteres no permitidos." xml:space="preserve"><value>The unit contains unsupported characters.</value></data>
+  <data name="El costo debe ser un número no negativo y estar dentro del límite permitido." xml:space="preserve"><value>Cost must be a non-negative number within the allowed limit.</value></data>
+  <data name="La cantidad debe ser mayor que cero y estar dentro del límite permitido." xml:space="preserve"><value>Quantity must be greater than zero and within the allowed limit.</value></data>
+  <data name="La vigencia debe ser igual o posterior a la fecha de cotización." xml:space="preserve"><value>The expiration date must be on or after the quote date.</value></data>
+  <data name="Activo por defecto" xml:space="preserve"><value>Active by default</value></data>
+  <data name="Actualizados" xml:space="preserve"><value>Updated</value></data>
+  <data name="Aplicar perfil" xml:space="preserve"><value>Apply profile</value></data>
+  <data name="Archivo" xml:space="preserve"><value>File</value></data>
+  <data name="Archivo Excel (.xlsx)" xml:space="preserve"><value>Excel file (.xlsx)</value></data>
+  <data name="Asigna cada columna Excel al campo correspondiente. Las sugerencias automáticas se pueden cambiar; deja en “No importar” las columnas que quieras ignorar." xml:space="preserve"><value>Map each Excel column to the corresponding field. You can change suggestions; choose “Do not import” for columns to skip.</value></data>
+  <data name="Carga un archivo .xlsx. Podrás relacionar sus columnas con los campos del sistema antes de procesar los registros." xml:space="preserve"><value>Upload an .xlsx file. You can map its columns to system fields before processing the records.</value></data>
+  <data name="Cargar otro archivo" xml:space="preserve"><value>Upload another file</value></data>
+  <data name="Cargas recientes de Clientes y Productos." xml:space="preserve"><value>Recent customer and product imports.</value></data>
+  <data name="ClienteFinal" xml:space="preserve"><value>End customer</value></data>
+  <data name="Conservar estado actual" xml:space="preserve"><value>Keep current status</value></data>
+  <data name="Corregir fila" xml:space="preserve"><value>Correct row</value></data>
+  <data name="Corrige los campos marcados. No es necesario volver a cargar el archivo." xml:space="preserve"><value>Correct the marked fields. You do not need to upload the file again.</value></data>
+  <data name="Creados" xml:space="preserve"><value>Created</value></data>
+  <data name="Ej. Formato Israel Productos" xml:space="preserve"><value>e.g. Israel Product Format</value></data>
+  <data name="El procesamiento de las filas válidas terminó. Puedes corregir los errores pendientes y volver a procesar." xml:space="preserve"><value>Valid rows have been processed. You can correct pending errors and process them again.</value></data>
+  <data name="El SKU solo puede incluir letras, números, guion y guion bajo." xml:space="preserve"><value>The SKU may contain only letters, numbers, hyphens, and underscores.</value></data>
+  <data name="La descripción contiene caracteres no permitidos." xml:space="preserve"><value>The description contains unsupported characters.</value></data>
+  <data name="Fila Excel" xml:space="preserve"><value>Excel row</value></data>
+  <data name="Guardar corrección y validar" xml:space="preserve"><value>Save correction and validate</value></data>
+  <data name="Importar {0} desde Excel" xml:space="preserve"><value>Import {0} from Excel</value></data>
+  <data name="Las filas con errores permanecerán pendientes." xml:space="preserve"><value>Rows with errors will remain pending.</value></data>
+  <data name="Módulo" xml:space="preserve"><value>Module</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="Nueva importación" xml:space="preserve"><value>New import</value></data>
+  <data name="Operación" xml:space="preserve"><value>Operation</value></data>
+  <data name="Registro" xml:space="preserve"><value>Record</value></data>
+  <data name="Resultado de validación" xml:space="preserve"><value>Validation result</value></data>
+  <data name="Reutilizar un perfil de" xml:space="preserve"><value>Reuse a profile for</value></data>
+  <data name="Selecciona categoría" xml:space="preserve"><value>Select category</value></data>
+  <data name="Selecciona zona" xml:space="preserve"><value>Select region</value></data>
+  <data name="Sí" xml:space="preserve"><value>Yes</value></data>
+  <data name="Solo se agrega a esta cotización. El costo capturado se cotiza directamente, sin factores ni descuentos; únicamente puede aplicarse IVA." xml:space="preserve"><value>This is added to this quote only. The entered cost is quoted directly, without factors or discounts; only VAT may apply.</value></data>
+  <data name="Tamaño máximo: 10 MB. Límite: 10,000 filas y 100 columnas." xml:space="preserve"><value>Maximum size: 10 MB. Limit: 10,000 rows and 100 columns.</value></data>
+  <data name="Todavía no hay importaciones registradas." xml:space="preserve"><value>No imports have been recorded yet.</value></data>
+  <data name="Ver fila" xml:space="preserve"><value>View row</value></data>
+  <data name="Volver a la vista previa" xml:space="preserve"><value>Back to preview</value></data>
+  <data name="Producto" xml:space="preserve"><value>Product</value></data>
+  <data name="Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Procesado" xml:space="preserve"><value>Processed</value></data>
+  <data name="Pendiente" xml:space="preserve"><value>Pending</value></data>
+  <data name="Crear" xml:space="preserve"><value>Create</value></data>
+  <data name="Actualizar" xml:space="preserve"><value>Update</value></data>
+  <data name="Usuario o contraseña incorrectos." xml:space="preserve"><value>Incorrect username or password.</value></data>
+  <data name="Cliente creado correctamente." xml:space="preserve"><value>Customer created successfully.</value></data>
+  <data name="Cliente actualizado correctamente." xml:space="preserve"><value>Customer updated successfully.</value></data>
+  <data name="Cultivo creado correctamente." xml:space="preserve"><value>Crop created successfully.</value></data>
+  <data name="Cultivo actualizado correctamente." xml:space="preserve"><value>Crop updated successfully.</value></data>
+  <data name="Producto creado correctamente." xml:space="preserve"><value>Product created successfully.</value></data>
+  <data name="Producto actualizado correctamente." xml:space="preserve"><value>Product updated successfully.</value></data>
+  <data name="Usuario creado exitosamente." xml:space="preserve"><value>User created successfully.</value></data>
+  <data name="Usuario actualizado correctamente." xml:space="preserve"><value>User updated successfully.</value></data>
+  <data name="La fila quedó actualizada. Revisa su validación antes de procesar." xml:space="preserve"><value>The row was updated. Review its validation before processing.</value></data>
+  <data name="Cotización creada correctamente." xml:space="preserve"><value>Quote created successfully.</value></data>
+  <data name="Estado de la cotización actualizado correctamente." xml:space="preserve"><value>Quote status updated successfully.</value></data>
+  <data name="La acción no está permitida para el estado actual de la cotización." xml:space="preserve"><value>This action is not allowed for the quote's current status.</value></data>
+  <data name="Selecciona una zona válida." xml:space="preserve"><value>Select a valid region.</value></data>
+  <data name="Selecciona una subfamilia existente." xml:space="preserve"><value>Select an existing subfamily.</value></data>
+  <data name="Ese cultivo ya existe en el grupo seleccionado." xml:space="preserve"><value>That crop already exists in the selected group.</value></data>
+  <data name="El cultivo o el grupo ya existe." xml:space="preserve"><value>The crop or group already exists.</value></data>
+  <data name="Agrega al menos un producto." xml:space="preserve"><value>Add at least one product.</value></data>
+  <data name="El SKU es obligatorio, debe tener máximo 50 caracteres y solo puede incluir letras, números, guion o guion bajo." xml:space="preserve"><value>SKU is required, must be 50 characters or fewer, and may contain only letters, numbers, hyphens, and underscores.</value></data>
+  <data name="La descripción es obligatoria, debe tener máximo 500 caracteres y no debe incluir caracteres no permitidos." xml:space="preserve"><value>Description is required, must be 500 characters or fewer, and cannot contain unsupported characters.</value></data>
+  <data name="La unidad es obligatoria, debe tener máximo 20 caracteres y no debe incluir caracteres no permitidos." xml:space="preserve"><value>Unit is required, must be 20 characters or fewer, and cannot contain unsupported characters.</value></data>
+  <data name="El costo unitario debe ser un valor válido mayor o igual a cero." xml:space="preserve"><value>Unit cost must be a valid value greater than or equal to zero.</value></data>
+  <data name="Selecciona un producto del catálogo." xml:space="preserve"><value>Select a catalog product.</value></data>
+  <data name="El cliente seleccionado no está disponible." xml:space="preserve"><value>The selected customer is not available.</value></data>
+  <data name="Uno o más productos ya no están disponibles." xml:space="preserve"><value>One or more products are no longer available.</value></data>
+  <data name="El cultivo seleccionado ya no está disponible." xml:space="preserve"><value>The selected crop is no longer available.</value></data>
+  <data name="No se pudo leer el archivo. Verifica que sea un archivo Excel válido." xml:space="preserve"><value>The file could not be read. Verify that it is a valid Excel file.</value></data>
+  <data name="El archivo Excel no es válido. Verifica el formato y vuelve a intentarlo." xml:space="preserve"><value>The Excel file is invalid. Check its format and try again.</value></data>
+  <data name="El nombre solo puede incluir letras, números, espacios y puntuación común." xml:space="preserve"><value>Name may contain only letters, numbers, spaces, and common punctuation.</value></data>
+  <data name="Configura el factor general para poder cotizar a este cliente." xml:space="preserve"><value>Set the general factor before creating a quote for this customer.</value></data>
+  <data name="La dirección contiene caracteres no permitidos." xml:space="preserve"><value>Address contains unsupported characters.</value></data>
+  <data name="El teléfono solo puede incluir números y los símbolos +, -, paréntesis y espacios." xml:space="preserve"><value>Phone may contain only numbers and the symbols +, -, parentheses, and spaces.</value></data>
+  <data name="El contacto solo puede incluir letras y espacios." xml:space="preserve"><value>Contact may contain only letters and spaces.</value></data>
+  <data name="El código SAP solo puede incluir letras, números, guion y guion bajo." xml:space="preserve"><value>SAP code may contain only letters, numbers, hyphens, and underscores.</value></data>
+  <data name="Selecciona un cliente." xml:space="preserve"><value>Select a customer.</value></data>
+  <data name="Captura la fecha de vigencia." xml:space="preserve"><value>Enter an expiration date.</value></data>
+  <data name="Captura el tipo de cambio." xml:space="preserve"><value>Enter an exchange rate.</value></data>
+  <data name="El tipo de cambio debe ser mayor que cero." xml:space="preserve"><value>Exchange rate must be greater than zero.</value></data>
+  <data name="Selecciona un cultivo." xml:space="preserve"><value>Select a crop.</value></data>
+  <data name="La cantidad debe ser mayor que cero." xml:space="preserve"><value>Quantity must be greater than zero.</value></data>
+  <data name="El apellido solo puede incluir letras y espacios." xml:space="preserve"><value>Last name may contain only letters and spaces.</value></data>
+  <data name="La contraseña debe tener al menos 12 caracteres." xml:space="preserve"><value>Password must be at least 12 characters long.</value></data>
+  <data name="La contraseña debe tener 12 caracteres e incluir mayúscula, minúscula, número y al menos uno de estos símbolos: ! @ # $ % ." xml:space="preserve"><value>Password must be 12 characters long and include an uppercase letter, a lowercase letter, a number, and at least one of these symbols: ! @ # $ % .</value></data>
+  <data name="Debes seleccionar un rol." xml:space="preserve"><value>Select a role.</value></data>
+  <data name="Captura el nombre del cultivo." xml:space="preserve"><value>Enter the crop name.</value></data>
+  <data name="El cultivo solo puede incluir letras y espacios." xml:space="preserve"><value>Crop name may contain only letters and spaces.</value></data>
+  <data name="Captura el grupo del cultivo." xml:space="preserve"><value>Enter the crop group.</value></data>
+  <data name="El grupo solo puede incluir letras y espacios." xml:space="preserve"><value>Group may contain only letters and spaces.</value></data>
+  <data name="La nueva contraseña debe tener 12 caracteres e incluir mayúscula, minúscula, número y al menos uno de estos símbolos: ! @ # $ % ." xml:space="preserve"><value>New password must be 12 characters long and include an uppercase letter, a lowercase letter, a number, and at least one of these symbols: ! @ # $ % .</value></data>
+  <data name="El calibre contiene caracteres no permitidos." xml:space="preserve"><value>Gauge contains unsupported characters.</value></data>
+  <data name="El caudal contiene caracteres no permitidos." xml:space="preserve"><value>Flow rate contains unsupported characters.</value></data>
+  <data name="El espaciamiento contiene caracteres no permitidos." xml:space="preserve"><value>Spacing contains unsupported characters.</value></data>
+  <data name="La clasificación solo puede incluir letras y espacios." xml:space="preserve"><value>Classification may contain only letters and spaces.</value></data>
+  <data name="El mínimo mostrado contiene caracteres no permitidos." xml:space="preserve"><value>Displayed minimum contains unsupported characters.</value></data>
+  <data name="El módulo de importación no es válido." xml:space="preserve"><value>The import module is invalid.</value></data>
+  <data name="El archivo debe tener contenido y no superar los 10 MB." xml:space="preserve"><value>The file must contain data and be no larger than 10 MB.</value></data>
+  <data name="Solo se permiten archivos Excel con extensión .xlsx." xml:space="preserve"><value>Only Excel files with the .xlsx extension are allowed.</value></data>
+  <data name="El archivo no contiene hojas de cálculo." xml:space="preserve"><value>The file does not contain any worksheets.</value></data>
+  <data name="La primera hoja está vacía." xml:space="preserve"><value>The first worksheet is empty.</value></data>
+  <data name="El archivo debe tener entre 1 y 100 columnas." xml:space="preserve"><value>The file must contain between 1 and 100 columns.</value></data>
+  <data name="Todos los encabezados deben tener nombre." xml:space="preserve"><value>All headers must have a name.</value></data>
+  <data name="El archivo contiene encabezados duplicados." xml:space="preserve"><value>The file contains duplicate headers.</value></data>
+  <data name="El archivo supera el límite de 10000 filas de datos." xml:space="preserve"><value>The file exceeds the 10,000 data-row limit.</value></data>
+  <data name="El archivo no contiene filas con datos." xml:space="preserve"><value>The file does not contain any data rows.</value></data>
+  <data name="El mapeo no corresponde a las columnas del archivo." xml:space="preserve"><value>The mapping does not match the file columns.</value></data>
+  <data name="Se seleccionó un campo de sistema no válido." xml:space="preserve"><value>An invalid system field was selected.</value></data>
+  <data name="Cada campo del sistema solo puede mapearse una vez." xml:space="preserve"><value>Each system field can only be mapped once.</value></data>
+  <data name="El nombre del perfil no puede superar 100 caracteres." xml:space="preserve"><value>Profile name cannot exceed 100 characters.</value></data>
+  <data name="La corrección contiene campos no válidos." xml:space="preserve"><value>The correction contains invalid fields.</value></data>
+  <data name="La categoría es obligatoria para crear un cliente." xml:space="preserve"><value>Category is required to create a customer.</value></data>
+  <data name="La categoría de cliente no es válida." xml:space="preserve"><value>Customer category is invalid.</value></data>
+  <data name="La lista contiene un producto nulo." xml:space="preserve"><value>The list contains a null product.</value></data>
+  <data name="La lista contiene una línea de producto inválida." xml:space="preserve"><value>The list contains an invalid product line.</value></data>
+  <data name="La cantidad de cada producto debe ser mayor que cero." xml:space="preserve"><value>Each product quantity must be greater than zero.</value></data>
+  <data name="La contraseña no puede estar vacía." xml:space="preserve"><value>Password cannot be empty.</value></data>
+  <data name="No se pudo leer el archivo: el archivo está en un formato no válido." xml:space="preserve"><value>Could not read the file because it has an invalid format.</value></data>
+  <data name="The {0} field is required." xml:space="preserve"><value>The {0} field is required.</value></data>
+  <data name="The field {0} must be a string with a maximum length of {1}." xml:space="preserve"><value>The {0} field must be no more than {1} characters long.</value></data>
+  <data name="The field {0} must be a string with a minimum length of {1}." xml:space="preserve"><value>The {0} field must be at least {1} characters long.</value></data>
+  <data name="The field {0} must be a string with a minimum length of {2} and a maximum length of {1}." xml:space="preserve"><value>The {0} field must be between {2} and {1} characters long.</value></data>
+  <data name="The {0} field is not a valid e-mail address." xml:space="preserve"><value>The {0} field must contain a valid email address.</value></data>
+  <data name="The field {0} must be between {1} and {2}." xml:space="preserve"><value>The {0} field must be between {1} and {2}.</value></data>
+  <data name="The field {0} must be a number." xml:space="preserve"><value>The {0} field must be a number.</value></data>
+  <data name="Dealer" xml:space="preserve"><value>Dealer</value></data>
+  <data name="SubDealer" xml:space="preserve"><value>Subdealer</value></data>
+  <data name="Aprobar" xml:space="preserve"><value>Approve</value></data>
+  <data name="Cancelar cotización" xml:space="preserve"><value>Cancel quote</value></data>
+  <data name="Classification: Internal" xml:space="preserve"><value>Classification: Internal</value></data>
+  <data name="Cotización N°" xml:space="preserve"><value>Quote no.:</value></data>
+  <data name="Creada" xml:space="preserve"><value>Created</value></data>
+  <data name="Cuenta que creó la cotización" xml:space="preserve"><value>Account that created the quote</value></data>
+  <data name="de" xml:space="preserve"><value>of</value></data>
+  <data name="Descuento Esp." xml:space="preserve"><value>Special discount</value></data>
+  <data name="Elaboró" xml:space="preserve"><value>Prepared by</value></data>
+  <data name="Enviar a aprobación" xml:space="preserve"><value>Submit for approval</value></data>
+  <data name="Esta cotización es válida hasta:" xml:space="preserve"><value>This quote is valid through:</value></data>
+  <data name="Exportar a PDF" xml:space="preserve"><value>Export to PDF</value></data>
+  <data name="Fecha de aceptación" xml:space="preserve"><value>Acceptance date</value></data>
+  <data name="Fecha impresión" xml:space="preserve"><value>Print date</value></data>
+  <data name="Formato imprimible de cotización" xml:space="preserve"><value>Printable quote format</value></data>
+  <data name="Hora impresión" xml:space="preserve"><value>Print time</value></data>
+  <data name="Importe" xml:space="preserve"><value>Amount</value></data>
+  <data name="Importe neto" xml:space="preserve"><value>Net amount</value></data>
+  <data name="Impuestos" xml:space="preserve"><value>Taxes</value></data>
+  <data name="Línea" xml:space="preserve"><value>Line</value></data>
+  <data name="Los campos marcados con * se requieren para crear registros nuevos. Al actualizar, las celdas vacías o no mapeadas conservan el valor actual. Puedes reutilizar un nombre de perfil para actualizar su mapeo." xml:space="preserve"><value>Fields marked with * are required to create new records. When updating, empty or unmapped cells keep their current values. Reuse a profile name to update its mapping.</value></data>
+  <data name="Los precios se pueden modificar sin previo aviso." xml:space="preserve"><value>Prices are subject to change without notice.</value></data>
+  <data name="Marcar como aceptada" xml:space="preserve"><value>Mark as accepted</value></data>
+  <data name="Marcar como enviada" xml:space="preserve"><value>Mark as sent</value></data>
+  <data name="Mínimo de compra" xml:space="preserve"><value>Minimum order</value></data>
+  <data name="Moneda" xml:space="preserve"><value>Currency</value></data>
+  <data name="No. Cliente" xml:space="preserve"><value>Customer no.</value></data>
+  <data name="No. de Catálogo" xml:space="preserve"><value>Catalog no.</value></data>
+  <data name="Nombre y firma del cliente" xml:space="preserve"><value>Customer name and signature</value></data>
+  <data name="Página" xml:space="preserve"><value>Page</value></data>
+  <data name="Para" xml:space="preserve"><value>To</value></data>
+  <data name="Precio" xml:space="preserve"><value>Price</value></data>
+  <data name="Precio neto unitario" xml:space="preserve"><value>Net unit price</value></data>
+  <data name="Rechazar" xml:space="preserve"><value>Reject</value></data>
+  <data name="Ref. Cliente" xml:space="preserve"><value>Customer ref.</value></data>
+  <data name="Rep. Com" xml:space="preserve"><value>Sales rep.</value></data>
+  <data name="Sin fecha definida" xml:space="preserve"><value>No date defined</value></data>
+  <data name="Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Tercero" xml:space="preserve"><value>Third party</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Total a pagar" xml:space="preserve"><value>Total due</value></data>
+  <data name="Total sin impuestos" xml:space="preserve"><value>Total before tax</value></data>
+  <data name="Vigencia" xml:space="preserve"><value>Validity</value></data>
+  <data name="Nuevo usuario" xml:space="preserve"><value>New user</value></data>
+  <data name="Intentos fallidos" xml:space="preserve"><value>Failed attempts</value></data>
+  <data name="Bloqueado hasta" xml:space="preserve"><value>Locked until</value></data>
+  <data name="Creado" xml:space="preserve"><value>Created</value></data>
+  <data name="Modificado" xml:space="preserve"><value>Modified</value></data>
+  <data name="Bienvenido a CotizadorIA" xml:space="preserve"><value>Welcome to CotizadorIA</value></data>
+  <data name="Administra el catálogo y prepara cotizaciones comerciales." xml:space="preserve"><value>Manage the catalog and prepare sales quotes.</value></data>
+  <data name="Consulta el histórico y prepara cotizaciones comerciales." xml:space="preserve"><value>Review quote history and prepare sales quotes.</value></data>
+  <data name="Consulta clientes y mantén actualizados sus factores." xml:space="preserve"><value>Review customers and keep their factors up to date.</value></data>
+  <data name="Administrar clientes" xml:space="preserve"><value>Manage customers</value></data>
+  <data name="Administrar usuarios" xml:space="preserve"><value>Manage users</value></data>
+  <data name="Actualiza el catálogo, precios y clasificación." xml:space="preserve"><value>Update the catalog, prices, and classification.</value></data>
+  <data name="Administrar productos" xml:space="preserve"><value>Manage products</value></data>
+  <data name="Calcula y guarda cotizaciones con sus reglas comerciales." xml:space="preserve"><value>Calculate and save quotes using sales rules.</value></data>
+  <data name="Ver cotizaciones" xml:space="preserve"><value>View quotes</value></data>
+  <data name="Administra clientes y factores comerciales." xml:space="preserve"><value>Manage customers and sales factors.</value></data>
+  <data name="Administra el catálogo, sus precios y disponibilidad." xml:space="preserve"><value>Manage the catalog, its prices, and availability.</value></data>
+  <data name="Administra los cultivos y los grupos que aparecen en las cotizaciones." xml:space="preserve"><value>Manage crops and the groups used in quotes.</value></data>
+  <data name="Consulta y administra las cuentas del sistema. Las contraseñas no se muestran." xml:space="preserve"><value>View and manage system accounts. Passwords are never displayed.</value></data>
+  <data name="Preferencias" xml:space="preserve"><value>Preferences</value></data>
+  <data name="Idioma" xml:space="preserve"><value>Language</value></data>
+  <data name="Tema" xml:space="preserve"><value>Theme</value></data>
+  <data name="Español" xml:space="preserve"><value>Spanish</value></data>
+  <data name="Inglés" xml:space="preserve"><value>English</value></data>
+  <data name="Claro" xml:space="preserve"><value>Light</value></data>
+  <data name="Oscuro" xml:space="preserve"><value>Dark</value></data>
+  <data name="Automático" xml:space="preserve"><value>System default</value></data>
+  <data name="Aplicar" xml:space="preserve"><value>Apply</value></data>
+  <data name="Guardar" xml:space="preserve"><value>Save</value></data>
+  <data name="Guardar cambios" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Cancelar" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Volver" xml:space="preserve"><value>Back</value></data>
+  <data name="Buscar" xml:space="preserve"><value>Search</value></data>
+  <data name="Buscar en la tabla" xml:space="preserve"><value>Search this table</value></data>
+  <data name="Ordenar por" xml:space="preserve"><value>Sort by</value></data>
+  <data name="Sin resultados" xml:space="preserve"><value>No results</value></data>
+  <data name="Mostrar" xml:space="preserve"><value>Show</value></data>
+  <data name="por página" xml:space="preserve"><value>per page</value></data>
+  <data name="Primera página" xml:space="preserve"><value>First page</value></data>
+  <data name="Página anterior" xml:space="preserve"><value>Previous page</value></data>
+  <data name="Página siguiente" xml:space="preserve"><value>Next page</value></data>
+  <data name="Última página" xml:space="preserve"><value>Last page</value></data>
+  <data name="Mostrando {0}-{1} de {2}" xml:space="preserve"><value>Showing {0}-{1} of {2}</value></data>
+  <data name="Iniciar sesión" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Correo electrónico" xml:space="preserve"><value>Email address</value></data>
+  <data name="Contraseña" xml:space="preserve"><value>Password</value></data>
+  <data name="Ingresar" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Los campos marcados con * son obligatorios." xml:space="preserve"><value>Fields marked with * are required.</value></data>
+  <data name="Acceso denegado" xml:space="preserve"><value>Access denied</value></data>
+  <data name="Tu cuenta no tiene permisos para acceder a esta sección." xml:space="preserve"><value>Your account is not authorized to access this section.</value></data>
+  <data name="Página no encontrada" xml:space="preserve"><value>Page not found</value></data>
+  <data name="Ocurrió un error inesperado." xml:space="preserve"><value>An unexpected error occurred.</value></data>
+  <data name="Intenta nuevamente o contacta al administrador." xml:space="preserve"><value>Please try again or contact your administrator.</value></data>
+  <data name="Nombre completo" xml:space="preserve"><value>Full name</value></data>
+  <data name="Rol" xml:space="preserve"><value>Role</value></data>
+  <data name="Usuario" xml:space="preserve"><value>User</value></data>
+  <data name="Fecha de creación" xml:space="preserve"><value>Created</value></data>
+  <data name="Último acceso" xml:space="preserve"><value>Last sign-in</value></data>
+  <data name="No disponible" xml:space="preserve"><value>Not available</value></data>
+  <data name="Español (predeterminado)" xml:space="preserve"><value>Spanish (default)</value></data>
+  <data name="English" xml:space="preserve"><value>English</value></data>
+  <data name="Guardar idioma" xml:space="preserve"><value>Save language</value></data>
+  <data name="Guardar tema" xml:space="preserve"><value>Save theme</value></data>
+  <data name="Tema del sistema" xml:space="preserve"><value>System theme</value></data>
+  <data name="Administrador" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Customer Services" xml:space="preserve"><value>Customer Service</value></data>
+  <data name="Gerente comercial" xml:space="preserve"><value>Sales Manager</value></data>
+  <data name="Ejecutivo Comercial" xml:space="preserve"><value>Sales Executive</value></data>
+  <data name="Editar" xml:space="preserve"><value>Edit</value></data>
+  <data name="Eliminar" xml:space="preserve"><value>Delete</value></data>
+  <data name="Activo" xml:space="preserve"><value>Active</value></data>
+  <data name="Inactivo" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Nuevo cliente" xml:space="preserve"><value>New customer</value></data>
+  <data name="Editar cliente" xml:space="preserve"><value>Edit customer</value></data>
+  <data name="Nombre o razón social" xml:space="preserve"><value>Customer or company name</value></data>
+  <data name="Categoría" xml:space="preserve"><value>Category</value></data>
+  <data name="Selecciona una categoría" xml:space="preserve"><value>Select a category</value></data>
+  <data name="Zona" xml:space="preserve"><value>Region</value></data>
+  <data name="Selecciona una zona" xml:space="preserve"><value>Select a region</value></data>
+  <data name="Código SAP" xml:space="preserve"><value>SAP code</value></data>
+  <data name="Factor general" xml:space="preserve"><value>General factor</value></data>
+  <data name="Factor Streamline (opcional)" xml:space="preserve"><value>Streamline factor (optional)</value></data>
+  <data name="Dirección" xml:space="preserve"><value>Address</value></data>
+  <data name="Teléfono (opcional)" xml:space="preserve"><value>Phone (optional)</value></data>
+  <data name="Contacto / apellido (opcional)" xml:space="preserve"><value>Contact / last name (optional)</value></data>
+  <data name="Cliente activo" xml:space="preserve"><value>Active customer</value></data>
+  <data name="Importar Excel" xml:space="preserve"><value>Import Excel</value></data>
+  <data name="Importar clientes" xml:space="preserve"><value>Import customers</value></data>
+  <data name="Importar productos" xml:space="preserve"><value>Import products</value></data>
+  <data name="Nuevo producto" xml:space="preserve"><value>New product</value></data>
+  <data name="Editar producto" xml:space="preserve"><value>Edit product</value></data>
+  <data name="SKU / código" xml:space="preserve"><value>SKU / code</value></data>
+  <data name="Descripción" xml:space="preserve"><value>Description</value></data>
+  <data name="Familia / subfamilia" xml:space="preserve"><value>Family / subfamily</value></data>
+  <data name="Familia" xml:space="preserve"><value>Family</value></data>
+  <data name="Subfamilia" xml:space="preserve"><value>Subfamily</value></data>
+  <data name="Selecciona una subfamilia" xml:space="preserve"><value>Select a subfamily</value></data>
+  <data name="Clasificación" xml:space="preserve"><value>Classification</value></data>
+  <data name="Unidad" xml:space="preserve"><value>Unit</value></data>
+  <data name="Precio de lista (USD)" xml:space="preserve"><value>List price (USD)</value></data>
+  <data name="Semanas de entrega" xml:space="preserve"><value>Lead time (weeks)</value></data>
+  <data name="Cantidad mínima" xml:space="preserve"><value>Minimum quantity</value></data>
+  <data name="Mínimo mostrado (opcional)" xml:space="preserve"><value>Displayed minimum (optional)</value></data>
+  <data name="Calibre" xml:space="preserve"><value>Gauge</value></data>
+  <data name="Caudal" xml:space="preserve"><value>Flow rate</value></data>
+  <data name="Espaciamiento" xml:space="preserve"><value>Spacing</value></data>
+  <data name="Producto activo" xml:space="preserve"><value>Active product</value></data>
+  <data name="Nuevo cultivo" xml:space="preserve"><value>New crop</value></data>
+  <data name="Editar cultivo" xml:space="preserve"><value>Edit crop</value></data>
+  <data name="Grupo" xml:space="preserve"><value>Group</value></data>
+  <data name="Cultivo activo" xml:space="preserve"><value>Active crop</value></data>
+  <data name="Crear usuario" xml:space="preserve"><value>Create user</value></data>
+  <data name="Editar usuario" xml:space="preserve"><value>Edit user</value></data>
+  <data name="Nombre" xml:space="preserve"><value>First name</value></data>
+  <data name="Apellido paterno" xml:space="preserve"><value>Last name</value></data>
+  <data name="Apellido materno" xml:space="preserve"><value>Second last name</value></data>
+  <data name="Apellido materno (opcional)" xml:space="preserve"><value>Second last name (optional)</value></data>
+  <data name="Nueva contraseña (opcional)" xml:space="preserve"><value>New password (optional)</value></data>
+  <data name="Selecciona un rol" xml:space="preserve"><value>Select a role</value></data>
+  <data name="Usuario activo" xml:space="preserve"><value>Active user</value></data>
+  <data name="Guardar usuario" xml:space="preserve"><value>Save user</value></data>
+  <data name="Cotización" xml:space="preserve"><value>Quote</value></data>
+  <data name="Nueva cotización" xml:space="preserve"><value>New quote</value></data>
+  <data name="Detalle de cotización" xml:space="preserve"><value>Quote details</value></data>
+  <data name="Fecha de cotización" xml:space="preserve"><value>Quote date</value></data>
+  <data name="Fecha de vigencia" xml:space="preserve"><value>Valid through</value></data>
+  <data name="Tipo de cambio" xml:space="preserve"><value>Exchange rate</value></data>
+  <data name="Cultivo" xml:space="preserve"><value>Crop</value></data>
+  <data name="Grupo de cultivo" xml:space="preserve"><value>Crop group</value></data>
+  <data name="Descuento solicitado (%)" xml:space="preserve"><value>Requested discount (%)</value></data>
+  <data name="Aplicar IVA (16 %)" xml:space="preserve"><value>Apply VAT (16%)</value></data>
+  <data name="Proyecto GrowSphere" xml:space="preserve"><value>GrowSphere project</value></data>
+  <data name="Buscar por SKU o descripción" xml:space="preserve"><value>Search by SKU or description</value></data>
+  <data name="Escribe el SKU o parte de la descripción" xml:space="preserve"><value>Enter a SKU or part of a description</value></data>
+  <data name="No se encontraron productos para esa búsqueda." xml:space="preserve"><value>No products matched your search.</value></data>
+  <data name="Agregar seleccionados" xml:space="preserve"><value>Add selected</value></data>
+  <data name="Agregar producto de terceros" xml:space="preserve"><value>Add third-party product</value></data>
+  <data name="Producto de terceros" xml:space="preserve"><value>Third-party product</value></data>
+  <data name="Costo unitario" xml:space="preserve"><value>Unit cost</value></data>
+  <data name="Cantidad" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Quitar" xml:space="preserve"><value>Remove</value></data>
+  <data name="Productos en la cotización" xml:space="preserve"><value>Products in quote</value></data>
+  <data name="Calcular y guardar cotización" xml:space="preserve"><value>Calculate and save quote</value></data>
+  <data name="Volver a cotizaciones" xml:space="preserve"><value>Back to quotes</value></data>
+  <data name="Importar desde Excel" xml:space="preserve"><value>Import from Excel</value></data>
+  <data name="Vista previa de importación" xml:space="preserve"><value>Import preview</value></data>
+  <data name="Relacionar columnas" xml:space="preserve"><value>Map columns</value></data>
+  <data name="Archivo Excel" xml:space="preserve"><value>Excel file</value></data>
+  <data name="Cargar y configurar columnas" xml:space="preserve"><value>Upload and map columns</value></data>
+  <data name="Validar y mostrar vista previa" xml:space="preserve"><value>Validate and preview</value></data>
+  <data name="Procesar registros válidos" xml:space="preserve"><value>Process valid records</value></data>
+  <data name="Advertencias" xml:space="preserve"><value>Warnings</value></data>
+  <data name="Errores" xml:space="preserve"><value>Errors</value></data>
+  <data name="Procesados" xml:space="preserve"><value>Processed</value></data>
+  <data name="Nuevos" xml:space="preserve"><value>New</value></data>
+  <data name="A actualizar" xml:space="preserve"><value>To update</value></data>
+  <data name="Sin errores" xml:space="preserve"><value>No errors</value></data>
+  <data name="Corregir" xml:space="preserve"><value>Correct</value></data>
+  <data name="Ver" xml:space="preserve"><value>View</value></data>
+  <data name="Abrir" xml:space="preserve"><value>Open</value></data>
+  <data name="Columna Excel" xml:space="preserve"><value>Excel column</value></data>
+  <data name="Campo del sistema" xml:space="preserve"><value>System field</value></data>
+  <data name="No importar esta columna" xml:space="preserve"><value>Do not import this column</value></data>
+  <data name="Guardar perfil para futuras cargas (opcional)" xml:space="preserve"><value>Save profile for future imports (optional)</value></data>
+  <data name="Abrir o cerrar navegación" xml:space="preserve"><value>Open or close navigation</value></data>
+  <data name="IVA/Impuestos" xml:space="preserve"><value>VAT/Taxes</value></data>
+  <data name="Selecciona una zona." xml:space="preserve"><value>Select a zone.</value></data>
+  <data name="El nombre solo puede incluir letras y espacios." xml:space="preserve"><value>The name may contain only letters and spaces.</value></data>
+  <data name="Selecciona una subfamilia." xml:space="preserve"><value>Select a subfamily.</value></data>
+  <data name="La fecha final debe ser igual o posterior a la fecha inicial." xml:space="preserve"><value>The end date must be on or after the start date.</value></data>
+  <data name="¿Está seguro de continuar? Esta acción puede modificar información del sistema." xml:space="preserve"><value>Are you sure you want to continue? This action may modify system information.</value></data>
+  <data name="Ingrese {0}" xml:space="preserve"><value>Enter {0}</value></data>
+  <data name="Seleccione una fecha" xml:space="preserve"><value>Select a date</value></data>
+  <data name="Procesar" xml:space="preserve"><value>Process</value></data>
+  <data name="Idioma guardado." xml:space="preserve"><value>Language saved.</value></data>
+  <data name="Tema guardado." xml:space="preserve"><value>Theme saved.</value></data>
+  <data name="La solicitud no es válida." xml:space="preserve"><value>The request is invalid.</value></data>
+  <data name="No se encontraron clientes registrados." xml:space="preserve"><value>No customers were found.</value></data>
+  <data name="No se encontraron productos registrados." xml:space="preserve"><value>No products were found.</value></data>
+  <data name="No se encontraron usuarios registrados." xml:space="preserve"><value>No users were found.</value></data>
+  <data name="No se encontraron cultivos registrados." xml:space="preserve"><value>No crops were found.</value></data>
+  <data name="No se encontraron cotizaciones o productos con los filtros seleccionados." xml:space="preserve"><value>No quotes or products matched the selected filters.</value></data>
+</root>

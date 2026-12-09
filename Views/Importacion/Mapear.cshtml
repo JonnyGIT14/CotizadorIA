@@ -1,0 +1,76 @@
+@model CotizadorIA.Models.ImportacionMapeoViewModel
+@{
+    ViewData["Title"] = T["Relacionar columnas"];
+}
+
+<div class="mb-4">
+    <a asp-action="Cargar" asp-route-entidad="@Model.Entidad" class="text-decoration-none">&larr; @T["Cargar otro archivo"]</a>
+    <h1 class="h2 mt-2">@T["Relacionar columnas"]</h1>
+    <p class="text-muted mb-1">@T["Archivo"]: <strong>@Model.NombreArchivo</strong></p>
+    <p class="text-muted">@T["Asigna cada columna Excel al campo correspondiente. Las sugerencias automáticas se pueden cambiar; deja en “No importar” las columnas que quieras ignorar."]</p>
+</div>
+
+@if (Model.Perfiles.Count > 0)
+{
+    <form asp-action="AplicarPerfil" method="post" class="card card-body mb-3">
+        <input type="hidden" name="id" value="@Model.ImportacionId" />
+        <div class="row g-2 align-items-end">
+            <div class="col-md-8">
+                <label for="perfilId" class="form-label">@T["Reutilizar un perfil de"] @T[Model.Entidad]</label>
+                <select id="perfilId" name="perfilId" class="form-select">
+                    @foreach (var perfil in Model.Perfiles)
+                    {
+                        <option value="@perfil.Id" selected="@(Model.PerfilId == perfil.Id)">@perfil.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-outline-primary w-100">@T["Aplicar perfil"]</button>
+            </div>
+        </div>
+    </form>
+}
+
+<form asp-action="Mapear" asp-route-id="@Model.ImportacionId" method="post" class="card card-body">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <input type="hidden" asp-for="ImportacionId" />
+    <input type="hidden" asp-for="Entidad" />
+    <input type="hidden" asp-for="NombreArchivo" />
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr><th>@T["Columna Excel"]</th><th>@T["Campo del sistema"]</th></tr>
+            </thead>
+            <tbody>
+            @for (var index = 0; index < Model.Columnas.Count; index++)
+            {
+                <tr>
+                    <td>
+                        <strong>@Model.Columnas[index].ColumnaExcel</strong>
+                        <input asp-for="Columnas[index].ColumnaExcel" type="hidden" />
+                    </td>
+                    <td>
+                        <select asp-for="Columnas[index].CampoSistema" class="form-select">
+                            <option value="">@T["No importar esta columna"]</option>
+                            @foreach (var campo in Model.Campos)
+                            {
+                                        <option value="@campo.Id">@T[campo.Nombre]@(campo.Obligatorio ? " *" : "")</option>
+                            }
+                        </select>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-8">
+            <label asp-for="NombrePerfil" class="form-label">@T["Guardar perfil para futuras cargas (opcional)"]</label>
+                <input asp-for="NombrePerfil" class="form-control" maxlength="100" placeholder="@T["Ej. Formato Israel Productos"]" />
+        </div>
+        <div class="col-md-4 d-grid">
+            <button type="submit" class="btn btn-primary">@T["Validar y mostrar vista previa"]</button>
+        </div>
+    </div>
+    <p class="form-text mt-3 mb-0">@T["Los campos marcados con * se requieren para crear registros nuevos. Al actualizar, las celdas vacías o no mapeadas conservan el valor actual. Puedes reutilizar un nombre de perfil para actualizar su mapeo."]</p>
+</form>

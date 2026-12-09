@@ -1,32 +1,32 @@
 @model IReadOnlyList<CotizadorIA.Models.Cultivo>
 @{
-    ViewData["Title"] = "Cultivos";
+    ViewData["Title"] = T["Cultivos"];
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h1 class="h2 mb-1">Cultivos</h1>
-        <p class="text-muted mb-0">Administra los cultivos y los grupos que aparecen en las cotizaciones.</p>
+        <h1 class="h2 mb-1">@T["Cultivos"]</h1>
+        <p class="text-muted mb-0">@T["Administra los cultivos y los grupos que aparecen en las cotizaciones."]</p>
     </div>
-    <a asp-action="Create" class="btn btn-primary">Nuevo cultivo</a>
+    <a asp-action="Create" class="btn btn-primary">@T["Nuevo cultivo"]</a>
 </div>
 
 @if (TempData["SuccessMessage"] is string mensaje)
 {
-    <div class="alert alert-success">@mensaje</div>
+    <div class="alert alert-success" role="status">@T[mensaje]</div>
 }
 
 <div class="table-responsive card">
     <table class="table table-hover align-middle mb-0">
         <thead class="table-light">
             <tr>
-                <th>Cultivo</th>
-                <th>Grupo</th>
-                <th>Estado</th>
+                <th>@T["Cultivo"]</th>
+                <th>@T["Grupo"]</th>
+                <th>@T["Estado"]</th>
                 <th></th>
             </tr>
         </thead>
-        <tbody data-list-pagination data-pagination-label="cultivos">
+        <tbody data-list-pagination data-pagination-label="@T["Cultivos"]">
         @foreach (var cultivo in Model)
         {
             <tr>
@@ -34,17 +34,17 @@
                 <td>@cultivo.Grupo.Nombre</td>
                 <td>
                     <span class="badge @(cultivo.Activo ? "text-bg-success" : "text-bg-secondary")">
-                        @(cultivo.Activo ? "Activo" : "Inactivo")
+                        @(cultivo.Activo ? T["Activo"] : T["Inactivo"])
                     </span>
                 </td>
                 <td class="text-end">
-                    <a asp-action="Edit" asp-route-id="@cultivo.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                    <a asp-action="Edit" asp-route-id="@cultivo.Id" class="btn btn-sm btn-outline-primary">@T["Editar"]</a>
                 </td>
             </tr>
         }
         @if (Model.Count == 0)
         {
-            <tr data-pagination-empty><td colspan="4" class="text-center text-muted py-4">Aún no hay cultivos registrados.</td></tr>
+            <tr data-pagination-empty><td colspan="4" class="text-center text-muted py-4">@T["Aún no hay cultivos registrados."]</td></tr>
         }
         </tbody>
     </table>

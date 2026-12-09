@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Globalization;
 using CotizadorIA.Data;
 using CotizadorIA.Models;
 using Microsoft.AspNetCore.Authentication;
@@ -52,25 +53,19 @@ public class AuthController : Controller
 
         if (usuario is null || !usuario.Rol.Activo)
         {
-            ModelState.AddModelError(string.Empty, "Correo o contraseña incorrectos.");
+            ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
             return View(model);
         }
 
         if (usuario.BloqueadoHasta.HasValue
             && usuario.BloqueadoHasta.Value > DateTime.UtcNow)
         {
-            ModelState.AddModelError(
-                string.Empty,
-                $"La cuenta está bloqueada temporalmente hasta las {usuario.BloqueadoHasta.Value.ToLocalTime():HH:mm}.");
+            ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
             return View(model);
         }
 
-        var credencialesValidas = _passwordHashService.Verify(model.Password, usuario.Password);
-
-        if (!credencialesValidas && _passwordHashService.EstaHasheada(usuario.Password) == false)
-        {
-            credencialesValidas = string.Equals(usuario.Password, model.Password, StringComparison.Ordinal);
-        }
+        var credencialesValidas = _passwordHashService.EstaHasheada(usuario.Password)
+            && _passwordHashService.Verify(model.Password, usuario.Password);
 
         if (!credencialesValidas)
         {
@@ -82,24 +77,37 @@ public class AuthController : Controller
             }
             await _context.SaveChangesAsync(cancellationToken);
 
-            ModelState.AddModelError(string.Empty, "Correo o contraseña incorrectos.");
+            ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
             return View(model);
         }
 
         usuario.IntentosFallidos = 0;
         usuario.BloqueadoHasta = null;
-        if (!_passwordHashService.EstaHasheada(usuario.Password))
-        {
-            usuario.Password = _passwordHashService.Hash(model.Password);
-        }
+        var culture = UserPreferenceCookies.NormalizeCulture(usuario.IdiomaPreferido)
+            ?? UserPreferenceCookies.NormalizeCulture(UserPreferenceCookies.ReadCulture(Request))
+            ?? "es-MX";
+        var theme = UserPreferenceCookies.NormalizeTheme(usuario.TemaPreferido)
+            ?? UserPreferenceCookies.NormalizeTheme(UserPreferenceCookies.ReadTheme(Request))
+            ?? "system";
+        usuario.IdiomaPreferido ??= culture;
+        usuario.TemaPreferido ??= theme == "system" ? null : theme;
+        usuario.FechaUltimoAcceso = DateTime.UtcNow;
         await _context.SaveChangesAsync(cancellationToken);
+        UserPreferenceCookies.WriteCulture(Response, culture, Request.IsHttps);
+        UserPreferenceCookies.WriteTheme(Response, theme, Request.IsHttps);
 
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
             new(ClaimTypes.Name, usuario.Email),
             new(ClaimTypes.GivenName, usuario.Nombre),
-            new(ClaimTypes.Role, usuario.Rol.Nombre)
+            new(ClaimTypes.Role, usuario.Rol.Nombre),
+            new(
+                CurrentUserCookieEvents.UserModificationClaimType,
+                usuario.FechaModificacion.Ticks.ToString(CultureInfo.InvariantCulture)),
+            new(
+                CurrentUserCookieEvents.RoleModificationClaimType,
+                usuario.Rol.FechaModificacion.Ticks.ToString(CultureInfo.InvariantCulture))
         };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(

@@ -88,6 +88,7 @@ public class ClienteData
         existente.CodigoSap = codigoSap;
         existente.Categoria = datos.Categoria;
         existente.Nombre = datos.Nombre.Trim();
+        existente.Zona = datos.Zona;
         existente.FactorGeneral = datos.FactorGeneral;
         existente.FactorStreamline = datos.FactorStreamline;
         existente.Direccion = LimpiarOpcional(datos.Direccion);

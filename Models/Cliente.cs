@@ -10,6 +10,7 @@ public class Cliente
     public string? CodigoSap { get; set; }
     public CategoriaCliente? Categoria { get; set; }
     public string Nombre { get; set; } = string.Empty;
+    public string? Zona { get; set; }
     public decimal? FactorGeneral { get; set; }
     public decimal? FactorStreamline { get; set; }
     public string? Direccion { get; set; }

@@ -28,6 +28,9 @@ public class CotizacionFormViewModel : IValidatableObject
 
     public bool ProyectoGrowSphere { get; set; }
 
+    [StringLength(4000, ErrorMessage = "Las observaciones no pueden exceder 4000 caracteres.")]
+    public string? Observaciones { get; set; }
+
     public List<CotizacionLineaFormViewModel> Lineas { get; set; } = new();
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

@@ -1,13 +1,13 @@
 @model CotizadorIA.Models.EditUsuarioViewModel
 
 @{
-    ViewData["Title"] = "Editar usuario";
+    ViewData["Title"] = T["Editar usuario"];
 }
 
 <div class="mb-4">
-    <a asp-action="Index" class="text-decoration-none">&larr; Volver a usuarios</a>
-    <h1 class="h2 mt-2">Editar usuario</h1>
-    <p class="text-muted">Actualiza los datos de la cuenta. Para cambiar la contraseña, escribe una nueva; si la dejas vacía, se conservará la actual.</p>
+    <a asp-action="Index" class="text-decoration-none" data-history-back>&larr; @T["Volver"] @T["Usuarios"]</a>
+    <h1 class="h2 mt-2">@T["Editar usuario"]</h1>
+    <p class="text-muted">@T["Actualiza los datos de la cuenta. Para cambiar la contraseña, escribe una nueva; si la dejas vacía, se conservará la actual."]</p>
 </div>
 
 <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="card card-body">
@@ -15,47 +15,52 @@
     <input asp-for="Id" type="hidden" />
     <div class="row g-3">
         <div class="col-md-6">
-            <label asp-for="Nombre" class="form-label">Nombre*</label>
-            <input asp-for="Nombre" class="form-control" autocomplete="given-name" />
+            <label asp-for="Nombre" class="form-label">@T["Nombre"]*</label>
+            <input asp-for="Nombre" class="form-control" autocomplete="given-name"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Nombre"].Value)" />
             <span asp-validation-for="Nombre" class="text-danger"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="ApellidoPaterno" class="form-label">Apellido paterno*</label>
-            <input asp-for="ApellidoPaterno" class="form-control" autocomplete="family-name" />
+            <label asp-for="ApellidoPaterno" class="form-label">@T["Apellido paterno"]*</label>
+            <input asp-for="ApellidoPaterno" class="form-control" autocomplete="family-name"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Apellido paterno"].Value)" />
             <span asp-validation-for="ApellidoPaterno" class="text-danger"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="ApellidoMaterno" class="form-label">Apellido materno</label>
-            <input asp-for="ApellidoMaterno" class="form-control" />
+            <label asp-for="ApellidoMaterno" class="form-label">@T["Apellido materno"]</label>
+            <input asp-for="ApellidoMaterno" class="form-control"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Apellido materno"].Value)" />
             <span asp-validation-for="ApellidoMaterno" class="text-danger"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="Email" class="form-label">Correo electrónico*</label>
-            <input asp-for="Email" class="form-control" type="email" maxlength="254" autocomplete="username" />
+            <label asp-for="Email" class="form-label">@T["Correo electrónico"]*</label>
+            <input asp-for="Email" class="form-control" type="email" maxlength="254" autocomplete="username"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Correo electrónico"].Value)" />
             <span asp-validation-for="Email" class="text-danger"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="NuevaPassword" class="form-label">Nueva contraseña (opcional)</label>
-            <input asp-for="NuevaPassword" class="form-control" type="password" autocomplete="new-password" />
+            <label asp-for="NuevaPassword" class="form-label">@T["Nueva contraseña (opcional)"]</label>
+            <input asp-for="NuevaPassword" class="form-control" type="password" autocomplete="new-password"
+                   placeholder="@string.Format(T["Ingrese {0}"].Value, T["Nueva contraseña (opcional)"].Value)" />
             <span asp-validation-for="NuevaPassword" class="text-danger"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="RolId" class="form-label">Rol*</label>
+            <label asp-for="RolId" class="form-label">@T["Rol"]*</label>
             <select asp-for="RolId" asp-items="ViewBag.Roles" class="form-select">
-                <option value="0">Selecciona un rol</option>
+                <option value="0">@T["Selecciona un rol"]</option>
             </select>
             <span asp-validation-for="RolId" class="text-danger"></span>
         </div>
         <div class="col-md-6 d-flex align-items-end">
             <div class="form-check mb-2">
                 <input asp-for="Activo" class="form-check-input" />
-                <label asp-for="Activo" class="form-check-label">Usuario activo</label>
+                <label asp-for="Activo" class="form-check-label">@T["Usuario activo"]</label>
             </div>
         </div>
     </div>
     <div class="d-flex gap-2 mt-4">
-        <button type="submit" class="btn btn-primary">Guardar cambios</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">@T["Guardar cambios"]</button>
+        <a asp-action="Index" class="btn btn-outline-secondary" data-history-back>@T["Cancelar"]</a>
     </div>
 </form>
 

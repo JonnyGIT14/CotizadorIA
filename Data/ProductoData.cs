@@ -64,7 +64,6 @@ public class ProductoData
         datos.CodigoCatalogo = codigo;
         datos.Codigo = codigo;
         datos.Nombre = datos.Descripcion.Trim();
-        datos.Precio = datos.PrecioLista;
         datos.FechaCreacion = ahora;
         datos.FechaModificacion = ahora;
         datos.Activo = true;
@@ -106,7 +105,6 @@ public class ProductoData
         existente.CantidadMinima = datos.CantidadMinima;
         existente.CantidadMinimaTexto = datos.CantidadMinimaTexto?.Trim();
         existente.PrecioLista = datos.PrecioLista;
-        existente.Precio = datos.PrecioLista;
         existente.Activo = datos.Activo;
         existente.FechaModificacion = DateTime.UtcNow;
 

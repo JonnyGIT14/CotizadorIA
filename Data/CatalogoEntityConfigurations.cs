@@ -113,12 +113,12 @@ public class CotizacionConfiguration : IEntityTypeConfiguration<Cotizacion>
         builder.Property(x => x.CodigoSapCliente).HasMaxLength(50);
         builder.Property(x => x.ReferenciaCliente).HasMaxLength(100);
         builder.Property(x => x.DireccionCliente).HasMaxLength(1000);
+        builder.Property(x => x.Zona).HasMaxLength(50);
         builder.Property(x => x.NombreVendedor).HasMaxLength(250).IsRequired();
         builder.Property(x => x.Moneda).HasMaxLength(3).IsRequired();
         builder.Property(x => x.TipoCambio).HasPrecision(18, 6);
         builder.Property(x => x.Cultivo).HasMaxLength(100);
         builder.Property(x => x.CropGroup).HasMaxLength(100);
-        builder.Property(x => x.Estado).HasMaxLength(30).IsRequired();
         builder.Property(x => x.FechaCotizacion).HasColumnType("date");
         builder.Property(x => x.PorcentajeDescuento).HasPrecision(8, 4);
         builder.Property(x => x.PorcentajeIva).HasPrecision(8, 4);
@@ -148,6 +148,7 @@ public class CotizacionDetalleConfiguration : IEntityTypeConfiguration<Cotizacio
         builder.HasKey(x => x.Id);
         builder.Property(x => x.CodigoCatalogo).HasMaxLength(50).IsRequired();
         builder.Property(x => x.DescripcionProducto).HasMaxLength(500).IsRequired();
+        builder.Property(x => x.FamiliaProducto).HasMaxLength(120);
         builder.Property(x => x.Clasificacion).HasMaxLength(100);
         builder.Property(x => x.Unidad).HasMaxLength(20).IsRequired();
         builder.Property(x => x.CantidadMinimaTexto).HasMaxLength(100);

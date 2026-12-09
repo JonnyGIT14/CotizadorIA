@@ -122,7 +122,6 @@ public class CatalogoImportService
             producto.CantidadMinima = importado.CantidadMinima;
             producto.CantidadMinimaTexto = LimpiarOpcional(importado.CantidadMinimaTexto);
             producto.PrecioLista = importado.PrecioLista!.Value;
-            producto.Precio = producto.PrecioLista;
             producto.FechaModificacion = ahora;
         }
 

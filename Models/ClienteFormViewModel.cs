@@ -16,6 +16,9 @@ public class ClienteFormViewModel
     [EnumDataType(typeof(CategoriaCliente))]
     public CategoriaCliente? Categoria { get; set; }
 
+    [Required(ErrorMessage = "Selecciona una zona.")]
+    public string Zona { get; set; } = string.Empty;
+
     [StringLength(50)]
     [RegularExpression(
         InputValidationPatterns.CodigoAlfanumerico,

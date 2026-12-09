@@ -1,21 +1,70 @@
-﻿<!DOCTYPE html>
-<html lang="es">
+@using System.Globalization
+@using CotizadorIA.Services
+@{
+    var contextoRetorno = Context.Items[NavigationReturnUrlFilter.ReturnUrlItemKey] as string;
+    var culture = CultureInfo.CurrentUICulture.Name;
+    var preferredTheme = UserPreferenceCookies.ReadTheme(Context.Request) ?? "system";
+    var rolActual = User.Claims.FirstOrDefault(x => x.Type == System.Security.Claims.ClaimTypes.Role)?.Value ?? "Usuario";
+    var returnUrlActual = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accionActual = ViewContext.RouteData.Values["action"]?.ToString();
+    string? urlVolver = contextoRetorno ?? ((controladorActual, accionActual) switch
+    {
+        ("Cliente", "Index") => Url.Action("Index", "Dashboard"),
+        ("Producto", "Index") => Url.Action("Index", "Dashboard"),
+        ("Cultivo", "Index") => Url.Action("Index", "Dashboard"),
+        ("Cotizacion", "Index") => Url.Action("Index", "Dashboard"),
+        ("Usuario", "Index") => Url.Action("Index", "Dashboard"),
+        ("Importacion", "Historial") => Url.Action("Index", "Dashboard"),
+        ("Importacion", "Mapear") => Url.Action("Historial", "Importacion"),
+        _ => null
+    });
+}
+<!DOCTYPE html>
+<html lang="@culture" data-preferred-theme="@preferredTheme" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @if (contextoRetorno is not null)
+    {
+        <meta name="navigation-return-url" content="@contextoRetorno" />
+    }
     <title>@ViewData["Title"] - CotizadorIA</title>
     <script type="importmap"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CotizadorIA.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body data-table-search-label="@T["Buscar en la tabla"]"
+      data-table-search-placeholder="@T["Buscar..."]"
+      data-table-sort-label="@T["Ordenar por"]"
+      data-table-no-results="@T["Sin resultados"]"
+      data-table-search-empty="@T["No hay filas que coincidan con la búsqueda."]"
+      data-table-showing="@T["Mostrando {0}-{1} de {2}"]"
+      data-table-show="@T["Mostrar"]"
+      data-table-per-page="@T["por página"]"
+      data-table-page-size="@T["Elementos por página"]"
+      data-table-page-label="@T["Página {0}"]"
+      data-table-pagination-label="@T["Paginación de"]"
+      data-table-first-page="@T["Primera página"]"
+      data-table-previous-page="@T["Página anterior"]"
+      data-table-next-page="@T["Página siguiente"]"
+      data-table-last-page="@T["Última página"]">
+    <a class="skip-link" href="#main-content">@T["Saltar al contenido principal"]</a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-lg navbar-light bg-body border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CotizadorIA</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="navbar-brand" asp-area="" asp-controller="Dashboard" asp-action="Index">CotizadorIA</a>
+                }
+                else
+                {
+                    <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CotizadorIA</a>
+                }
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="@T["Abrir o cerrar navegación"]">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
@@ -23,49 +72,107 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Dashboard" asp-action="Index">Inicio</a>
-                        </li>
-                        }
-                        @if (User.IsInRole("Administrador") || User.IsInRole("Analista de Precios"))
-                        {
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Cliente" asp-action="Index">Clientes</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Producto" asp-action="Index">Productos</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Cultivo" asp-action="Index">Cultivos</a>
-                        </li>
-                        }
-                        @if (User.IsInRole("Administrador") || User.IsInRole("Ejecutivo Comercial") || User.IsInRole("Gerente comercial"))
-                        {
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Cotizacion" asp-action="Index">Cotizaciones</a>
+                            <a class="nav-link" asp-controller="Dashboard" asp-action="Index">@T["Inicio"]</a>
                         </li>
                         }
                         @if (User.IsInRole("Administrador"))
                         {
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Usuario" asp-action="Index">Usuarios</a>
+                            <a class="nav-link" asp-controller="Cliente" asp-action="Index">@T["Clientes"]</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Producto" asp-action="Index">@T["Productos"]</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Cultivo" asp-action="Index">@T["Cultivos"]</a>
+                        </li>
+                        }
+                        @if (User.IsInRole("Administrador") || User.IsInRole("Customer Services") || User.IsInRole("Ejecutivo Comercial") || User.IsInRole("Gerente comercial"))
+                        {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Cotizacion" asp-action="Index">@T["Cotizaciones"]</a>
+                        </li>
+                        }
+                        @if (User.IsInRole("Administrador"))
+                        {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Usuario" asp-action="Index">@T["Usuarios"]</a>
                         </li>
                         }
                     </ul>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="navbar-text">@User.Identity.Name</span>
-                            <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0">
-                                <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
-                            </form>
+                        <div class="d-flex align-items-center gap-3 user-menu">
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                        data-bs-auto-close="outside" aria-expanded="false">
+                                    <span class="d-inline-flex flex-column align-items-start">
+                                        <span class="user-menu-name">@User.Identity.Name</span>
+                                        <small class="text-secondary">@T[rolActual]</small>
+                                    </span>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end p-3 user-preferences-menu">
+                                    <a class="dropdown-item" asp-controller="Preferencias" asp-action="Perfil">@T["Mi perfil"]</a>
+                                    <hr class="dropdown-divider" />
+                                    <h2 class="dropdown-header px-2">@T["Configuración"]</h2>
+                                    <details class="user-preference-group">
+                                        <summary class="dropdown-item">@T["Tema"] <span aria-hidden="true">›</span></summary>
+                                        <div class="user-preference-options">
+                                            @foreach (var tema in new[] { ("light", "Claro"), ("dark", "Oscuro"), ("system", "Automático") })
+                                            {
+                                                <form asp-controller="Preferencias" asp-action="Tema" method="post">
+                                                    <input type="hidden" name="returnUrl" value="@returnUrlActual" />
+                                                    <input type="hidden" name="theme" value="@tema.Item1" />
+                                                    <button type="submit" class="dropdown-item user-preference-option"
+                                                            aria-current="@(preferredTheme == tema.Item1 ? "true" : null)">
+                                                        <span aria-hidden="true">@(preferredTheme == tema.Item1 ? "✓" : "")</span>
+                                                        <span>@T[tema.Item2]</span>
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </details>
+                                    <details class="user-preference-group">
+                                        <summary class="dropdown-item">@T["Idioma"] <span aria-hidden="true">›</span></summary>
+                                        <div class="user-preference-options">
+                                            @foreach (var idioma in new[] { ("es-MX", "Español"), ("en-US", "English") })
+                                            {
+                                                <form asp-controller="Preferencias" asp-action="Idioma" method="post">
+                                                    <input type="hidden" name="returnUrl" value="@returnUrlActual" />
+                                                    <input type="hidden" name="culture" value="@idioma.Item1" />
+                                                    <button type="submit" class="dropdown-item user-preference-option"
+                                                            aria-current="@(culture.StartsWith(idioma.Item1[..2], StringComparison.OrdinalIgnoreCase) ? "true" : null)">
+                                                        <span aria-hidden="true">@(culture.StartsWith(idioma.Item1[..2], StringComparison.OrdinalIgnoreCase) ? "✓" : "")</span>
+                                                        <span>@T[idioma.Item2]</span>
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </details>
+                                    <hr class="dropdown-divider" />
+                                    <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0">
+                                        <button type="submit" class="dropdown-item">@T["Cerrar sesión"]</button>
+                                    </form>
+                                </div>
+                            </div>
                         </div>
                     }
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    <div class="@(ViewData["UseFluidContainer"] as bool? == true ? "container-fluid px-3 px-xxl-4" : "container")">
+        <main id="main-content" role="main" class="pb-3" tabindex="-1">
+            @if (User.Identity?.IsAuthenticated == true && urlVolver is not null)
+            {
+                <a href="@urlVolver"
+                   class="d-inline-flex align-items-center gap-1 text-decoration-none text-secondary fw-semibold mb-3"
+                   aria-label="@T["Volver"]"
+                   data-history-back>
+                    <span aria-hidden="true">&larr;</span>
+                    <span>@T["Volver"]</span>
+                </a>
+            }
             @RenderBody()
         </main>
     </div>
