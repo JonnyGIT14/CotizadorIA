@@ -6,4 +6,15 @@ obj/
 *.suo
 *.pfx
 appsettings.Local.json
+appsettings.*.Local.json
 .env
+.env.*
+!.env.example
+secrets.json
+*.backup
+*.bak
+*.dump
+*.tar
+COTIBACKUP
+backup/
+backups/

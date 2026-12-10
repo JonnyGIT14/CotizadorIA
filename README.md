@@ -197,6 +197,49 @@ La suite cubre el hash y la verificación de contraseñas, además de reglas de 
 
 ---
 
+## Configuración local y trabajo entre equipos
+
+Cada equipo necesita su propia instalación de .NET y PostgreSQL, su base de datos
+y sus credenciales. `appsettings.json` y `appsettings.Development.json` contienen
+valores predeterminados compartidos; no guardes contraseñas ni ajustes específicos
+de un equipo en ellos. El perfil de desarrollo carga User Secrets, que se guardan
+fuera del repositorio y no se comparten por Git. No están cifrados.
+
+Desde PowerShell, en la raíz del proyecto, configura la conexión local sin escribir
+la contraseña en el comando:
+
+```powershell
+$segura = Read-Host 'Contraseña de PostgreSQL' -AsSecureString
+$conexion = [System.Data.Common.DbConnectionStringBuilder]::new()
+$conexion['Host'] = 'localhost'
+$conexion['Port'] = '5432'
+$conexion['Database'] = 'CotizadorDB'
+$conexion['Username'] = 'postgres'
+$conexion['Password'] = [System.Net.NetworkCredential]::new('', $segura).Password
+@{ 'ConnectionStrings:DefaultConnection' = $conexion.get_ConnectionString() } |
+    ConvertTo-Json -Compress | dotnet user-secrets set
+Remove-Variable segura, conexion
+```
+
+Adapta el host, puerto, base de datos y usuario a cada equipo. Los ajustes locales
+de Ollama también se pueden guardar con `dotnet user-secrets set 'Ollama:Model' 'nombre-del-modelo'`
+o `dotnet user-secrets set 'Ollama:BaseUrl' 'http://localhost:11434'`.
+Las variables de entorno pueden sobrescribir estos valores.
+
+`bin` y `obj` son generados y no deben versionarse. Al recibir el cambio que deja
+de seguirlos, Git puede eliminarlos en otros equipos: antes de actualizar, revisa
+su estado y guarda fuera del repositorio cualquier contenido local que necesites.
+Resuelve los cambios locales y la divergencia de ramas antes de hacer pull, y
+después ejecuta `dotnet build` para regenerarlos.
+
+Los respaldos comunes y las carpetas `backup` y `backups` están ignorados. Los
+archivos SQL fuera de esas carpetas no se ignoran para permitir scripts del proyecto:
+mantén los respaldos SQL allí o fuera del repositorio. Revisa siempre `git status`
+antes de agregar archivos; `.gitignore` no protege secretos ya versionados ni
+elimina contenido del historial.
+
+---
+
 ## Flujo de cotizaciones
 
 Los administradores, Customer Services, gerentes comerciales y ejecutivos comerciales pueden crear cotizaciones, consultar el histórico de todos los usuarios, ver detalles, filtrar y exportar a Excel. Customer Services, gerentes y ejecutivos solo tienen disponibles **Inicio** y **Cotizaciones**; las secciones de clientes, productos, cultivos y usuarios son exclusivas de los administradores. Las cotizaciones no requieren aprobación y se consideran aceptadas al crearlas.
