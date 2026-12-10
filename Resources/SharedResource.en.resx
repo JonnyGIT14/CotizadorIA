@@ -446,4 +446,47 @@
   <data name="No se encontraron usuarios registrados." xml:space="preserve"><value>No users were found.</value></data>
   <data name="No se encontraron cultivos registrados." xml:space="preserve"><value>No crops were found.</value></data>
   <data name="No se encontraron cotizaciones o productos con los filtros seleccionados." xml:space="preserve"><value>No quotes or products matched the selected filters.</value></data>
+  <data name="Acciones rápidas con IA" xml:space="preserve"><value>Quick actions with AI</value></data>
+  <data name="Agregar producto" xml:space="preserve"><value>Add product</value></data>
+  <data name="Anterior" xml:space="preserve"><value>Back</value></data>
+  <data name="Asistente" xml:space="preserve"><value>Assistant</value></data>
+  <data name="Asistente Virtual no disponible por el momento" xml:space="preserve"><value>Virtual assistant currently unavailable</value></data>
+  <data name="Asistente comercial" xml:space="preserve"><value>Commercial assistant</value></data>
+  <data name="Buscar cotización" xml:space="preserve"><value>Find a quote</value></data>
+  <data name="Completemos los datos comerciales" xml:space="preserve"><value>Complete the commercial details</value></data>
+  <data name="Consulta precios o prepara una cotización con ayuda del asistente." xml:space="preserve"><value>Check prices or prepare a quote with the assistant.</value></data>
+  <data name="Consultando..." xml:space="preserve"><value>Searching...</value></data>
+  <data name="Consultar un precio" xml:space="preserve"><value>Check a price</value></data>
+  <data name="Continuar" xml:space="preserve"><value>Continue</value></data>
+  <data name="Cotización asistida" xml:space="preserve"><value>Assisted quote</value></data>
+  <data name="Crear cotización" xml:space="preserve"><value>Create quote</value></data>
+  <data name="Editar datos" xml:space="preserve"><value>Edit details</value></data>
+  <data name="Enviar" xml:space="preserve"><value>Send</value></data>
+  <data name="Escribe tu consulta" xml:space="preserve"><value>Enter your question</value></data>
+  <data name="Hay más resultados; especifica el SKU para acotar la búsqueda." xml:space="preserve"><value>There are more results; specify an SKU to narrow the search.</value></data>
+  <data name="Nada se guardará hasta que confirmes." xml:space="preserve"><value>Nothing will be saved until you confirm.</value></data>
+  <data name="Observaciones comerciales" xml:space="preserve"><value>Commercial notes</value></data>
+  <data name="Condiciones de pago y observaciones comerciales" xml:space="preserve"><value>Payment terms and commercial notes</value></data>
+  <data name="Pregunta por un producto o describe lo que necesitas..." xml:space="preserve"><value>Ask about a product or describe what you need...</value></data>
+  <data name="Preparar cotización" xml:space="preserve"><value>Prepare a quote</value></data>
+  <data name="Preparemos tu cotización" xml:space="preserve"><value>Let's prepare your quote</value></data>
+  <data name="Producto no disponible" xml:space="preserve"><value>Product unavailable</value></data>
+  <data name="Revisa tu cotización" xml:space="preserve"><value>Review your quote</value></data>
+  <data name="Revisar cotización" xml:space="preserve"><value>Review quote</value></data>
+  <data name="Selecciona un producto" xml:space="preserve"><value>Select a product</value></data>
+  <data name="Selecciona un producto y una cantidad válida." xml:space="preserve"><value>Select a product and a valid quantity.</value></data>
+  <data name="Sin observaciones" xml:space="preserve"><value>No notes</value></data>
+  <data name="Te pediré los datos necesarios y podrás revisarlos antes de crearla." xml:space="preserve"><value>Provide the required details and review them before creating the quote.</value></data>
+  <data name="¿Para qué cliente es la cotización?" xml:space="preserve"><value>Which customer is this quote for?</value></data>
+  <data name="¿Qué productos y cantidades necesitas?" xml:space="preserve"><value>Which products and quantities do you need?</value></data>
+  <data name="Los datos cambiaron o la previsualización expiró. Revísala y confirma nuevamente." xml:space="preserve"><value>The details changed or the preview expired. Review it and confirm again.</value></data>
+  <data name="El sistema gestiona cotizaciones; no dispone de datos de ventas o pedidos." xml:space="preserve"><value>The system manages quotes; sales and order data are unavailable.</value></data>
+  <data name="Escribe una consulta de hasta 2000 caracteres." xml:space="preserve"><value>Enter a question of up to 2,000 characters.</value></data>
+  <data name="Estos son los precios de lista en USD; el precio para un cliente puede variar según sus factores." xml:space="preserve"><value>These are list prices in USD; the customer's price may vary according to their factors.</value></data>
+  <data name="Indica el SKU o una descripción del producto que deseas consultar." xml:space="preserve"><value>Enter the SKU or a description of the product.</value></data>
+  <data name="No encontré productos activos con esos datos." xml:space="preserve"><value>No active products matched those details.</value></data>
+  <data name="No hay datos de inventario o existencias disponibles en el sistema." xml:space="preserve"><value>No inventory or stock data is available in the system.</value></data>
+  <data name="Puedes consultar y filtrar las cotizaciones existentes." xml:space="preserve"><value>You can view and filter existing quotes.</value></data>
+  <data name="Puedo ayudarte a consultar precios o preparar una cotización. Describe lo que necesitas." xml:space="preserve"><value>I can help you check prices or prepare a quote. Describe what you need.</value></data>
+  <data name="Vamos a preparar la cotización paso a paso." xml:space="preserve"><value>Let's prepare the quote step by step.</value></data>
 </root>

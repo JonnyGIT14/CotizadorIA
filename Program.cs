@@ -67,6 +67,7 @@ builder.Services.AddScoped<ExcelImportService>();
 builder.Services.Configure<OllamaOptions>(
     builder.Configuration.GetSection("Ollama"));
 builder.Services.AddHttpClient<OllamaQuotationAssistant>();
+builder.Services.AddHttpClient<AsistenteComercialInterpreter>();
 builder.Services.AddScoped<IQuotationAssistant>(provider =>
     provider.GetRequiredService<OllamaQuotationAssistant>());
 builder.Services.AddScoped<IQuotationChatAssistant>(provider =>

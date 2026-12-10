@@ -9,7 +9,10 @@
         <h1 class="h2 mb-1">@T["Cotizaciones"]</h1>
         <p class="text-muted mb-0">@T["Consulta y crea cotizaciones comerciales."]</p>
     </div>
-    <a asp-action="Create" class="btn btn-primary">@T["Nueva cotización"]</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Create" asp-route-asistida="true" class="btn btn-outline-primary">@T["Cotización asistida"]</a>
+        <a asp-action="Create" class="btn btn-primary">@T["Nueva cotización"]</a>
+    </div>
 </div>
 
 @if (TempData["SuccessMessage"] is string mensaje)

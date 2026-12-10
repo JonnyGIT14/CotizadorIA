@@ -21,6 +21,28 @@ body {
   margin-bottom: 60px;
 }
 
+.assistant-home {
+  max-width: 64rem;
+}
+
+.assistant-flow {
+  max-width: 58rem;
+  padding: 1.5rem 0 3rem;
+}
+
+.assistant-eyebrow {
+  color: var(--bs-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.assistant-result {
+  border-left: 3px solid var(--bs-primary);
+  padding: 0.25rem 1rem;
+}
+
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;

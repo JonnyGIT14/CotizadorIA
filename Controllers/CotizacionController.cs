@@ -13,6 +13,7 @@ using System.Net.Http;
 using System.Security.Claims;
 using CotizadorIA;
 using Microsoft.Extensions.Localization;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace CotizadorIA.Controllers;
 
@@ -26,6 +27,7 @@ public class CotizacionController : Controller
     private readonly IQuotationAssistant _quotationAssistant;
     private readonly IQuotationChatAssistant _quotationChatAssistant;
     private readonly IStringLocalizer<SharedResource> _localizer;
+    private readonly ITimeLimitedDataProtector _previewProtector;
 
     public CotizacionController(
         ApplicationDbContext context,
@@ -34,7 +36,8 @@ public class CotizacionController : Controller
         ILogger<CotizacionController> logger,
         IQuotationAssistant quotationAssistant,
         IQuotationChatAssistant quotationChatAssistant,
-        IStringLocalizer<SharedResource> localizer)
+        IStringLocalizer<SharedResource> localizer,
+        IDataProtectionProvider dataProtectionProvider)
     {
         _context = context;
         _calculator = calculator;
@@ -43,6 +46,8 @@ public class CotizacionController : Controller
         _quotationAssistant = quotationAssistant;
         _quotationChatAssistant = quotationChatAssistant;
         _localizer = localizer;
+        _previewProtector = dataProtectionProvider.CreateProtector("CotizadorIA.CotizacionAsistida.v1")
+            .ToTimeLimitedDataProtector();
     }
 
     public async Task<IActionResult> Index(
@@ -221,7 +226,7 @@ public class CotizacionController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Create(CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(CancellationToken cancellationToken, bool asistida = false)
     {
         var model = new CotizacionFormViewModel();
         try
@@ -243,15 +248,25 @@ public class CotizacionController : Controller
         }
 
         await CargarOpcionesAsync(cancellationToken);
-        return View(model);
+        return asistida ? View("CreateGuided", model) : View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
         CotizacionFormViewModel model,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool asistida = false,
+        bool vistaPrevia = false,
+        bool editarAsistida = false,
+        string? revision = null)
     {
+        if (asistida && editarAsistida)
+        {
+            await CargarOpcionesAsync(cancellationToken);
+            return View("CreateGuided", model);
+        }
+
         var claimUsuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(claimUsuarioId, out var usuarioId))
         {
@@ -319,7 +334,7 @@ public class CotizacionController : Controller
         if (!ModelState.IsValid)
         {
             await CargarOpcionesAsync(cancellationToken);
-            return View(model);
+            return asistida ? View("CreateGuided", model) : View(model);
         }
 
         var cliente = await _context.Clientes
@@ -328,7 +343,7 @@ public class CotizacionController : Controller
         {
             ModelState.AddModelError(nameof(model.ClienteId), "El cliente seleccionado no está disponible.");
             await CargarOpcionesAsync(cancellationToken);
-            return View(model);
+            return asistida ? View("CreateGuided", model) : View(model);
         }
 
         var usuario = await _context.Usuarios
@@ -359,7 +374,7 @@ public class CotizacionController : Controller
         {
             ModelState.AddModelError(nameof(model.Lineas), "Uno o más productos ya no están disponibles.");
             await CargarOpcionesAsync(cancellationToken);
-            return View(model);
+            return asistida ? View("CreateGuided", model) : View(model);
         }
 
         var cultivo = await _context.Cultivos
@@ -370,7 +385,7 @@ public class CotizacionController : Controller
         {
             ModelState.AddModelError(nameof(model.CultivoId), "El cultivo seleccionado ya no está disponible.");
             await CargarOpcionesAsync(cancellationToken);
-            return View(model);
+            return asistida ? View("CreateGuided", model) : View(model);
         }
 
         var productosPorId = productos.ToDictionary(x => x.Id);
@@ -421,13 +436,72 @@ public class CotizacionController : Controller
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             await CargarOpcionesAsync(cancellationToken);
-            return View(model);
+            return asistida ? View("CreateGuided", model) : View(model);
         }
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             await CargarOpcionesAsync(cancellationToken);
-            return View(model);
+            return asistida ? View("CreateGuided", model) : View(model);
+        }
+
+        if (asistida)
+        {
+            var huella = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                UsuarioId = usuarioId,
+                Formulario = model,
+                Cliente = new { cliente.Id, cliente.Nombre, cliente.CodigoSap, cliente.ClaveImportacion,
+                    cliente.Direccion, cliente.Zona, cliente.FactorGeneral, cliente.FactorStreamline },
+                Cultivo = new { cultivo.Id, cultivo.Nombre, Grupo = cultivo.Grupo.Nombre },
+                calculo.Subtotal,
+                calculo.MontoDescuento,
+                calculo.MontoIva,
+                calculo.Total,
+                calculo.Avisos,
+                Lineas = calculo.Lineas.Select(x => new
+                {
+                    ProductoId = x.Producto?.Id,
+                    x.CodigoCatalogo,
+                    x.DescripcionProducto,
+                    x.Unidad,
+                    x.Cantidad,
+                    x.PrecioListaUnitario,
+                    x.FactorAplicado,
+                    x.PorcentajeDescuento,
+                    x.ImporteNeto,
+                    Familia = x.Producto?.Subfamilia.Familia.Nombre,
+                    Clasificacion = x.Producto?.Clasificacion,
+                    CantidadMinima = x.Producto?.CantidadMinima,
+                    CantidadMinimaTexto = x.Producto?.CantidadMinimaTexto
+                }).ToArray()
+            })));
+
+            var revisionValida = false;
+            if (!vistaPrevia && !string.IsNullOrEmpty(revision))
+            {
+                try
+                {
+                    revisionValida = _previewProtector.Unprotect(revision) == huella;
+                }
+                catch (CryptographicException ex)
+                {
+                    _logger.LogWarning(ex, "La previsualización de cotización expiró o no es válida.");
+                }
+            }
+
+            if (!revisionValida)
+            {
+                return View("PreviewGuided", new CotizacionAsistidaPreview
+                {
+                    Formulario = model,
+                    Calculo = calculo,
+                    Cliente = cliente.Nombre,
+                    Cultivo = cultivo.Nombre,
+                    Revision = _previewProtector.Protect(huella, TimeSpan.FromMinutes(15)),
+                    Aviso = vistaPrevia ? null : "Los datos cambiaron o la previsualización expiró. Revísala y confirma nuevamente."
+                });
+            }
         }
 
         var cotizacion = new Cotizacion

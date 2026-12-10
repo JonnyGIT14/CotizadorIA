@@ -256,6 +256,22 @@ Los enlaces y formularios conservan la pantalla de origen mediante una URL de re
 
 La funcionalidad de análisis y chat utiliza Ollama localmente, sin una API pagada ni envío de información a terceros.
 
+En **Inicio**, el asistente comercial interpreta solicitudes para consultar precios
+de lista de productos activos o iniciar una cotización asistida. Las consultas de
+precios utilizan el catálogo de la base de datos; no se generan precios con IA.
+Los cuatro roles que pueden cotizar pueden usar estas funciones. Las ventas, los
+pedidos y las existencias no están disponibles en este sistema.
+
+La cotización asistida solicita cliente, productos del catálogo, cantidades y datos
+comerciales mediante un formulario por pasos; no interpreta los datos de cada paso
+en lenguaje natural. Las condiciones de pago pueden anotarse en observaciones.
+La vista previa usa el cálculo habitual y no guarda la cotización hasta
+la confirmación. Si los datos o precios cambian, o la revisión caduca tras 15 minutos,
+se solicita revisar nuevamente. La cotización convencional sigue disponible para
+productos de terceros. Esta función no requiere migraciones ni cambios en credenciales.
+El asistente muestra un aviso cuando Ollama no responde; se puede abrir directamente
+la cotización asistida sin Ollama.
+
 ### Requisitos
 
 1. Instalar Ollama en la máquina donde se ejecuta el sistema.

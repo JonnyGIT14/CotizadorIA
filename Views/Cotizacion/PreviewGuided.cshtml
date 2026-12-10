@@ -1,0 +1,83 @@
+@model CotizacionAsistidaPreview
+@using System.Globalization
+@{
+    ViewData["Title"] = T["Revisar cotización"];
+    var form = Model.Formulario;
+    var invariant = CultureInfo.InvariantCulture;
+}
+
+<section class="assistant-flow mx-auto">
+    <p class="text-primary fw-semibold mb-2">@T["Asistente comercial"]</p>
+    <h1 class="h2">@T["Revisa tu cotización"]</h1>
+    <p class="text-secondary">@T["Nada se guardará hasta que confirmes."]</p>
+    @if (Model.Aviso is not null)
+    {
+        <div class="alert alert-warning" role="alert">@T[Model.Aviso]</div>
+    }
+    <dl class="row border-top pt-3">
+        <dt class="col-sm-3">@T["Cliente"]</dt><dd class="col-sm-9">@Model.Cliente</dd>
+        <dt class="col-sm-3">@T["Cultivo"]</dt><dd class="col-sm-9">@Model.Cultivo</dd>
+        <dt class="col-sm-3">@T["Fecha de cotización"]</dt><dd class="col-sm-9">@form.FechaCotizacion.ToString("d")</dd>
+        <dt class="col-sm-3">@T["Vigencia"]</dt><dd class="col-sm-9">@form.FechaVigencia?.ToString("d")</dd>
+        <dt class="col-sm-3">@T["Tipo de cambio"]</dt><dd class="col-sm-9">@form.TipoCambio</dd>
+    </dl>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>@T["Producto"]</th><th>@T["Cantidad"]</th><th>@T["Importe"] (USD)</th></tr></thead>
+            <tbody>
+            @foreach (var line in Model.Calculo.Lineas)
+            {
+                <tr>
+                    <td><strong>@line.CodigoCatalogo</strong><br />@line.DescripcionProducto</td>
+                    <td>@line.Cantidad @line.Unidad</td>
+                    <td>@line.ImporteNeto.ToString("N2")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <dl class="row justify-content-end">
+        <dt class="col-7 col-sm-4">@T["Subtotal"]</dt><dd class="col-5 col-sm-3 text-end">@Model.Calculo.Subtotal.ToString("N2") USD</dd>
+        <dt class="col-7 col-sm-4">@T["Descuento"] (@Model.Calculo.PorcentajeDescuento%)</dt><dd class="col-5 col-sm-3 text-end">-@Model.Calculo.MontoDescuento.ToString("N2") USD</dd>
+        <dt class="col-7 col-sm-4">IVA (@Model.Calculo.PorcentajeIva%)</dt><dd class="col-5 col-sm-3 text-end">@Model.Calculo.MontoIva.ToString("N2") USD</dd>
+        <dt class="col-7 col-sm-4">@T["Total"]</dt><dd class="col-5 col-sm-3 text-end fw-bold">@Model.Calculo.Total.ToString("N2") USD</dd>
+    </dl>
+    <h2 class="h6">@T["Condiciones de pago y observaciones comerciales"]</h2>
+    <p class="text-secondary" style="white-space: pre-wrap">@(string.IsNullOrWhiteSpace(form.Observaciones) ? T["Sin observaciones"].Value : form.Observaciones)</p>
+    @if (Model.Calculo.Avisos.Count > 0)
+    {
+        <div class="alert alert-warning"><ul class="mb-0">@foreach (var aviso in Model.Calculo.Avisos) { <li>@aviso</li> }</ul></div>
+    }
+    <form asp-action="Create" method="post">
+        <input type="hidden" name="asistida" value="true" />
+        <input type="hidden" name="revision" value="@Model.Revision" />
+        <input type="hidden" name="ClienteId" value="@form.ClienteId" />
+        <input type="hidden" name="CultivoId" value="@form.CultivoId" />
+        <input type="hidden" name="FechaCotizacion" value="@form.FechaCotizacion.ToString("yyyy-MM-dd", invariant)" />
+        <input type="hidden" name="FechaVigencia" value="@form.FechaVigencia?.ToString("yyyy-MM-dd", invariant)" />
+        <input type="hidden" name="TipoCambio" value="@form.TipoCambio?.ToString(invariant)" />
+        <input type="hidden" name="PorcentajeDescuento" value="@form.PorcentajeDescuento.ToString(invariant)" />
+        <input type="hidden" name="AplicarIva" value="@form.AplicarIva.ToString().ToLowerInvariant()" />
+        <input type="hidden" name="ProyectoGrowSphere" value="@form.ProyectoGrowSphere.ToString().ToLowerInvariant()" />
+        <input type="hidden" name="Observaciones" value="@form.Observaciones" />
+        @for (var index = 0; index < form.Lineas.Count; index++)
+        {
+            var line = form.Lineas[index];
+            <input type="hidden" name="Lineas[@index].ProductoId" value="@line.ProductoId" />
+            @if (line.EsTercero)
+            {
+                <input type="hidden" name="Lineas[@index].EsTercero" value="true" />
+                <input type="hidden" name="Lineas[@index].CodigoCatalogo" value="@line.CodigoCatalogo" />
+                <input type="hidden" name="Lineas[@index].DescripcionProducto" value="@line.DescripcionProducto" />
+                <input type="hidden" name="Lineas[@index].Unidad" value="@line.Unidad" />
+                <input type="hidden" name="Lineas[@index].PrecioBase" value="@line.PrecioBase?.ToString(invariant)" />
+            }
+            <input type="hidden" name="Lineas[@index].Cantidad" value="@line.Cantidad.ToString(invariant)" />
+        }
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">@T["Crear cotización"]</button>
+            <button type="submit" name="editarAsistida" value="true" class="btn btn-outline-secondary">@T["Editar datos"]</button>
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-link">@T["Cancelar"]</a>
+        </div>
+    </form>
+</section>

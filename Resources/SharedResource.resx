@@ -446,4 +446,47 @@
   <data name="No se encontraron usuarios registrados." xml:space="preserve"><value>No se encontraron usuarios registrados.</value></data>
   <data name="No se encontraron cultivos registrados." xml:space="preserve"><value>No se encontraron cultivos registrados.</value></data>
   <data name="No se encontraron cotizaciones o productos con los filtros seleccionados." xml:space="preserve"><value>No se encontraron cotizaciones o productos con los filtros seleccionados.</value></data>
+  <data name="Acciones rápidas con IA" xml:space="preserve"><value>Acciones rápidas con IA</value></data>
+  <data name="Agregar producto" xml:space="preserve"><value>Agregar producto</value></data>
+  <data name="Anterior" xml:space="preserve"><value>Anterior</value></data>
+  <data name="Asistente" xml:space="preserve"><value>Asistente</value></data>
+  <data name="Asistente Virtual no disponible por el momento" xml:space="preserve"><value>Asistente Virtual no disponible por el momento</value></data>
+  <data name="Asistente comercial" xml:space="preserve"><value>Asistente comercial</value></data>
+  <data name="Buscar cotización" xml:space="preserve"><value>Buscar cotización</value></data>
+  <data name="Completemos los datos comerciales" xml:space="preserve"><value>Completemos los datos comerciales</value></data>
+  <data name="Consulta precios o prepara una cotización con ayuda del asistente." xml:space="preserve"><value>Consulta precios o prepara una cotización con ayuda del asistente.</value></data>
+  <data name="Consultando..." xml:space="preserve"><value>Consultando...</value></data>
+  <data name="Consultar un precio" xml:space="preserve"><value>Consultar un precio</value></data>
+  <data name="Continuar" xml:space="preserve"><value>Continuar</value></data>
+  <data name="Cotización asistida" xml:space="preserve"><value>Cotización asistida</value></data>
+  <data name="Crear cotización" xml:space="preserve"><value>Crear cotización</value></data>
+  <data name="Editar datos" xml:space="preserve"><value>Editar datos</value></data>
+  <data name="Enviar" xml:space="preserve"><value>Enviar</value></data>
+  <data name="Escribe tu consulta" xml:space="preserve"><value>Escribe tu consulta</value></data>
+  <data name="Hay más resultados; especifica el SKU para acotar la búsqueda." xml:space="preserve"><value>Hay más resultados; especifica el SKU para acotar la búsqueda.</value></data>
+  <data name="Nada se guardará hasta que confirmes." xml:space="preserve"><value>Nada se guardará hasta que confirmes.</value></data>
+  <data name="Observaciones comerciales" xml:space="preserve"><value>Observaciones comerciales</value></data>
+  <data name="Condiciones de pago y observaciones comerciales" xml:space="preserve"><value>Condiciones de pago y observaciones comerciales</value></data>
+  <data name="Pregunta por un producto o describe lo que necesitas..." xml:space="preserve"><value>Pregunta por un producto o describe lo que necesitas...</value></data>
+  <data name="Preparar cotización" xml:space="preserve"><value>Preparar cotización</value></data>
+  <data name="Preparemos tu cotización" xml:space="preserve"><value>Preparemos tu cotización</value></data>
+  <data name="Producto no disponible" xml:space="preserve"><value>Producto no disponible</value></data>
+  <data name="Revisa tu cotización" xml:space="preserve"><value>Revisa tu cotización</value></data>
+  <data name="Revisar cotización" xml:space="preserve"><value>Revisar cotización</value></data>
+  <data name="Selecciona un producto" xml:space="preserve"><value>Selecciona un producto</value></data>
+  <data name="Selecciona un producto y una cantidad válida." xml:space="preserve"><value>Selecciona un producto y una cantidad válida.</value></data>
+  <data name="Sin observaciones" xml:space="preserve"><value>Sin observaciones</value></data>
+  <data name="Te pediré los datos necesarios y podrás revisarlos antes de crearla." xml:space="preserve"><value>Te pediré los datos necesarios y podrás revisarlos antes de crearla.</value></data>
+  <data name="¿Para qué cliente es la cotización?" xml:space="preserve"><value>¿Para qué cliente es la cotización?</value></data>
+  <data name="¿Qué productos y cantidades necesitas?" xml:space="preserve"><value>¿Qué productos y cantidades necesitas?</value></data>
+  <data name="Los datos cambiaron o la previsualización expiró. Revísala y confirma nuevamente." xml:space="preserve"><value>Los datos cambiaron o la previsualización expiró. Revísala y confirma nuevamente.</value></data>
+  <data name="El sistema gestiona cotizaciones; no dispone de datos de ventas o pedidos." xml:space="preserve"><value>El sistema gestiona cotizaciones; no dispone de datos de ventas o pedidos.</value></data>
+  <data name="Escribe una consulta de hasta 2000 caracteres." xml:space="preserve"><value>Escribe una consulta de hasta 2000 caracteres.</value></data>
+  <data name="Estos son los precios de lista en USD; el precio para un cliente puede variar según sus factores." xml:space="preserve"><value>Estos son los precios de lista en USD; el precio para un cliente puede variar según sus factores.</value></data>
+  <data name="Indica el SKU o una descripción del producto que deseas consultar." xml:space="preserve"><value>Indica el SKU o una descripción del producto que deseas consultar.</value></data>
+  <data name="No encontré productos activos con esos datos." xml:space="preserve"><value>No encontré productos activos con esos datos.</value></data>
+  <data name="No hay datos de inventario o existencias disponibles en el sistema." xml:space="preserve"><value>No hay datos de inventario o existencias disponibles en el sistema.</value></data>
+  <data name="Puedes consultar y filtrar las cotizaciones existentes." xml:space="preserve"><value>Puedes consultar y filtrar las cotizaciones existentes.</value></data>
+  <data name="Puedo ayudarte a consultar precios o preparar una cotización. Describe lo que necesitas." xml:space="preserve"><value>Puedo ayudarte a consultar precios o preparar una cotización. Describe lo que necesitas.</value></data>
+  <data name="Vamos a preparar la cotización paso a paso." xml:space="preserve"><value>Vamos a preparar la cotización paso a paso.</value></data>
 </root>

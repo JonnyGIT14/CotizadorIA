@@ -1,0 +1,119 @@
+@model CotizacionFormViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = T["Cotización asistida"];
+    var clientes = (IReadOnlyList<Cliente>)ViewBag.Clientes;
+    var productos = (IReadOnlyList<Producto>)ViewBag.Productos;
+    var cultivos = (IReadOnlyList<Cultivo>)ViewBag.Cultivos;
+    var invariant = CultureInfo.InvariantCulture;
+}
+
+<section class="assistant-flow mx-auto">
+    <p class="text-primary fw-semibold mb-2">@T["Asistente comercial"]</p>
+    <h1 class="h2">@T["Preparemos tu cotización"]</h1>
+    <p class="text-secondary">@T["Te pediré los datos necesarios y podrás revisarlos antes de crearla."]</p>
+    @if (clientes.Count == 0 || productos.Count == 0 || cultivos.Count == 0)
+    {
+        <div class="alert alert-warning">@T["Para cotizar necesitas al menos un cliente activo, un producto de catálogo activo y un cultivo activo."]</div>
+    }
+    <form asp-action="Create" method="post" id="guided-quote-form">
+        <input type="hidden" name="asistida" value="true" />
+        <input type="hidden" name="vistaPrevia" value="true" />
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <fieldset data-step>
+            <legend class="h4">@T["¿Para qué cliente es la cotización?"]</legend>
+            <label asp-for="ClienteId" class="form-label">@T["Cliente"]</label>
+            <select asp-for="ClienteId" class="form-select" required>
+                <option value="">@T["Selecciona un cliente"]</option>
+                @foreach (var cliente in clientes)
+                {
+                    <option value="@cliente.Id">@cliente.Nombre (@(cliente.CodigoSap ?? T["Sin código SAP"].Value))</option>
+                }
+            </select>
+        </fieldset>
+        <fieldset data-step hidden>
+            <legend class="h4">@T["¿Qué productos y cantidades necesitas?"]</legend>
+            <div class="row g-2 align-items-end">
+                <div class="col-md-7">
+                    <label class="form-label" for="guided-product-search">@T["Buscar por SKU o descripción"]</label>
+                    <input class="form-control mb-2" id="guided-product-search" type="search" autocomplete="off" />
+                    <label class="form-label" for="guided-product">@T["Producto"]</label>
+                    <select class="form-select" id="guided-product">
+                        <option value="">@T["Selecciona un producto"]</option>
+                        @foreach (var producto in productos)
+                        {
+                            <option value="@producto.Id">@producto.CodigoCatalogo — @producto.Descripcion (@producto.Unidad)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="guided-quantity">@T["Cantidad"]</label>
+                    <input class="form-control" id="guided-quantity" type="number" min="0.001" max="999999999" step="0.001" value="1" />
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-outline-primary w-100" type="button" id="guided-add">@T["Agregar producto"]</button>
+                </div>
+            </div>
+            <p class="text-danger mt-2" id="guided-product-error" role="alert" hidden
+               data-invalid-message="@T["Selecciona un producto y una cantidad válida."]">@T["Selecciona un producto y una cantidad válida."]</p>
+            <div id="guided-lines" class="mt-3"
+                 data-remove-label="@T["Quitar"]"
+                 data-required-message="@T["Agrega al menos un producto."]">
+                @for (var index = 0; index < Model.Lineas.Count; index++)
+                {
+                    var linea = Model.Lineas[index];
+                    var producto = productos.FirstOrDefault(x => x.Id == linea.ProductoId);
+                    <div class="guided-line d-flex justify-content-between align-items-center gap-2 border-bottom py-2">
+                        <span>@(producto is null ? T["Producto no disponible"].Value : $"{producto.CodigoCatalogo} — {producto.Descripcion}") · @linea.Cantidad</span>
+                        <input type="hidden" name="Lineas[@index].ProductoId" value="@linea.ProductoId" />
+                        <input type="hidden" name="Lineas[@index].Cantidad" value="@linea.Cantidad.ToString(invariant)" />
+                        <button class="btn btn-sm btn-outline-secondary" type="button" data-remove>@T["Quitar"]</button>
+                    </div>
+                }
+            </div>
+        </fieldset>
+        <fieldset data-step hidden>
+            <legend class="h4">@T["Completemos los datos comerciales"]</legend>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="CultivoId" class="form-label">@T["Cultivo"]</label>
+                    <select asp-for="CultivoId" class="form-select" required><option value="">@T["Selecciona un cultivo"]</option>
+                        @foreach (var cultivo in cultivos) { <option value="@cultivo.Id">@cultivo.Nombre — @cultivo.Grupo.Nombre</option> }
+                    </select>
+                </div>
+                <div class="col-md-3"><label asp-for="FechaCotizacion" class="form-label">@T["Fecha de cotización"]</label>
+                    <input asp-for="FechaCotizacion" asp-format="{0:yyyy-MM-dd}" class="form-control" type="date" min="2000-01-01" max="2100-12-31" required />
+                </div>
+                <div class="col-md-3"><label asp-for="FechaVigencia" class="form-label">@T["Fecha de vigencia"]</label>
+                    <input asp-for="FechaVigencia" asp-format="{0:yyyy-MM-dd}" class="form-control" type="date" min="2000-01-01" max="2100-12-31" required />
+                </div>
+                <div class="col-md-6"><label asp-for="TipoCambio" class="form-label">@T["Tipo de cambio"]</label>
+                    <input asp-for="TipoCambio" class="form-control" type="number" min="0.000001" max="999999999" step="0.000001" required />
+                    @if (ViewBag.TipoCambioWarning is string warning) { <p class="form-text text-warning">@warning</p> }
+                </div>
+                <div class="col-md-6"><label asp-for="PorcentajeDescuento" class="form-label">@T["Descuento solicitado (%)"]</label>
+                    <input asp-for="PorcentajeDescuento" class="form-control" type="number" min="0" max="20" step="0.01" />
+                    <div class="form-text">@T["Solo se aplicará si cumple las reglas comerciales."]</div>
+                </div>
+                <div class="col-12 form-check ms-2">
+                    <input asp-for="AplicarIva" class="form-check-input" /><label asp-for="AplicarIva" class="form-check-label">@T["Aplicar IVA (16 %)"]</label>
+                </div>
+                <div class="col-12 form-check ms-2">
+                    <input asp-for="ProyectoGrowSphere" class="form-check-input" /><label asp-for="ProyectoGrowSphere" class="form-check-label">@T["Proyecto GrowSphere"]</label>
+                </div>
+                <div class="col-12"><label asp-for="Observaciones" class="form-label">@T["Condiciones de pago y observaciones comerciales"]</label>
+                    <textarea asp-for="Observaciones" class="form-control" rows="3" maxlength="4000"></textarea>
+                </div>
+            </div>
+        </fieldset>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="button" id="guided-back" class="btn btn-outline-secondary" hidden>@T["Anterior"]</button>
+            <button type="button" id="guided-next" class="btn btn-primary">@T["Continuar"]</button>
+            <button type="submit" id="guided-preview" class="btn btn-primary" hidden>@T["Revisar cotización"]</button>
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-link">@T["Cancelar"]</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/js/guided-quote.js" asp-append-version="true"></script>
+}
