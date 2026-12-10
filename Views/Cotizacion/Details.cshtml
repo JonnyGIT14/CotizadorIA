@@ -419,7 +419,7 @@
                     appendChatMessage(result.respuesta, false);
                 } catch (requestError) {
                     chatError.textContent = requestError.message
-                        || "El asistente local no está disponible.";
+                        || "Asistente Virtual no disponible por el momento";
                     chatError.classList.remove("d-none");
                 } finally {
                     chatSubmit.disabled = false;

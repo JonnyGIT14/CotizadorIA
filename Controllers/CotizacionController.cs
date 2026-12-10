@@ -497,7 +497,7 @@ public class CotizacionController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> Analizar(
-        QuotationAnalysisRequest request,
+        [FromBody] QuotationAnalysisRequest request,
         CancellationToken cancellationToken)
     {
         return AnalizarCotizacion(request, cancellationToken);
@@ -507,7 +507,7 @@ public class CotizacionController : Controller
     [ValidateAntiForgeryToken]
     [ActionName("Analyze")]
     public Task<IActionResult> Analyze(
-        QuotationAnalysisRequest request,
+        [FromBody] QuotationAnalysisRequest request,
         CancellationToken cancellationToken)
     {
         return AnalizarCotizacion(request, cancellationToken);
@@ -516,7 +516,7 @@ public class CotizacionController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ChatearCotizacion(
-        QuotationChatRequest request,
+        [FromBody] QuotationChatRequest request,
         CancellationToken cancellationToken)
     {
         if (request.CotizacionId <= 0)
@@ -591,7 +591,7 @@ public class CotizacionController : Controller
                 cotizacion.Id);
             return StatusCode(
                 503,
-                "El asistente local no está disponible. Verifica que Ollama esté ejecutándose y que el modelo esté instalado.");
+                "Asistente Virtual no disponible por el momento");
         }
     }
 
