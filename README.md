@@ -267,6 +267,23 @@ de lista de productos activos o iniciar una cotización asistida. Las consultas 
 precios utilizan el catálogo de la base de datos; no se generan precios con IA.
 También puede mostrar el precio de lista más alto entre los productos activos
 del catálogo o entre los que coincidan con un SKU o descripción.
+Puede consultar y contar cotizaciones por folio o cliente, indicar la más reciente
+o antigua por fecha de creación y responder sobre una única cotización mostrada
+previamente en la conversación actual. Las listas muestran como máximo cinco
+resultados. Los filtros por fecha todavía deben usarse en la tabla de cotizaciones.
+Las consultas respetan el acceso existente al historial completo de cotizaciones;
+al pedir explícitamente las propias, se filtran por el usuario autenticado.
+La interpretación del modelo puede equivocarse, por lo que se deben verificar
+los resultados. El asistente puede resolver operaciones aritméticas explícitas
+con números y mostrar la fórmula. También puede estimar líneas paralelas a partir
+del ancho y separación máxima, suponiendo una línea en cada extremo, o tramos
+rectos a partir de la longitud total y la longitud de cada tramo, suponiendo cortes
+sin desperdicio adicional. Pide las medidas en metros, centímetros o kilómetros,
+muestra los datos y supuestos interpretados y exige confirmación antes de calcular.
+Conserva temporalmente hasta seis mensajes del cálculo en el navegador; se borran
+al iniciar un chat nuevo, cambiar de tema o completar la estimación. No realiza un
+diseño hidráulico ni sustituye la revisión técnica. No ejecuta SQL generado por
+la IA ni guarda cambios por sí solo.
 Los cuatro roles que pueden cotizar pueden usar estas funciones. Las ventas, los
 pedidos y las existencias no están disponibles en este sistema.
 

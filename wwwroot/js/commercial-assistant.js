@@ -7,6 +7,8 @@
     const submit = form.querySelector('button[type="submit"]');
     const token = form.querySelector('input[name="__RequestVerificationToken"]').value;
     let isLoading = false;
+    let contextoCotizacionId = null;
+    let contextoCalculo = null;
 
     function createLink(url, label, initialMessage) {
         const element = document.createElement("a");
@@ -123,6 +125,8 @@
         result.replaceChildren();
         result.hidden = true;
         delete result.dataset.started;
+        contextoCotizacionId = null;
+        contextoCalculo = null;
         document.querySelector(".assistant-welcome")?.removeAttribute("hidden");
         input.value = "";
         input.style.height = "auto";
@@ -161,17 +165,38 @@
             const response = await fetch(form.action, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "RequestVerificationToken": token },
-                body: JSON.stringify({ mensaje: message })
+                body: JSON.stringify({ mensaje: message, contextoCotizacionId, contextoCalculo })
             });
             if (!response.ok) throw new Error(await response.text() || form.dataset.unavailable);
 
             const answer = await response.json();
             setAnswer(answer.mensaje);
+            contextoCalculo = answer.tipo === "calculo_riego" ? answer.contextoCalculo : null;
 
+            if (answer.tipo !== "buscar_cotizacion") {
+                contextoCotizacionId = null;
+            }
             if (answer.tipo === "cotizacion") {
                 createLink(form.dataset.quoteUrl, form.dataset.startQuote, message);
             }
             if (answer.tipo === "buscar_cotizacion") {
+                contextoCotizacionId = Number.isInteger(answer.contextoCotizacionId)
+                    ? answer.contextoCotizacionId : null;
+                if (answer.cotizaciones?.length) {
+                    const list = document.createElement("ul");
+                    list.className = "assistant-price-list";
+                    answer.cotizaciones.forEach(item => {
+                        const row = document.createElement("li");
+                        const link = document.createElement("a");
+                        link.href = item.url;
+                        link.textContent = item.folio;
+                        const details = document.createElement("span");
+                        details.textContent = `${item.cliente} — ${item.fechaCotizacion?.slice(0, 10)} — ${item.total} ${item.moneda}`;
+                        row.append(link, details);
+                        list.append(row);
+                    });
+                    result.append(list);
+                }
                 createLink(form.dataset.quotesUrl, form.dataset.showQuotes);
             }
             if (answer.tipo === "precio" && answer.productos?.length) {

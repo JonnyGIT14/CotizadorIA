@@ -63,6 +63,7 @@ public class QuotationAssistantTests
             {
                 Id = 42,
                 Folio = "TEST-42",
+                UsuarioId = 1,
                 NombreCliente = "Cliente de prueba",
                 Cliente = new Cliente { Nombre = "Cliente de prueba" },
                 Detalles =
@@ -249,6 +250,120 @@ public class QuotationAssistantTests
             Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Cotizaciones.CountAsync());
         }
 
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            db.Cotizaciones.Add(new Cotizacion
+            {
+                Id = 43, Folio = "TEST-43", ClienteId = 77, NombreCliente = "Cliente asistido",
+                UsuarioId = 2, FechaCreacion = DateTime.UtcNow.AddDays(1), Total = 100, Moneda = "MXN"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var recentResponse = await client.PostAsJsonAsync("/Asistente/Consultar", new { mensaje = "ultima cotizacion" });
+        using (var recent = await recentResponse.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            var root = recent!.RootElement;
+            Assert.Equal(43, root.GetProperty("contextoCotizacionId").GetInt32());
+            var quote = Assert.Single(root.GetProperty("cotizaciones").EnumerateArray());
+            Assert.Equal("TEST-43", quote.GetProperty("folio").GetString());
+            Assert.Equal("MXN", quote.GetProperty("moneda").GetString());
+            Assert.Equal("/Cotizacion/Details?id=43", quote.GetProperty("url").GetString());
+        }
+        var ownResponse = await client.PostAsJsonAsync("/Asistente/Consultar", new { mensaje = "mi ultima cotizacion" });
+        using (var own = await ownResponse.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Equal(42, own!.RootElement.GetProperty("contextoCotizacionId").GetInt32());
+        }
+        var contextResponse = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "cliente anterior", contextoCotizacionId = 42 });
+        using (var context = await contextResponse.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Equal("Cliente de prueba", Assert.Single(context!.RootElement.GetProperty("cotizaciones").EnumerateArray()).GetProperty("cliente").GetString());
+        }
+        var missingContext = await client.PostAsJsonAsync("/Asistente/Consultar", new { mensaje = "cliente anterior" });
+        using (var missing = await missingContext.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Contains("folio", missing!.RootElement.GetProperty("mensaje").GetString());
+        }
+        var filteredCount = await client.PostAsJsonAsync("/Asistente/Consultar", new { mensaje = "contar Cliente asistido" });
+        using (var count = await filteredCount.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Contains("1", count!.RootElement.GetProperty("mensaje").GetString());
+        }
+        var dateResponse = await client.PostAsJsonAsync("/Asistente/Consultar", new { mensaje = "cotizaciones del año pasado" });
+        using (var date = await dateResponse.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Contains("filtros por fecha", date!.RootElement.GetProperty("mensaje").GetString());
+        }
+        var calculation = await client.PostAsJsonAsync("/Asistente/Consultar", new { mensaje = "Divide 100 entre 5" });
+        using (var result = await calculation.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Contains("100 / 5: 20", result!.RootElement.GetProperty("mensaje").GetString());
+        }
+        var irrigation = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "¿Cuántas líneas de tubo necesito para 100 metros con separación de 2 metros?" });
+        JsonElement irrigationContext;
+        using (var result = await irrigation.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Contains("líneas paralelas o tramos", result!.RootElement.GetProperty("mensaje").GetString());
+            irrigationContext = result.RootElement.GetProperty("contextoCalculo").Clone();
+        }
+        var irrigationFollowup = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "son paralelas", contextoCalculo = irrigationContext });
+        JsonElement proposedContext;
+        using (var result = await irrigationFollowup.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            var prompt = result!.RootElement.GetProperty("mensaje").GetString();
+            Assert.Contains("ancho de 100 m", prompt);
+            Assert.Contains("línea en cada extremo", prompt);
+            Assert.Contains("¿Confirmas", prompt);
+            proposedContext = result.RootElement.GetProperty("contextoCalculo").Clone();
+        }
+        var reject = await client.PostAsJsonAsync("/Asistente/Consultar", new { mensaje = "no", contextoCalculo = proposedContext });
+        using (var result = await reject.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Contains("corregir", result!.RootElement.GetProperty("mensaje").GetString());
+            Assert.Equal(JsonValueKind.Null, result.RootElement.GetProperty("contextoCalculo").GetProperty("propuesta").ValueKind);
+        }
+        var confirmedIrrigation = await client.PostAsJsonAsync("/Asistente/Consultar", new { mensaje = "sí", contextoCalculo = proposedContext });
+        using (var result = await confirmedIrrigation.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Contains("Estimación: 51 líneas", result!.RootElement.GetProperty("mensaje").GetString());
+            Assert.False(result.RootElement.TryGetProperty("contextoCalculo", out _));
+        }
+        var sections = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "Necesito tramos para cubrir 105 m; cada tramo de tubo mide 6 m" });
+        JsonElement sectionsContext;
+        using (var result = await sections.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Contains("¿Confirmas", result!.RootElement.GetProperty("mensaje").GetString());
+            sectionsContext = result.RootElement.GetProperty("contextoCalculo").Clone();
+        }
+        var confirmedSections = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "confirmo", contextoCalculo = sectionsContext });
+        using (var result = await confirmedSections.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Contains("Estimación: 18 tramos", result!.RootElement.GetProperty("mensaje").GetString());
+        }
+        var changedSubject = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "precio SKU-88", contextoCalculo = irrigationContext });
+        using (var result = await changedSubject.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Equal("precio", result!.RootElement.GetProperty("tipo").GetString());
+            Assert.False(result.RootElement.TryGetProperty("contextoCalculo", out _));
+        }
+        var invalidCalculationContext = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "sí", contextoCalculo = new { mensajes = new[] { "dato" }, propuesta = new { tipo = "paralelas", longitudMetros = 100, separacionMetros = 0 } } });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidCalculationContext.StatusCode);
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            db.Cotizaciones.Remove(await db.Cotizaciones.SingleAsync(x => x.Id == 43));
+            await db.SaveChangesAsync();
+        }
+
         var priceResponse = await client.PostAsJsonAsync("/Asistente/Consultar",
             new { mensaje = "precio SKU-88" });
         Assert.Equal(HttpStatusCode.OK, priceResponse.StatusCode);
@@ -337,6 +452,9 @@ public class QuotationAssistantTests
         var forbiddenPrice = await client.PostAsJsonAsync("/Asistente/Consultar",
             new { mensaje = "precio SKU-88" });
         Assert.Equal(HttpStatusCode.Forbidden, forbiddenPrice.StatusCode);
+        var forbiddenQuotes = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "ultima cotizacion" });
+        Assert.Equal(HttpStatusCode.Forbidden, forbiddenQuotes.StatusCode);
         var forbiddenDraft = await client.PostAsync("/Cotizacion/PrepararAsistida", new FormUrlEncodedContent(
             new Dictionary<string, string> { ["mensaje"] = "cotiza SKU-88" }));
         Assert.Equal(HttpStatusCode.Forbidden, forbiddenDraft.StatusCode);
@@ -513,6 +631,23 @@ public class QuotationAssistantTests
                 throw new HttpRequestException("Ollama no disponible.");
             }
 
+            if (body.Contains("Extrae datos para un c"))
+            {
+                using var calculationRequest = JsonDocument.Parse(body);
+                var previous = calculationRequest.RootElement.GetProperty("messages")[1].GetProperty("content").GetString()!;
+                var sections = previous.Contains("Necesito tramos");
+                var calculationData = JsonSerializer.Serialize(new
+                {
+                    tipo = sections ? "tramos" : previous.Contains("son paralelas") ? "paralelas" : (string?)null,
+                    longitud = sections ? "105 m" : "100 metros",
+                    separacion = sections ? "6 m" : "2 metros"
+                });
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = JsonContent.Create(new { message = new { content = calculationData } })
+                };
+            }
+
             if (body.Contains("Extrae solamente"))
             {
                 var quoteContent = System.Text.Json.JsonSerializer.Serialize(new
@@ -553,6 +688,36 @@ public class QuotationAssistantTests
 
             using var requestJson = JsonDocument.Parse(body);
             var message = requestJson.RootElement.GetProperty("messages")[1].GetProperty("content").GetString();
+            if (message == "Divide 100 entre 5" || message!.StartsWith("¿Cuántas líneas")
+                || message == "son paralelas" || message.StartsWith("Necesito tramos"))
+            {
+                var calculationIntent = JsonSerializer.Serialize(new
+                {
+                    tipo = "calculo",
+                    expresion = message == "Divide 100 entre 5" ? "100 / 5" : "(100/2)+1"
+                });
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = JsonContent.Create(new { message = new { content = calculationIntent } })
+                };
+            }
+            if (message is "ultima cotizacion" or "mi ultima cotizacion" or "cliente anterior"
+                or "contar Cliente asistido" or "cotizaciones del año pasado")
+            {
+                var quoteIntent = JsonSerializer.Serialize(new
+                {
+                    tipo = "buscar_cotizacion",
+                    orden = message.Contains("ultima") ? "reciente" : "lista",
+                    soloMias = message.StartsWith("mi "),
+                    usaContexto = message == "cliente anterior",
+                    operacion = message.StartsWith("contar") ? "contar" : "listar",
+                    busqueda = message.StartsWith("contar") ? "Cliente asistido" : ""
+                });
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = JsonContent.Create(new { message = new { content = quoteIntent } })
+                };
+            }
             var type = message!.Contains("inventario SKU") ? "inventario" :
                 message.Contains("más cara") || message.Contains("mas caro") || message == "filtro inventado" ? "precio_maximo" : "precio";
             var search = message == "filtro inventado" ? "fantasma" :
@@ -563,6 +728,21 @@ public class QuotationAssistantTests
                 Content = JsonContent.Create(new { message = new { content } })
             };
         }
+
+    }
+
+    [Theory]
+    [InlineData("120 / 4", "Calcula 120 / 4", true, 30)]
+    [InlineData("100 / 5", "Divide 100 entre 5", true, 20)]
+    [InlineData("(2 + 3) * 4", "Calcula (2 + 3) * 4", true, 20)]
+    [InlineData("1 / 2", "Calcula 1201 / 2", false, 0)]
+    [InlineData("100 / 5", "Calcula 100 / 5 + 2", false, 0)]
+    [InlineData("100 / 0", "Calcula 100 / 0", false, 0)]
+    [InlineData("100 / 5", "Tengo 100 metros y 5 líneas", false, 0)]
+    public void Calculadora_SoloResuelveOperacionesExplicitas(string expresion, string mensaje, bool esperado, int resultado)
+    {
+        Assert.Equal(esperado, CalculadoraAsistente.IntentarCalcular(expresion, mensaje, out var actual));
+        if (esperado) Assert.Equal((decimal)resultado, actual);
     }
 
     private sealed class TestChatAssistant : IQuotationChatAssistant
