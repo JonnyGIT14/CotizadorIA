@@ -5,6 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="Inicio" xml:space="preserve"><value>Home</value></data>
+  <data name="Navegación principal" xml:space="preserve"><value>Main navigation</value></data>
   <data name="Clientes" xml:space="preserve"><value>Customers</value></data>
   <data name="Productos" xml:space="preserve"><value>Products</value></data>
   <data name="Cultivos" xml:space="preserve"><value>Crops</value></data>

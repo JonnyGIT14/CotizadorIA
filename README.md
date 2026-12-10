@@ -19,6 +19,12 @@ El objetivo del sistema es facilitar la creación y administración de cotizacio
 
 ---
 
+## Interfaz compartida
+
+La navegación conserva las vistas Razor y utiliza una pequeña integración de React y Framer Motion para animar la entrada y mostrar el progreso de navegación. El archivo generado se incluye en el repositorio. Después de modificar `frontend/navigation.jsx` o sus dependencias, ejecuta `npm ci` y `npm run build:ui` para regenerarlo. Las animaciones respetan la preferencia del sistema para reducir el movimiento.
+
+---
+
 ## Arquitectura
 
 El proyecto sigue el patrón MVC (Model - View - Controller).

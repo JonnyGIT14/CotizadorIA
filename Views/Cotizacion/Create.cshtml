@@ -148,12 +148,7 @@
         </div>
         <div class="col-12">
             <div id="product-list" class="border rounded p-2 quote-product-list" aria-label="@T["Productos disponibles"]">
-                <div id="product-family-accordion"
-                     class="accordion"
-                     data-list-pagination
-                     data-pagination-label="@T["Familias de productos"]"
-                     data-pagination-page-size="5"
-                     data-pagination-fixed-page-size="true">
+                <div id="product-family-accordion" class="accordion">
                     @for (var familyIndex = 0; familyIndex < familiasProducto.Count; familyIndex++)
                     {
                         var familia = familiasProducto[familyIndex];
@@ -408,7 +403,6 @@
             const cropGroupDisplay = document.getElementById("crop-group-display");
             const productList = document.getElementById("product-list");
             const productFamilyAccordion = document.getElementById("product-family-accordion");
-            const productFamilyPagination = productList.querySelector(".list-pagination-controls");
             const productSearchResults = document.getElementById("product-search-results");
             const productSearchPaginationControls = document.getElementById("product-search-pagination-controls");
             const productRows = Array.from(productList.querySelectorAll(".product-option"));
@@ -441,7 +435,6 @@
                     }
 
                     productFamilyAccordion.classList.remove("d-none");
-                    productFamilyPagination?.classList.remove("d-none");
                     productSearchResults.classList.add("d-none");
                     productSearchPaginationControls.classList.add("d-none");
                     productRows.forEach(row => row.classList.remove("d-none"));
@@ -454,7 +447,6 @@
                 if (!showingSearchResults) {
                     productRows.forEach(row => productSearchResults.append(row));
                     productFamilyAccordion.classList.add("d-none");
-                    productFamilyPagination?.classList.add("d-none");
                     productSearchResults.classList.remove("d-none");
                     showingSearchResults = true;
                 }
