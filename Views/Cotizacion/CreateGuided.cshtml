@@ -9,17 +9,92 @@
 }
 
 <section class="assistant-flow mx-auto">
-    <p class="text-primary fw-semibold mb-2">@T["Asistente comercial"]</p>
-    <h1 class="h2">@T["Preparemos tu cotización"]</h1>
-    <p class="text-secondary">@T["Te pediré los datos necesarios y podrás revisarlos antes de crearla."]</p>
+    <div class="guided-header">
+        <div>
+            <p class="assistant-eyebrow mb-2">@T["Asistente comercial"]</p>
+            <h1 class="h2 mb-2">@T["Preparemos tu cotización"]</h1>
+            <p class="text-secondary mb-0">@T["Cuéntame varios datos a la vez. Te pediré únicamente lo que haga falta."]</p>
+        </div>
+        <span class="guided-save-state"><span aria-hidden="true"></span>@T["Borrador no guardado"]</span>
+    </div>
+    <ol class="guided-progress" aria-label="@T["Progreso de la cotización"]">
+        <li class="is-active" data-progress-step="cliente"><span>1</span>@T["Cliente"]</li>
+        <li data-progress-step="productos"><span>2</span>@T["Productos"]</li>
+        <li data-progress-step="cultivo"><span>3</span>@T["Datos comerciales"]</li>
+        <li data-progress-step="general"><span>4</span>@T["Revisión"]</li>
+    </ol>
     @if (clientes.Count == 0 || productos.Count == 0 || cultivos.Count == 0)
     {
         <div class="alert alert-warning">@T["Para cotizar necesitas al menos un cliente activo, un producto de catálogo activo y un cultivo activo."]</div>
     }
-    <form asp-action="Create" method="post" id="guided-quote-form">
+    <form asp-action="Create" method="post" id="guided-quote-form"
+          data-interpret-url="@Url.Action("InterpretarCotizacion", "Asistente")"
+          data-initial-message="@ViewData["MensajeInicial"]"
+          data-editing="@(ViewData["EditarConversacion"] is true ? "true" : "false")"
+          data-loading="@T["Consultando..."]"
+          data-send="@T["Enviar"]"
+          data-pending="@T["Pendiente"]"
+          data-unavailable="@T["Asistente Virtual no disponible por el momento"]"
+          data-client-question="@T["¿Para qué cliente es la cotización? Indica su nombre o código SAP."]"
+          data-products-question="@T["¿Qué productos y cantidades necesitas? Puedes indicar el SKU o la descripción."]"
+          data-crop-question="@T["¿Para qué cultivo es la cotización?"]"
+          data-validity-question="@T["¿Hasta qué fecha tendrá vigencia la cotización?"]"
+          data-exchange-question="@T["¿Qué tipo de cambio USD a MXN deseas usar?"]"
+          data-discount-question="@T["¿Deseas aplicar algún descuento? Indica el porcentaje o escribe sin descuento."]"
+          data-iva-question="@T["¿Deseas aplicar IVA?"]"
+          data-notes-question="@T["¿Cuáles son las condiciones de pago u observaciones? Puedes indicar que no hay."]"
+          data-ready="@T["Ya podemos revisar la cotización. Puedes indicarme cambios, descuento, IVA o condiciones de pago antes de continuar."]"
+          data-not-found="@T["No encontré una coincidencia activa para"]"
+          data-ambiguous="@T["Encontré varias coincidencias. Indica el nombre o código exacto:"]"
+          data-quantity="@T["Indica una cantidad válida para el producto:"]"
+          data-invalid="@T["No pude aplicar alguno de los datos. Escríbelo de nuevo con más detalle."]"
+          data-no-changes="@T["No identifiqué datos de cotización en ese mensaje. Inténtalo con más detalle."]"
+          data-you="@T["Tú"]" data-assistant="@T["Asistente"]"
+          data-client-label="@T["Cliente"]" data-products-label="@T["Productos"]"
+          data-crop-label="@T["Cultivo"]" data-validity-label="@T["Vigencia"]"
+          data-exchange-label="@T["Tipo de cambio"]" data-discount-label="@T["Descuento"]"
+          data-notes-label="@T["Condiciones de pago y observaciones comerciales"]"
+          data-yes="@T["Sí"]" data-no="@T["No"]">
         <input type="hidden" name="asistida" value="true" />
         <input type="hidden" name="vistaPrevia" value="true" />
         <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="guided-workspace">
+            <div class="guided-chat">
+                <div id="guided-conversation" class="assistant-conversation" aria-live="polite">
+                    <div class="assistant-chat-row assistant-chat-row-assistant">
+                        <div class="assistant-chat-avatar" aria-hidden="true">IA</div>
+                        <p class="assistant-chat-bubble"><strong>@T["Asistente"]</strong><span>@(ViewData["EditarConversacion"] is true ? T["Conservé los datos de tu cotización. Indícame qué deseas cambiar o revísala nuevamente."] : T["Puedes contarme varios datos a la vez. Comencemos: ¿para qué cliente es la cotización?"])</span></p>
+                    </div>
+                </div>
+                <div class="guided-suggestions" aria-label="@T["Ejemplos"]">
+                    <button type="button" data-prompt="@T["Cliente: "]">@T["Agregar cliente"]</button>
+                    <button type="button" data-prompt="@T["Agregar producto "]">@T["Agregar producto"]</button>
+                    <button type="button" data-prompt="@T["Sin descuento, sin IVA"]">@T["Sin descuento ni IVA"]</button>
+                </div>
+                <label for="guided-message" class="form-label mt-3 fw-semibold">@T["Tu mensaje"]</label>
+                <div class="guided-composer">
+                    <input id="guided-message" class="form-control" maxlength="2000" autocomplete="off"
+                           placeholder="@T["Escribe los datos de la cotización..."]" />
+                    <button type="button" class="btn btn-primary" id="guided-send">@T["Enviar"]</button>
+                </div>
+            </div>
+            <aside class="guided-summary" aria-labelledby="guided-summary-heading">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h6 mb-0" id="guided-summary-heading">@T["Datos capturados"]</h2>
+                    <span class="guided-summary-count" id="guided-summary-count">0/5</span>
+                </div>
+                <dl id="guided-summary-list">
+                    <div data-summary="cliente"><dt>@T["Cliente"]</dt><dd>@T["Pendiente"]</dd></div>
+                    <div data-summary="productos"><dt>@T["Productos"]</dt><dd>@T["Pendiente"]</dd></div>
+                    <div data-summary="cultivo"><dt>@T["Cultivo"]</dt><dd>@T["Pendiente"]</dd></div>
+                    <div data-summary="vigencia"><dt>@T["Vigencia"]</dt><dd>@T["Pendiente"]</dd></div>
+                    <div data-summary="tipoCambio"><dt>@T["Tipo de cambio"]</dt><dd>@T["Pendiente"]</dd></div>
+                </dl>
+            </aside>
+        </div>
+        <p class="form-text">@T["Por defecto se usa la fecha de hoy, sin descuento ni IVA y sin proyecto GrowSphere. Puedes cambiarlo escribiéndolo."]</p>
+        <p class="text-danger mt-2" id="guided-message-error" role="alert" hidden></p>
+        <div hidden>
         <fieldset data-step>
             <legend class="h4">@T["¿Para qué cliente es la cotización?"]</legend>
             <label asp-for="ClienteId" class="form-label">@T["Cliente"]</label>
@@ -27,7 +102,7 @@
                 <option value="">@T["Selecciona un cliente"]</option>
                 @foreach (var cliente in clientes)
                 {
-                    <option value="@cliente.Id">@cliente.Nombre (@(cliente.CodigoSap ?? T["Sin código SAP"].Value))</option>
+                    <option value="@cliente.Id" data-name="@cliente.Nombre" data-code="@cliente.CodigoSap">@cliente.Nombre (@(cliente.CodigoSap ?? T["Sin código SAP"].Value))</option>
                 }
             </select>
         </fieldset>
@@ -42,7 +117,7 @@
                         <option value="">@T["Selecciona un producto"]</option>
                         @foreach (var producto in productos)
                         {
-                            <option value="@producto.Id">@producto.CodigoCatalogo — @producto.Descripcion (@producto.Unidad)</option>
+                            <option value="@producto.Id" data-name="@producto.Descripcion" data-code="@producto.CodigoCatalogo">@producto.CodigoCatalogo — @producto.Descripcion (@producto.Unidad)</option>
                         }
                     </select>
                 </div>
@@ -77,7 +152,7 @@
             <div class="row g-3">
                 <div class="col-md-6"><label asp-for="CultivoId" class="form-label">@T["Cultivo"]</label>
                     <select asp-for="CultivoId" class="form-select" required><option value="">@T["Selecciona un cultivo"]</option>
-                        @foreach (var cultivo in cultivos) { <option value="@cultivo.Id">@cultivo.Nombre — @cultivo.Grupo.Nombre</option> }
+                        @foreach (var cultivo in cultivos) { <option value="@cultivo.Id" data-name="@cultivo.Nombre">@cultivo.Nombre — @cultivo.Grupo.Nombre</option> }
                     </select>
                 </div>
                 <div class="col-md-3"><label asp-for="FechaCotizacion" class="form-label">@T["Fecha de cotización"]</label>
@@ -105,12 +180,13 @@
                 </div>
             </div>
         </fieldset>
+        </div>
         <div class="d-flex flex-wrap gap-2 mt-4">
-            <button type="button" id="guided-back" class="btn btn-outline-secondary" hidden>@T["Anterior"]</button>
-            <button type="button" id="guided-next" class="btn btn-primary">@T["Continuar"]</button>
-            <button type="submit" id="guided-preview" class="btn btn-primary" hidden>@T["Revisar cotización"]</button>
+            <button type="submit" id="guided-preview" class="btn btn-outline-primary">@T["Revisar cotización"]</button>
+            <a asp-action="Create" class="btn btn-link">@T["Usar cotización manual"]</a>
             <a asp-controller="Dashboard" asp-action="Index" class="btn btn-link">@T["Cancelar"]</a>
         </div>
+        <noscript><p class="text-danger">@T["La conversación requiere JavaScript. Usa la cotización manual."]</p></noscript>
     </form>
 </section>
 

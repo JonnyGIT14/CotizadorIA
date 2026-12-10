@@ -449,7 +449,6 @@
   <data name="Acciones rápidas con IA" xml:space="preserve"><value>Quick actions with AI</value></data>
   <data name="Agregar producto" xml:space="preserve"><value>Add product</value></data>
   <data name="Anterior" xml:space="preserve"><value>Back</value></data>
-  <data name="Asistente" xml:space="preserve"><value>Assistant</value></data>
   <data name="Asistente Virtual no disponible por el momento" xml:space="preserve"><value>Virtual assistant currently unavailable</value></data>
   <data name="Asistente comercial" xml:space="preserve"><value>Commercial assistant</value></data>
   <data name="Buscar cotización" xml:space="preserve"><value>Find a quote</value></data>
@@ -489,4 +488,28 @@
   <data name="Puedes consultar y filtrar las cotizaciones existentes." xml:space="preserve"><value>You can view and filter existing quotes.</value></data>
   <data name="Puedo ayudarte a consultar precios o preparar una cotización. Describe lo que necesitas." xml:space="preserve"><value>I can help you check prices or prepare a quote. Describe what you need.</value></data>
   <data name="Vamos a preparar la cotización paso a paso." xml:space="preserve"><value>Let's prepare the quote step by step.</value></data>
+  <data name="Cuéntame qué necesitas; te preguntaré lo que falte antes de mostrar la vista previa." xml:space="preserve"><value>Tell me what you need; I'll ask for anything missing before showing the preview.</value></data>
+  <data name="¿Para qué cliente es la cotización? Indica su nombre o código SAP." xml:space="preserve"><value>Which customer is this quote for? Enter their name or SAP code.</value></data>
+  <data name="¿Qué productos y cantidades necesitas? Puedes indicar el SKU o la descripción." xml:space="preserve"><value>Which products and quantities do you need? You can provide an SKU or description.</value></data>
+  <data name="¿Para qué cultivo es la cotización?" xml:space="preserve"><value>Which crop is the quote for?</value></data>
+  <data name="¿Hasta qué fecha tendrá vigencia la cotización?" xml:space="preserve"><value>Until what date will the quote be valid?</value></data>
+  <data name="¿Qué tipo de cambio USD a MXN deseas usar?" xml:space="preserve"><value>What USD to MXN exchange rate should be used?</value></data>
+  <data name="¿Deseas aplicar algún descuento? Indica el porcentaje o escribe sin descuento." xml:space="preserve"><value>Would you like a discount? Enter the percentage or say no discount.</value></data>
+  <data name="¿Deseas aplicar IVA?" xml:space="preserve"><value>Should VAT be applied?</value></data>
+  <data name="¿Cuáles son las condiciones de pago u observaciones? Puedes indicar que no hay." xml:space="preserve"><value>What are the payment terms or notes? You can say there are none.</value></data>
+  <data name="Ya podemos revisar la cotización. Puedes indicarme cambios, descuento, IVA o condiciones de pago antes de continuar." xml:space="preserve"><value>The quote is ready to review. You can request changes, discount, VAT or payment terms before continuing.</value></data>
+  <data name="No encontré una coincidencia activa para" xml:space="preserve"><value>I couldn't find an active match for</value></data>
+  <data name="Encontré varias coincidencias. Indica el nombre o código exacto:" xml:space="preserve"><value>I found several matches. Enter the exact name or code:</value></data>
+  <data name="Indica una cantidad válida para el producto:" xml:space="preserve"><value>Enter a valid quantity for the product:</value></data>
+  <data name="No pude aplicar alguno de los datos. Escríbelo de nuevo con más detalle." xml:space="preserve"><value>I couldn't apply some details. Please enter them again with more information.</value></data>
+  <data name="No identifiqué datos de cotización en ese mensaje. Inténtalo con más detalle." xml:space="preserve"><value>I couldn't identify quote details in that message. Please provide more information.</value></data>
+  <data name="Tú" xml:space="preserve"><value>You</value></data>
+  <data name="Asistente" xml:space="preserve"><value>Assistant</value></data>
+  <data name="Tu mensaje" xml:space="preserve"><value>Your message</value></data>
+  <data name="Escribe los datos de la cotización..." xml:space="preserve"><value>Enter the quote details...</value></data>
+  <data name="Puedes contarme varios datos a la vez. Comencemos: ¿para qué cliente es la cotización?" xml:space="preserve"><value>You can provide several details at once. Let's start: which customer is the quote for?</value></data>
+  <data name="Conservé los datos de tu cotización. Indícame qué deseas cambiar o revísala nuevamente." xml:space="preserve"><value>I kept your quote details. Tell me what you want to change or review the quote again.</value></data>
+  <data name="Por defecto se usa la fecha de hoy, sin descuento ni IVA y sin proyecto GrowSphere. Puedes cambiarlo escribiéndolo." xml:space="preserve"><value>By default the quote uses today's date, no discount or VAT, and no GrowSphere project. You can change these by typing.</value></data>
+  <data name="Usar cotización manual" xml:space="preserve"><value>Use manual quote</value></data>
+  <data name="La conversación requiere JavaScript. Usa la cotización manual." xml:space="preserve"><value>The conversation requires JavaScript. Use the manual quote instead.</value></data>
 </root>

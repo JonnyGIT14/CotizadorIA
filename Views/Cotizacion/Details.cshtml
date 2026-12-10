@@ -56,24 +56,33 @@
     </div>
 </form>
 
-<div class="card mb-4" data-no-print>
-    <div class="card-header fw-semibold">Preguntar al asistente sobre esta cotización</div>
-    <div class="card-body">
-        <div id="quotation-chat-messages" class="border rounded p-3 mb-3 bg-light"
-             style="min-height: 140px; max-height: 280px; overflow-y: auto;"
-             aria-live="polite">
-            <p class="text-muted small mb-0">
-                Puedes preguntar qué falta, qué revisar o solicitar una explicación de la cotización.
-            </p>
+<div class="card quotation-chat-card mb-4" data-no-print>
+    <div class="card-header quotation-chat-header">
+        <div class="d-flex align-items-center gap-2">
+            <div class="assistant-chat-mark" aria-hidden="true">IA</div>
+            <div>
+                <strong class="d-block">Asistente de esta cotización</strong>
+                <small class="text-secondary">Pregunta sobre datos, observaciones o cálculos</small>
+            </div>
         </div>
-        <form id="quotation-chat-form" class="d-flex gap-2">
-            <input id="quotation-chat-message"
-                   class="form-control"
-                   maxlength="2000"
-                   placeholder="Ejemplo: ¿Qué observaciones comerciales faltan?"
-                   autocomplete="off" />
-            <button type="submit" class="btn btn-outline-primary text-nowrap" id="quotation-chat-submit">
-                Preguntar
+    </div>
+    <div class="card-body">
+        <div id="quotation-chat-messages" class="quotation-chat-thread mb-3"
+             aria-live="polite">
+            <div class="quotation-chat-welcome">
+                <span aria-hidden="true">IA</span>
+                <p class="mb-0">Puedes preguntar qué falta, qué revisar o solicitar una explicación de esta cotización.</p>
+            </div>
+        </div>
+        <form id="quotation-chat-form" class="quotation-chat-composer">
+            <textarea id="quotation-chat-message"
+                      class="form-control"
+                      maxlength="2000"
+                      rows="1"
+                      placeholder="Pregunta sobre esta cotización..."
+                      autocomplete="off"></textarea>
+            <button type="submit" class="quotation-chat-send" id="quotation-chat-submit" aria-label="Preguntar">
+                <span aria-hidden="true">↑</span>
             </button>
         </form>
         <div id="quotation-chat-error" class="alert alert-danger mt-3 d-none mb-0" role="alert"></div>
@@ -374,17 +383,30 @@
             });
 
             function appendChatMessage(text, isUser) {
+                chatMessages.querySelector(".quotation-chat-welcome")?.remove();
                 const message = document.createElement("div");
-                message.className = `mb-2 ${isUser ? "text-end" : "text-start"}`;
+                message.className = `quotation-chat-row ${isUser ? "is-user" : "is-assistant"}`;
+                if (!isUser) {
+                    const avatar = document.createElement("span");
+                    avatar.className = "quotation-chat-avatar";
+                    avatar.setAttribute("aria-hidden", "true");
+                    avatar.textContent = "IA";
+                    message.append(avatar);
+                }
                 const bubble = document.createElement("div");
-                bubble.className = `d-inline-block text-start rounded px-3 py-2 ${isUser ? "bg-primary text-white" : "border bg-white"}`;
-                bubble.style.maxWidth = "85%";
-                bubble.style.whiteSpace = "pre-wrap";
+                bubble.className = "quotation-chat-bubble";
                 bubble.textContent = text;
                 message.append(bubble);
                 chatMessages.append(message);
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
+
+            chatInput.addEventListener("keydown", event => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    chatForm.requestSubmit(chatSubmit);
+                }
+            });
 
             chatForm.addEventListener("submit", async event => {
                 event.preventDefault();

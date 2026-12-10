@@ -15,36 +15,13 @@
     }
 </div>
 
-<section id="asistente-comercial" class="assistant-home mb-5 pb-4 border-bottom" aria-labelledby="assistant-heading">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-        <div>
-            <p class="assistant-eyebrow mb-2">@T["Asistente comercial"]</p>
-            <h2 class="h3" id="assistant-heading">@T["Acciones rápidas con IA"]</h2>
-            <p class="text-secondary">@T["Consulta precios o prepara una cotización con ayuda del asistente."]</p>
-        </div>
-        <a asp-controller="Cotizacion" asp-action="Create" asp-route-asistida="true" class="btn btn-outline-primary">@T["Preparar cotización"]</a>
+<section class="assistant-entry-card mb-5" aria-label="@T["Asistente comercial"]">
+    <div>
+        <p class="assistant-eyebrow mb-2">@T["Nuevo"]</p>
+        <h2 class="h4 mb-2">@T["Abre el Asistente comercial"]</h2>
+        <p class="text-secondary mb-0">@T["Consulta precios, busca cotizaciones o prepara una cotización en una conversación guiada."]</p>
     </div>
-    <form asp-controller="Asistente" asp-action="Consultar" method="post" id="commercial-assistant-form"
-          data-unavailable="@T["Asistente Virtual no disponible por el momento"]"
-          data-loading="@T["Consultando..."]"
-          data-start-quote="@T["Preparar cotización"]"
-          data-show-quotes="@T["Ver cotizaciones"]"
-          data-more="@T["Hay más resultados; especifica el SKU para acotar la búsqueda."]"
-          data-quote-url="@Url.Action("Create", "Cotizacion", new { asistida = true })"
-          data-quotes-url="@Url.Action("Index", "Cotizacion")">
-        <label for="assistant-question" class="visually-hidden">@T["Escribe tu consulta"]</label>
-        <div class="input-group input-group-lg">
-            <input id="assistant-question" name="mensaje" class="form-control" maxlength="2000"
-                   placeholder="@T["Pregunta por un producto o describe lo que necesitas..."]" required />
-            <button type="submit" class="btn btn-primary">@T["Enviar"]</button>
-        </div>
-    </form>
-    <div class="d-flex flex-wrap gap-2 mt-3">
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="assistant-price-example"
-                data-prompt="@T["Escribe el SKU o parte de la descripción"]">@T["Consultar un precio"]</button>
-        <a asp-controller="Cotizacion" asp-action="Index" class="btn btn-sm btn-outline-secondary">@T["Buscar cotización"]</a>
-    </div>
-    <div id="assistant-result" class="assistant-result mt-3" aria-live="polite" hidden></div>
+    <a asp-controller="Dashboard" asp-action="Asistente" class="btn btn-primary">@T["Abrir asistente"]</a>
 </section>
 
 <div class="row g-3">
@@ -57,10 +34,6 @@
                 <a asp-controller="Cliente" asp-action="Index" class="btn btn-outline-primary mt-auto">@T["Administrar clientes"]</a>
             </div>
 
-            @section Scripts {
-                <script src="~/js/commercial-assistant.js" asp-append-version="true"></script>
-            }
-
             <div class="mt-4">
                 <a asp-controller="Usuario" asp-action="CreateUser" class="btn btn-outline-secondary">@T["Administrar usuarios"]</a>
             </div>
@@ -72,6 +45,7 @@
                 <a asp-controller="Producto" asp-action="Index" class="btn btn-outline-primary mt-auto">@T["Administrar productos"]</a>
             </div>
         </div>
+
     }
     <div class="@(esAdministrador ? "col-md-4" : "col-12")">
         <div class="card card-body h-100">
@@ -79,5 +53,6 @@
             <p class="text-muted">@T["Calcula y guarda cotizaciones con sus reglas comerciales."]</p>
             <a asp-controller="Cotizacion" asp-action="Index" class="btn btn-primary mt-auto">@T["Ver cotizaciones"]</a>
         </div>
+
     </div>
 </div>

@@ -1,67 +1,195 @@
 (() => {
     const form = document.getElementById("commercial-assistant-form");
+    if (!form) return;
+
     const input = document.getElementById("assistant-question");
     const result = document.getElementById("assistant-result");
     const submit = form.querySelector('button[type="submit"]');
     const token = form.querySelector('input[name="__RequestVerificationToken"]').value;
 
-    document.getElementById("assistant-price-example").addEventListener("click", event => {
-        input.placeholder = event.currentTarget.dataset.prompt;
-        input.focus();
-    });
-
-    function link(url, label) {
+    function createLink(url, label, initialMessage) {
         const element = document.createElement("a");
-        element.className = "btn btn-sm btn-outline-primary mt-2";
+        element.className = "btn btn-sm btn-primary mt-3";
         element.href = url;
         element.textContent = label;
+        if (initialMessage) {
+            element.addEventListener("click", event => {
+                event.preventDefault();
+                const conversationForm = document.createElement("form");
+                conversationForm.method = "post";
+                conversationForm.action = form.dataset.conversationUrl;
+                for (const [name, value] of [["__RequestVerificationToken", token], ["mensaje", initialMessage]]) {
+                    const hidden = document.createElement("input");
+                    hidden.type = "hidden";
+                    hidden.name = name;
+                    hidden.value = value;
+                    conversationForm.append(hidden);
+                }
+                document.body.append(conversationForm);
+                conversationForm.submit();
+            });
+        }
         result.append(element);
     }
+
+    function addThreadBubble(who, text, type = "") {
+        result.hidden = false;
+        const row = document.createElement("div");
+        row.className = `assistant-thread-row ${who === "Tú" ? "is-user" : "is-assistant"} ${type}`;
+        if (who !== "Tú") {
+            const avatar = document.createElement("div");
+            avatar.className = "assistant-thread-avatar";
+            avatar.setAttribute("aria-hidden", "true");
+            avatar.textContent = "IA";
+            row.append(avatar);
+        }
+        const bubble = document.createElement("div");
+        bubble.className = "assistant-thread-bubble";
+        if (text) bubble.textContent = text;
+        row.append(bubble);
+        if (who === "Tú") {
+            const avatar = document.createElement("div");
+            avatar.className = "assistant-thread-avatar is-user";
+            avatar.setAttribute("aria-hidden", "true");
+            avatar.textContent = "Tú";
+            row.append(avatar);
+        }
+        result.append(row);
+        row.scrollIntoView({ block: "nearest" });
+    }
+
+    function setLoading(message) {
+        result.hidden = false;
+        result.className = "assistant-thread";
+        if (!result.dataset.started) {
+            document.querySelector(".assistant-welcome")?.setAttribute("hidden", "hidden");
+            result.dataset.started = "true";
+        }
+        addThreadBubble("Tú", message);
+        const loader = document.createElement("div");
+        loader.className = "assistant-thread-row is-assistant";
+        const avatar = document.createElement("div");
+        avatar.className = "assistant-thread-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = "IA";
+        const bubble = document.createElement("div");
+        bubble.className = "assistant-thread-bubble assistant-loading";
+        const dots = document.createElement("span");
+        dots.textContent = "•••";
+        const text = document.createElement("span");
+        text.textContent = form.dataset.loading;
+        bubble.append(dots, text);
+        loader.append(avatar, bubble);
+        loader.dataset.loading = "true";
+        result.append(loader);
+    }
+
+    function setAnswer(message) {
+        result.hidden = false;
+        result.querySelector("[data-loading='true']")?.remove();
+        addThreadBubble("Asistente", message);
+    }
+
+    function setError(message) {
+        result.hidden = false;
+        result.querySelector("[data-loading='true']")?.remove();
+        addThreadBubble("Asistente", message, "is-error");
+    }
+
+    document.querySelectorAll(".assistant-suggestion").forEach(button => {
+        button.addEventListener("click", () => {
+            input.value = button.dataset.prompt || "";
+            input.focus();
+            submit.disabled = false;
+        });
+
+        document.querySelectorAll(".assistant-history-item").forEach(button => {
+            button.addEventListener("click", () => {
+                input.value = button.dataset.prompt || "";
+                input.focus();
+                submit.disabled = false;
+            });
+        });
+
+        document.getElementById("assistant-new-chat")?.addEventListener("click", () => {
+            result.replaceChildren();
+            result.hidden = true;
+            delete result.dataset.started;
+            document.querySelector(".assistant-welcome")?.removeAttribute("hidden");
+            input.value = "";
+            submit.disabled = true;
+            input.focus();
+        });
+    });
+
+    input.addEventListener("input", () => {
+        submit.disabled = !input.value.trim();
+    });
+    input.addEventListener("keydown", event => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            if (input.value.trim()) form.requestSubmit(submit);
+        }
+    });
+    submit.disabled = !input.value.trim();
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
         const message = input.value.trim();
         if (!message) return;
-        result.replaceChildren();
-        result.hidden = false;
-        result.textContent = form.dataset.loading;
+
+        setLoading(message);
         submit.disabled = true;
+        input.disabled = true;
+
         try {
             const response = await fetch(form.action, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "RequestVerificationToken": token },
                 body: JSON.stringify({ mensaje: message })
             });
-            if (!response.ok) {
-                throw new Error(await response.text() || form.dataset.unavailable);
-            }
+            if (!response.ok) throw new Error(await response.text() || form.dataset.unavailable);
+
             const answer = await response.json();
-            result.textContent = answer.mensaje;
-            if (answer.tipo === "cotizacion") link(form.dataset.quoteUrl, form.dataset.startQuote);
-            if (answer.tipo === "buscar_cotizacion") link(form.dataset.quotesUrl, form.dataset.showQuotes);
+            setAnswer(answer.mensaje);
+
+            if (answer.tipo === "cotizacion") {
+                createLink(form.dataset.quoteUrl, form.dataset.startQuote, message);
+            }
+            if (answer.tipo === "buscar_cotizacion") {
+                createLink(form.dataset.quotesUrl, form.dataset.showQuotes);
+            }
             if (answer.tipo === "precio" && answer.productos?.length) {
                 const list = document.createElement("ul");
-                list.className = "mt-2 mb-1";
+                list.className = "assistant-price-list";
                 const formatter = new Intl.NumberFormat(document.documentElement.lang || "es-MX", {
                     style: "currency", currency: "USD"
                 });
                 answer.productos.forEach(item => {
                     const row = document.createElement("li");
-                    row.textContent = `${item.sku} — ${item.descripcion}: ${formatter.format(item.precioLista)} / ${item.unidad}`;
+                    const sku = document.createElement("strong");
+                    sku.textContent = item.sku;
+                    const description = document.createElement("span");
+                    description.textContent = item.descripcion;
+                    const price = document.createElement("b");
+                    price.textContent = formatter.format(item.precioLista);
+                    row.append(sku, description, price);
                     list.append(row);
                 });
                 result.append(list);
                 if (answer.hayMas) {
                     const more = document.createElement("p");
-                    more.className = "small text-secondary";
+                    more.className = "small text-secondary mb-0";
                     more.textContent = form.dataset.more;
                     result.append(more);
                 }
             }
         } catch (error) {
-            result.textContent = error.message || form.dataset.unavailable;
+            setError(error.message || form.dataset.unavailable);
         } finally {
             submit.disabled = false;
+            input.disabled = false;
+            input.focus();
         }
     });
 })();

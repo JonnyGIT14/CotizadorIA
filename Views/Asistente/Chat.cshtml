@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = T["Asistente"];
+}
+
+<div class="assistant-chat-page">
+    <aside class="assistant-sidebar" aria-label="@T["Conversaciones"]">
+        <div class="assistant-sidebar-header">
+            <div>
+                <p class="assistant-eyebrow mb-1">@T["Asistente"]</p>
+                <h1 class="h5 mb-0">@T["CotizadorIA"]</h1>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="assistant-new-chat"
+                    aria-label="@T["Nueva conversación"]">＋</button>
+        </div>
+
+        <div class="assistant-recent">
+            <p class="assistant-sidebar-label">@T["Acciones"]</p>
+            <button type="button" class="assistant-history-item" data-prompt="@T["Quiero preparar una cotización"]">
+                <span aria-hidden="true">＋</span>
+                <span>@T["Nueva cotización"]</span>
+            </button>
+            <button type="button" class="assistant-history-item" data-prompt="@T["Consulta el precio de"]">
+                <span aria-hidden="true">↗</span>
+                <span>@T["Consultar precios"]</span>
+            </button>
+            <button type="button" class="assistant-history-item" data-prompt="@T["Buscar cotizaciones"]">
+                <span aria-hidden="true">⌕</span>
+                <span>@T["Buscar cotizaciones"]</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="assistant-chat-main">
+        <header class="assistant-chat-header">
+            <div class="assistant-chat-title">
+                <div class="assistant-chat-mark" aria-hidden="true">IA</div>
+                <div>
+                    <h2 class="h5 mb-1">@T["Asistente comercial"]</h2>
+                    <p class="text-secondary mb-0"><span class="assistant-online-dot" aria-hidden="true"></span>@T["Listo para ayudarte"]</p>
+                </div>
+            </div>
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-sm btn-outline-secondary">@T["Volver al inicio"]</a>
+        </header>
+
+        <section class="assistant-conversation-region" aria-label="@T["Conversación"]">
+            <div class="assistant-welcome">
+                <div class="assistant-welcome-mark" aria-hidden="true">IA</div>
+                <p class="assistant-eyebrow mb-2">@T["Asistente comercial"]</p>
+                <h2 class="display-6 mb-3">@T["¿Qué podemos resolver hoy?"]</h2>
+                <p class="text-secondary mx-auto">@T["Puedes consultar precios del catálogo, buscar cotizaciones o comenzar una cotización indicando cliente y productos."]</p>
+            </div>
+
+            <form asp-controller="Asistente" asp-action="Consultar" method="post" id="commercial-assistant-form"
+                  data-unavailable="@T["Asistente Virtual no disponible por el momento"]"
+                  data-loading="@T["Analizando tu solicitud..."]"
+                  data-start-quote="@T["Preparar cotización"]"
+                  data-show-quotes="@T["Ver cotizaciones"]"
+                  data-more="@T["Hay más resultados; especifica el SKU para acotar la búsqueda."]"
+                  data-quote-url="@Url.Action("Create", "Cotizacion", new { asistida = true })"
+                  data-conversation-url="@Url.Action("Conversar", "Cotizacion")"
+                  data-quotes-url="@Url.Action("Index", "Cotizacion")">
+                <label for="assistant-question" class="visually-hidden">@T["Escribe tu consulta"]</label>
+                <div id="assistant-result" class="assistant-thread" aria-live="polite" hidden></div>
+                <div class="assistant-chat-composer">
+                    <textarea id="assistant-question" name="mensaje" class="form-control" rows="1" maxlength="2000"
+                              placeholder="@T["Escribe aquí tu solicitud..."]" required></textarea>
+                    <button type="submit" class="assistant-send-button" aria-label="@T["Enviar"]">
+                        <span aria-hidden="true">↑</span>
+                    </button>
+                </div>
+                <p class="assistant-composer-note">@T["La IA ayuda a interpretar; los precios y cotizaciones siguen las reglas del sistema."]</p>
+            </form>
+        </section>
+    </main>
+</div>
+
+@section Scripts {
+    <script src="~/js/commercial-assistant.js" asp-append-version="true"></script>
+}

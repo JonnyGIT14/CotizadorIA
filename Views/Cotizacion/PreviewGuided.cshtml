@@ -7,21 +7,26 @@
 }
 
 <section class="assistant-flow mx-auto">
-    <p class="text-primary fw-semibold mb-2">@T["Asistente comercial"]</p>
-    <h1 class="h2">@T["Revisa tu cotización"]</h1>
-    <p class="text-secondary">@T["Nada se guardará hasta que confirmes."]</p>
+    <div class="guided-header">
+        <div>
+            <p class="assistant-eyebrow mb-2">@T["Revisión antes de guardar"]</p>
+            <h1 class="h2 mb-2">@T["Revisa tu cotización"]</h1>
+            <p class="text-secondary mb-0">@T["Nada se guardará hasta que confirmes."]</p>
+        </div>
+        <span class="guided-save-state"><span aria-hidden="true"></span>@T["Revisión lista"]</span>
+    </div>
     @if (Model.Aviso is not null)
     {
         <div class="alert alert-warning" role="alert">@T[Model.Aviso]</div>
     }
-    <dl class="row border-top pt-3">
+    <dl class="row preview-summary-card border pt-3 px-3 mb-4">
         <dt class="col-sm-3">@T["Cliente"]</dt><dd class="col-sm-9">@Model.Cliente</dd>
         <dt class="col-sm-3">@T["Cultivo"]</dt><dd class="col-sm-9">@Model.Cultivo</dd>
         <dt class="col-sm-3">@T["Fecha de cotización"]</dt><dd class="col-sm-9">@form.FechaCotizacion.ToString("d")</dd>
         <dt class="col-sm-3">@T["Vigencia"]</dt><dd class="col-sm-9">@form.FechaVigencia?.ToString("d")</dd>
         <dt class="col-sm-3">@T["Tipo de cambio"]</dt><dd class="col-sm-9">@form.TipoCambio</dd>
     </dl>
-    <div class="table-responsive">
+    <div class="table-responsive preview-products-card border rounded p-3 mb-4">
         <table class="table align-middle">
             <thead><tr><th>@T["Producto"]</th><th>@T["Cantidad"]</th><th>@T["Importe"] (USD)</th></tr></thead>
             <tbody>
@@ -36,7 +41,7 @@
             </tbody>
         </table>
     </div>
-    <dl class="row justify-content-end">
+    <dl class="row justify-content-end preview-totals-card border rounded p-3 ms-auto mb-4">
         <dt class="col-7 col-sm-4">@T["Subtotal"]</dt><dd class="col-5 col-sm-3 text-end">@Model.Calculo.Subtotal.ToString("N2") USD</dd>
         <dt class="col-7 col-sm-4">@T["Descuento"] (@Model.Calculo.PorcentajeDescuento%)</dt><dd class="col-5 col-sm-3 text-end">-@Model.Calculo.MontoDescuento.ToString("N2") USD</dd>
         <dt class="col-7 col-sm-4">IVA (@Model.Calculo.PorcentajeIva%)</dt><dd class="col-5 col-sm-3 text-end">@Model.Calculo.MontoIva.ToString("N2") USD</dd>

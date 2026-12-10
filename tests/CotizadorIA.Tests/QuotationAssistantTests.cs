@@ -120,6 +120,26 @@ public class QuotationAssistantTests
         Assert.Equal(HttpStatusCode.OK, guided.StatusCode);
         Assert.Contains("guided-quote-form", await guided.Content.ReadAsStringAsync());
 
+        var interpreted = await client.PostAsJsonAsync("/Asistente/InterpretarCotizacion",
+            new { mensaje = "cotiza 2 SKU-88 para Cliente asistido", campoPendiente = "general" });
+        Assert.Equal(HttpStatusCode.OK, interpreted.StatusCode);
+        var interpretedData = await interpreted.Content.ReadFromJsonAsync<DatosConversacionCotizacion>();
+        Assert.Equal("Cliente asistido", interpretedData!.Cliente);
+        Assert.Equal("SKU-88", Assert.Single(interpretedData.Productos!).Busqueda);
+        Assert.Equal(2m, interpretedData.Productos![0].Cantidad);
+
+        var invalidContext = await client.PostAsJsonAsync("/Asistente/InterpretarCotizacion",
+            new { mensaje = "hola", campoPendiente = "otro" });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidContext.StatusCode);
+        var unavailableInterpretation = await client.PostAsJsonAsync("/Asistente/InterpretarCotizacion",
+            new { mensaje = "simular falla", campoPendiente = "general" });
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, unavailableInterpretation.StatusCode);
+        client.DefaultRequestHeaders.Add("X-Test-Role", "SinPermiso");
+        var forbiddenConversation = await client.PostAsJsonAsync("/Asistente/InterpretarCotizacion",
+            new { mensaje = "Cliente asistido", campoPendiente = "cliente" });
+        Assert.Equal(HttpStatusCode.Forbidden, forbiddenConversation.StatusCode);
+        client.DefaultRequestHeaders.Remove("X-Test-Role");
+
         var priceResponse = await client.PostAsJsonAsync("/Asistente/Consultar",
             new { mensaje = "precio SKU-88" });
         Assert.Equal(HttpStatusCode.OK, priceResponse.StatusCode);
@@ -301,6 +321,19 @@ public class QuotationAssistantTests
             if (body.Contains("simular falla"))
             {
                 throw new HttpRequestException("Ollama no disponible.");
+            }
+
+            if (body.Contains("Extrae solamente"))
+            {
+                var quoteContent = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    cliente = "Cliente asistido",
+                    productos = new[] { new { busqueda = "SKU-88", cantidad = 2m, accion = "agregar" } }
+                });
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = JsonContent.Create(new { message = new { content = quoteContent } })
+                };
             }
 
             var type = body.Contains("inventario SKU") ? "inventario" : "precio";

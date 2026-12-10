@@ -489,4 +489,27 @@
   <data name="Puedes consultar y filtrar las cotizaciones existentes." xml:space="preserve"><value>Puedes consultar y filtrar las cotizaciones existentes.</value></data>
   <data name="Puedo ayudarte a consultar precios o preparar una cotización. Describe lo que necesitas." xml:space="preserve"><value>Puedo ayudarte a consultar precios o preparar una cotización. Describe lo que necesitas.</value></data>
   <data name="Vamos a preparar la cotización paso a paso." xml:space="preserve"><value>Vamos a preparar la cotización paso a paso.</value></data>
+  <data name="Cuéntame qué necesitas; te preguntaré lo que falte antes de mostrar la vista previa." xml:space="preserve"><value>Cuéntame qué necesitas; te preguntaré lo que falte antes de mostrar la vista previa.</value></data>
+  <data name="¿Para qué cliente es la cotización? Indica su nombre o código SAP." xml:space="preserve"><value>¿Para qué cliente es la cotización? Indica su nombre o código SAP.</value></data>
+  <data name="¿Qué productos y cantidades necesitas? Puedes indicar el SKU o la descripción." xml:space="preserve"><value>¿Qué productos y cantidades necesitas? Puedes indicar el SKU o la descripción.</value></data>
+  <data name="¿Para qué cultivo es la cotización?" xml:space="preserve"><value>¿Para qué cultivo es la cotización?</value></data>
+  <data name="¿Hasta qué fecha tendrá vigencia la cotización?" xml:space="preserve"><value>¿Hasta qué fecha tendrá vigencia la cotización?</value></data>
+  <data name="¿Qué tipo de cambio USD a MXN deseas usar?" xml:space="preserve"><value>¿Qué tipo de cambio USD a MXN deseas usar?</value></data>
+  <data name="¿Deseas aplicar algún descuento? Indica el porcentaje o escribe sin descuento." xml:space="preserve"><value>¿Deseas aplicar algún descuento? Indica el porcentaje o escribe sin descuento.</value></data>
+  <data name="¿Deseas aplicar IVA?" xml:space="preserve"><value>¿Deseas aplicar IVA?</value></data>
+  <data name="¿Cuáles son las condiciones de pago u observaciones? Puedes indicar que no hay." xml:space="preserve"><value>¿Cuáles son las condiciones de pago u observaciones? Puedes indicar que no hay.</value></data>
+  <data name="Ya podemos revisar la cotización. Puedes indicarme cambios, descuento, IVA o condiciones de pago antes de continuar." xml:space="preserve"><value>Ya podemos revisar la cotización. Puedes indicarme cambios, descuento, IVA o condiciones de pago antes de continuar.</value></data>
+  <data name="No encontré una coincidencia activa para" xml:space="preserve"><value>No encontré una coincidencia activa para</value></data>
+  <data name="Encontré varias coincidencias. Indica el nombre o código exacto:" xml:space="preserve"><value>Encontré varias coincidencias. Indica el nombre o código exacto:</value></data>
+  <data name="Indica una cantidad válida para el producto:" xml:space="preserve"><value>Indica una cantidad válida para el producto:</value></data>
+  <data name="No pude aplicar alguno de los datos. Escríbelo de nuevo con más detalle." xml:space="preserve"><value>No pude aplicar alguno de los datos. Escríbelo de nuevo con más detalle.</value></data>
+  <data name="No identifiqué datos de cotización en ese mensaje. Inténtalo con más detalle." xml:space="preserve"><value>No identifiqué datos de cotización en ese mensaje. Inténtalo con más detalle.</value></data>
+  <data name="Tú" xml:space="preserve"><value>Tú</value></data>
+  <data name="Tu mensaje" xml:space="preserve"><value>Tu mensaje</value></data>
+  <data name="Escribe los datos de la cotización..." xml:space="preserve"><value>Escribe los datos de la cotización...</value></data>
+  <data name="Puedes contarme varios datos a la vez. Comencemos: ¿para qué cliente es la cotización?" xml:space="preserve"><value>Puedes contarme varios datos a la vez. Comencemos: ¿para qué cliente es la cotización?</value></data>
+  <data name="Conservé los datos de tu cotización. Indícame qué deseas cambiar o revísala nuevamente." xml:space="preserve"><value>Conservé los datos de tu cotización. Indícame qué deseas cambiar o revísala nuevamente.</value></data>
+  <data name="Por defecto se usa la fecha de hoy, sin descuento ni IVA y sin proyecto GrowSphere. Puedes cambiarlo escribiéndolo." xml:space="preserve"><value>Por defecto se usa la fecha de hoy, sin descuento ni IVA y sin proyecto GrowSphere. Puedes cambiarlo escribiéndolo.</value></data>
+  <data name="Usar cotización manual" xml:space="preserve"><value>Usar cotización manual</value></data>
+  <data name="La conversación requiere JavaScript. Usa la cotización manual." xml:space="preserve"><value>La conversación requiere JavaScript. Usa la cotización manual.</value></data>
 </root>

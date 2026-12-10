@@ -91,6 +91,36 @@ public class AsistenteController : Controller
             default:
                 return Json(new { tipo = "informacion", mensaje = _localizer["Puedo ayudarte a consultar precios o preparar una cotización. Describe lo que necesitas."].Value });
         }
+
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> InterpretarCotizacion(
+        [FromBody] ConsultaCotizacionConversacion request, CancellationToken cancellationToken)
+    {
+        var campos = new[] { "cliente", "productos", "cultivo", "vigencia", "tipoCambio", "descuento", "iva", "observaciones", "general" };
+        if (request is null || string.IsNullOrWhiteSpace(request.Mensaje) || request.Mensaje.Length > 2000
+            || !campos.Contains(request.CampoPendiente))
+        {
+            return BadRequest(_localizer["Escribe una consulta de hasta 2000 caracteres."].Value);
+        }
+
+        try
+        {
+            var datos = await _interpreter.InterpretarCotizacionAsync(
+                request.Mensaje.Trim(), request.CampoPendiente, cancellationToken);
+            return Json(datos);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
+        {
+            _logger.LogWarning(ex, "No fue posible interpretar los datos de la cotización.");
+            return StatusCode(503, _localizer["Asistente Virtual no disponible por el momento"].Value);
+        }
     }
 }
 
@@ -99,4 +129,10 @@ public sealed class ConsultaAsistente
     [Required]
     [StringLength(2000)]
     public string Mensaje { get; set; } = string.Empty;
+}
+
+public sealed class ConsultaCotizacionConversacion
+{
+    public string Mensaje { get; set; } = string.Empty;
+    public string CampoPendiente { get; set; } = string.Empty;
 }

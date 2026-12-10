@@ -253,6 +253,19 @@ public class CotizacionController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Conversar(string mensaje, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(mensaje) || mensaje.Length > 2000)
+        {
+            return BadRequest(_localizer["Escribe una consulta de hasta 2000 caracteres."].Value);
+        }
+
+        ViewData["MensajeInicial"] = mensaje.Trim();
+        return await Create(cancellationToken, asistida: true);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
         CotizacionFormViewModel model,
         CancellationToken cancellationToken,
@@ -261,6 +274,11 @@ public class CotizacionController : Controller
         bool editarAsistida = false,
         string? revision = null)
     {
+        if (asistida)
+        {
+            ViewData["EditarConversacion"] = true;
+        }
+
         if (asistida && editarAsistida)
         {
             await CargarOpcionesAsync(cancellationToken);

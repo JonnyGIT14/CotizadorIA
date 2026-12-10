@@ -10,4 +10,10 @@ public class DashboardController : Controller
     {
         return View("~/Views/Home/Dashboard.cshtml");
     }
+
+    [HttpGet]
+    public IActionResult Asistente()
+    {
+        return View("~/Views/Asistente/Chat.cshtml");
+    }
 }

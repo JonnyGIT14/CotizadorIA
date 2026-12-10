@@ -254,7 +254,13 @@ Los enlaces y formularios conservan la pantalla de origen mediante una URL de re
 
 ## Asistente local de cotizaciones con Ollama
 
-La funcionalidad de análisis y chat utiliza Ollama localmente, sin una API pagada ni envío de información a terceros.
+El acceso principal al asistente está separado de Inicio y utiliza una vista dedicada
+tipo chat desde el menú **Asistente**. Inicio conserva únicamente una tarjeta de
+entrada hacia esa funcionalidad. El flujo conversacional de cotización continúa
+mostrando el chat junto al resumen de datos antes de la vista previa.
+
+La configuración predeterminada utiliza Ollama localmente. Si se configura un servidor
+remoto o un modelo en la nube, las consultas se envían a ese servicio.
 
 En **Inicio**, el asistente comercial interpreta solicitudes para consultar precios
 de lista de productos activos o iniciar una cotización asistida. Las consultas de
@@ -262,15 +268,16 @@ precios utilizan el catálogo de la base de datos; no se generan precios con IA.
 Los cuatro roles que pueden cotizar pueden usar estas funciones. Las ventas, los
 pedidos y las existencias no están disponibles en este sistema.
 
-La cotización asistida solicita cliente, productos del catálogo, cantidades y datos
-comerciales mediante un formulario por pasos; no interpreta los datos de cada paso
-en lenguaje natural. Las condiciones de pago pueden anotarse en observaciones.
+La cotización asistida acepta datos en lenguaje natural, incluso varios en un mensaje,
+y pregunta lo que falte. Busca clientes, cultivos y productos activos del catálogo;
+si hay varias coincidencias solicita una identificación más precisa. Las condiciones
+de pago se guardan en observaciones. Revisa los datos interpretados antes de confirmar.
 La vista previa usa el cálculo habitual y no guarda la cotización hasta
 la confirmación. Si los datos o precios cambian, o la revisión caduca tras 15 minutos,
 se solicita revisar nuevamente. La cotización convencional sigue disponible para
 productos de terceros. Esta función no requiere migraciones ni cambios en credenciales.
-El asistente muestra un aviso cuando Ollama no responde; se puede abrir directamente
-la cotización asistida sin Ollama.
+La conversación requiere Ollama y JavaScript. Si Ollama no responde, se muestra un
+aviso y se puede usar la cotización manual existente.
 
 ### Requisitos
 
@@ -295,6 +302,91 @@ La configuración predeterminada está en `Ollama` dentro de `appsettings.json`:
 ```
 
 Si Ollama no está disponible, el análisis de cotizaciones usa automáticamente reglas locales de respaldo. El chat muestra un mensaje controlado y no modifica la cotización.
+
+---
+
+## Trabajo pendiente para backend
+
+La interfaz de IA se implementó como experiencia asistida en las vistas del Inicio,
+cotización guiada y vista previa. El equipo de backend debe conservar la separación
+entre interpretación por IA y cálculos comerciales: el modelo puede sugerir datos,
+pero precios, descuentos, totales, permisos y persistencia deben seguir resolviéndose
+por código seguro del servidor.
+
+### Integración del asistente
+
+- Endurecer `AsistenteController.Consultar` y `InterpretarCotizacion` contra entradas
+  inválidas, respuestas incompletas y fallos parciales de Ollama.
+- Validar en el servidor que cliente, cultivo y productos sean activos y pertenezcan
+  al catálogo vigente.
+- Confirmar que los datos interpretados coincidan con nombres, códigos SAP y SKU
+  existentes antes de devolverlos al flujo guiado.
+- No permitir que el modelo escriba directamente precio, subtotal, IVA, descuento,
+  vigencia económica o datos de persistencia sin validación posterior.
+- Mantener antiforgery, autorización por rol y límites de longitud en las solicitudes
+  JSON del asistente.
+- Definir tiempos de espera consistentes y respuestas 503 controladas para Ollama.
+- Registrar errores y resultados sin guardar consultas comerciales completas ni
+  datos personales innecesarios.
+
+### Flujo conversacional
+
+- Incorporar resolución de ambigüedades: si existen varios clientes, cultivos o
+  productos, el backend debe pedir una identificación exacta y no elegir arbitrariamente.
+- Mejorar la extracción de varios datos en un solo mensaje y mantener el campo
+  pendiente que recibe `/Asistente/InterpretarCotizacion`.
+- Agregar confirmación y trazabilidad de los valores inferidos por el modelo.
+- Tratar de forma explícita los datos inválidos, cantidades fuera de rango, fechas
+  contradictorias y respuestas sin cambios.
+- Revisar si el modelo puede modificar campos sensibles después de una interpretación
+  previa y mantener el borrador protegido contra cambios maliciosos.
+
+### Contrato sugerido para respuestas
+
+Las respuestas deben seguir validándose con un esquema definido en backend. Para
+cotizaciones, el contrato debe incluir únicamente los campos que el usuario puede
+confirmar: cliente, productos, cultivo, vigencia, tipo de cambio, descuento, IVA,
+observaciones y proyecto GrowSphere.
+
+Cada dato devuelto debe poder distinguirse entre:
+
+- `confirmado`: coincide exactamente con el catálogo o fue proporcionado por el usuario.
+- `inferido`: fue deducido por IA y requiere confirmación.
+- `pendiente`: falta información.
+- `ambiguo`: existen varias coincidencias.
+- `rechazado`: el modelo respondió fuera del esquema o con un dato inválido.
+
+### Búsqueda inteligente de cotizaciones
+
+La intención `buscar_cotizacion` ya existe, pero actualmente sólo dirige al listado
+existente. Pendientes de backend:
+
+- Traducir lenguaje natural a filtros estructurados seguros.
+- Restringir los filtros por rol y por los datos autorizados del usuario.
+- Validar los parámetros antes de consultar PostgreSQL.
+- Mostrar filtros aplicados sin aceptar SQL, rutas externas ni operaciones arbitrarias.
+- Evitar ejecutar acciones destructivas o modificaciones desde texto libre.
+
+### Pruebas backend pendientes
+
+Agregar pruebas para:
+
+- Respuestas válidas, parciales y vacías de Ollama.
+- Timeout, HTTP 503 y reinicio de la conexión.
+- Inyección de instrucciones y mensajes fuera del esquema JSON.
+- Ambigüedad de clientes, cultivos y productos.
+- Cantidades, fechas, vigencias, descuentos y tipos de cambio fuera de rango.
+- Compatibilidad de productos, cliente y cultivo con el catálogo activo.
+- Expiración de revisiones de cotización y cambios posteriores en catálogo o precios.
+- Autorización por rol de todas las acciones del asistente.
+- Ausencia de datos de inventario, ventas y pedidos en las respuestas.
+
+### Criterio de aceptación
+
+La integración backend estará lista para la siguiente etapa cuando ninguna respuesta
+de IA pueda omitir validaciones, modificar precios o guardar una cotización sin
+pasar por las reglas comerciales existentes. La cotización manual debe seguir
+funcionando si Ollama no está disponible.
 
 ---
 
