@@ -54,10 +54,11 @@
                   data-unavailable="@T["Asistente Virtual no disponible por el momento"]"
                   data-loading="@T["Analizando tu solicitud..."]"
                   data-start-quote="@T["Preparar cotización"]"
+                  data-preparing="@T["Preparando formulario..."]"
                   data-show-quotes="@T["Ver cotizaciones"]"
                   data-more="@T["Hay más resultados; especifica el SKU para acotar la búsqueda."]"
                   data-quote-url="@Url.Action("Create", "Cotizacion", new { asistida = true })"
-                  data-conversation-url="@Url.Action("Conversar", "Cotizacion")"
+                  data-prepare-url="@Url.Action("PrepararAsistida", "Cotizacion")"
                   data-quotes-url="@Url.Action("Index", "Cotizacion")">
                 <label for="assistant-question" class="visually-hidden">@T["Escribe tu consulta"]</label>
                 <div id="assistant-result" class="assistant-thread" aria-live="polite" hidden></div>

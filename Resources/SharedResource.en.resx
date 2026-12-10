@@ -512,4 +512,13 @@
   <data name="Por defecto se usa la fecha de hoy, sin descuento ni IVA y sin proyecto GrowSphere. Puedes cambiarlo escribiéndolo." xml:space="preserve"><value>By default the quote uses today's date, no discount or VAT, and no GrowSphere project. You can change these by typing.</value></data>
   <data name="Usar cotización manual" xml:space="preserve"><value>Use manual quote</value></data>
   <data name="La conversación requiere JavaScript. Usa la cotización manual." xml:space="preserve"><value>The conversation requires JavaScript. Use the manual quote instead.</value></data>
+  <data name="Preparando formulario..." xml:space="preserve"><value>Preparing form...</value></data>
+  <data name="La IA preparó sugerencias. Revisa y corrige todos los datos antes de continuar." xml:space="preserve"><value>AI prepared suggestions. Review and correct all details before continuing.</value></data>
+  <data name="Ver solicitud original" xml:space="preserve"><value>View original request</value></data>
+  <data name="No se encontró una coincidencia única para «{0}». Selecciónala manualmente." xml:space="preserve"><value>No unique match was found for “{0}”. Select it manually.</value></data>
+  <data name="No se pudo identificar un producto. Agrégalo manualmente." xml:space="preserve"><value>A product could not be identified. Add it manually.</value></data>
+  <data name="Indica una cantidad válida para «{0}» y agrégalo manualmente." xml:space="preserve"><value>Enter a valid quantity for “{0}” and add it manually.</value></data>
+  <data name="No se pudieron interpretar los datos. Completa la cotización manualmente." xml:space="preserve"><value>The details could not be interpreted. Complete the quote manually.</value></data>
+  <data name="Este es el precio de lista más alto en USD entre los productos consultados; el precio para un cliente puede variar según sus factores." xml:space="preserve"><value>This is the highest USD list price among the products queried; the price for a customer may vary according to their factors.</value></data>
+  <data name="Este es el precio de lista más alto en USD entre los productos consultados. Hay más de 10 productos con este mismo precio; el precio para un cliente puede variar según sus factores." xml:space="preserve"><value>This is the highest USD list price among the products queried. More than 10 products share this price; the price for a customer may vary according to their factors.</value></data>
 </root>

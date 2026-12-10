@@ -20,6 +20,7 @@ public class QuotationAnalysisLine
     public string Descripcion { get; set; } = string.Empty;
     public string Unidad { get; set; } = string.Empty;
     public decimal Cantidad { get; set; }
+    public decimal? PrecioNetoUnitario { get; set; }
 }
 
 public class QuotationAnalysisResult
@@ -33,8 +34,8 @@ public class OllamaOptions
 {
     public bool Enabled { get; set; } = true;
     public string BaseUrl { get; set; } = "http://localhost:11434";
-    public string Model { get; set; } = "qwen3:4b";
-    public int TimeoutSeconds { get; set; } = 60;
+    public string Model { get; set; } = "qwen2.5:3b";
+    public int TimeoutSeconds { get; set; } = 180;
 }
 
 public class QuotationChatRequest

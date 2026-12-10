@@ -256,28 +256,32 @@ Los enlaces y formularios conservan la pantalla de origen mediante una URL de re
 
 El acceso principal al asistente está separado de Inicio y utiliza una vista dedicada
 tipo chat desde el menú **Asistente**. Inicio conserva únicamente una tarjeta de
-entrada hacia esa funcionalidad. El flujo conversacional de cotización continúa
-mostrando el chat junto al resumen de datos antes de la vista previa.
+entrada hacia esa funcionalidad. Las solicitudes de cotización abren un formulario
+editable por pasos antes de la vista previa.
 
 La configuración predeterminada utiliza Ollama localmente. Si se configura un servidor
 remoto o un modelo en la nube, las consultas se envían a ese servicio.
 
-En **Inicio**, el asistente comercial interpreta solicitudes para consultar precios
+En **Asistente**, el asistente comercial interpreta solicitudes para consultar precios
 de lista de productos activos o iniciar una cotización asistida. Las consultas de
 precios utilizan el catálogo de la base de datos; no se generan precios con IA.
+También puede mostrar el precio de lista más alto entre los productos activos
+del catálogo o entre los que coincidan con un SKU o descripción.
 Los cuatro roles que pueden cotizar pueden usar estas funciones. Las ventas, los
 pedidos y las existencias no están disponibles en este sistema.
 
-La cotización asistida acepta datos en lenguaje natural, incluso varios en un mensaje,
-y pregunta lo que falte. Busca clientes, cultivos y productos activos del catálogo;
-si hay varias coincidencias solicita una identificación más precisa. Las condiciones
-de pago se guardan en observaciones. Revisa los datos interpretados antes de confirmar.
+Al solicitar una cotización en lenguaje natural, el asistente propone
+cliente, cultivo y productos con cantidades en el formulario por pasos. Solo usa
+coincidencias únicas del catálogo activo; los datos no reconocidos, ambiguos o sin
+cantidad se indican para completarlos manualmente. El usuario debe revisar y
+corregir las sugerencias: la IA puede equivocarse. También se puede abrir el
+formulario directamente. Las condiciones de pago se anotan en observaciones.
 La vista previa usa el cálculo habitual y no guarda la cotización hasta
 la confirmación. Si los datos o precios cambian, o la revisión caduca tras 15 minutos,
 se solicita revisar nuevamente. La cotización convencional sigue disponible para
 productos de terceros. Esta función no requiere migraciones ni cambios en credenciales.
-La conversación requiere Ollama y JavaScript. Si Ollama no responde, se muestra un
-aviso y se puede usar la cotización manual existente.
+El asistente requiere Ollama y JavaScript. Si Ollama no responde, se muestra un
+aviso y se puede abrir directamente el formulario asistido o la cotización manual.
 
 ### Requisitos
 
@@ -285,7 +289,7 @@ aviso y se puede usar la cotización manual existente.
 2. Descargar el modelo configurado:
 
 ```powershell
-ollama pull qwen3:4b
+ollama pull qwen2.5:3b
 ```
 
 3. Confirmar que Ollama está disponible en `http://localhost:11434`.
@@ -296,10 +300,21 @@ La configuración predeterminada está en `Ollama` dentro de `appsettings.json`:
 "Ollama": {
   "Enabled": true,
   "BaseUrl": "http://localhost:11434",
-  "Model": "qwen3:4b",
-  "TimeoutSeconds": 60
+  "Model": "qwen2.5:3b",
+  "TimeoutSeconds": 180
 }
 ```
+
+Después de recibir este cambio, descarga el modelo en **cada equipo** y reinicia
+la aplicación. El modelo anterior no se elimina automáticamente. Si un equipo
+configuró `Ollama:Model` o `Ollama:TimeoutSeconds` en User Secrets o variables
+de entorno, esos valores prevalecen sobre los compartidos.
+
+El chat incluye los precios netos unitarios de la cotización guardada para
+contestar preguntas de precios; el producto más caro se determina por unidad,
+no por el importe total de la línea. Estos datos se envían a la dirección Ollama
+configurada, que debe permanecer local cuando la información sea confidencial.
+El modelo puede equivocarse, por lo que se deben verificar sus respuestas.
 
 Si Ollama no está disponible, el análisis de cotizaciones usa automáticamente reglas locales de respaldo. El chat muestra un mensaje controlado y no modifica la cotización.
 

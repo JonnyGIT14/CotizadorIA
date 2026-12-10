@@ -41,11 +41,20 @@ public sealed class AsistenteComercialInterpreter
                     role = "system",
                     content = """
                         Clasifica la solicitud comercial. Responde solo JSON con "tipo" y "busqueda".
-                        tipo debe ser uno de: precio, cotizacion, buscar_cotizacion, inventario, ventas, desconocido.
+                        tipo debe ser uno de: precio, precio_maximo, cotizacion, buscar_cotizacion, inventario, ventas, desconocido.
                         Usa precio para consultar precio de un producto; busqueda debe contener solo su SKU o descripción.
+                        Usa precio_maximo para preguntar el precio o producto más caro; busqueda contiene solo el SKU o descripción del producto si se pide un subconjunto, o está vacía para todo el catálogo.
                         Usa cotizacion para iniciar una cotización nueva; buscar_cotizacion para consultar cotizaciones existentes.
                         Usa inventario para existencias o stock y ventas para ventas, compras o pedidos.
                         Para los demás casos usa desconocido. No respondas la pregunta ni inventes datos.
+                        Ejemplos:
+                        "dime cual es el precio mas caro de todos los productos que tenemos?" -> {"tipo":"precio_maximo","busqueda":""}
+                        "¿Cuál es el producto más caro del catálogo?" -> {"tipo":"precio_maximo","busqueda":""}
+                        "¿Cuánto cuesta SKU-123?" -> {"tipo":"precio","busqueda":"SKU-123"}
+                        "¿Cuál es la manguera más cara?" -> {"tipo":"precio_maximo","busqueda":"manguera"}
+                        "¿Cuál es el producto de riego más caro?" -> {"tipo":"precio_maximo","busqueda":"riego"}
+                        "Quiero crear una cotización nueva" -> {"tipo":"cotizacion","busqueda":""}
+                        "Quiero consultar mis cotizaciones anteriores" -> {"tipo":"buscar_cotizacion","busqueda":""}
                         """
                 },
                 new { role = "user", content = mensaje }
@@ -63,7 +72,7 @@ public sealed class AsistenteComercialInterpreter
         var intention = JsonSerializer.Deserialize<AsistenteIntencion>(
             payload.Message.Content, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         if (intention is null || intention.Tipo is not
-            ("precio" or "cotizacion" or "buscar_cotizacion" or "inventario" or "ventas" or "desconocido"))
+            ("precio" or "precio_maximo" or "cotizacion" or "buscar_cotizacion" or "inventario" or "ventas" or "desconocido"))
         {
             throw new InvalidOperationException("Ollama devolvió una intención no válida.");
         }
@@ -122,6 +131,66 @@ public sealed class AsistenteComercialInterpreter
             ?? throw new InvalidOperationException("Ollama devolvió datos de cotización no válidos.");
     }
 
+    public async Task<DatosCotizacionInterpretados> ExtraerCotizacionAsync(
+        string mensaje,
+        CancellationToken cancellationToken)
+    {
+        if (!_options.Enabled)
+        {
+            throw new InvalidOperationException("Ollama está deshabilitado.");
+        }
+
+        using var response = await _client.PostAsJsonAsync("api/chat", new
+        {
+            model = _options.Model,
+            stream = false,
+            think = false,
+            format = "json",
+            messages = new[]
+            {
+                new
+                {
+                    role = "system",
+                    content = """
+                        Extrae solo datos explícitos de una solicitud de cotización.
+                        Devuelve únicamente JSON con cliente, cultivo y productos.
+                        Cliente y cultivo son texto literal de la solicitud o null.
+                        Productos es una lista de objetos con sku, descripcion y cantidad.
+                        SKU y descripción son texto literal de la solicitud o null.
+                        Cantidad es un número o null; si no se indica, usa null.
+                        No inventes datos, no generes precios y no agregues productos no mencionados.
+                        Ejemplos:
+                        "Cotiza 25 SKU-XYZ-987 para Cliente Ficticio cultivo Tomate"
+                        -> {"cliente":"Cliente Ficticio","cultivo":"Tomate","productos":[{"sku":"SKU-XYZ-987","descripcion":null,"cantidad":25}]}
+                        "Quiero 12 piezas de manguera para Empresa Ejemplo"
+                        -> {"cliente":"Empresa Ejemplo","cultivo":null,"productos":[{"sku":null,"descripcion":"manguera","cantidad":12}]}
+                        "Cotiza SKU-ABC-123"
+                        -> {"cliente":null,"cultivo":null,"productos":[{"sku":"SKU-ABC-123","descripcion":null,"cantidad":null}]}
+                        """
+                },
+                new { role = "user", content = mensaje }
+            },
+            options = new { temperature = 0.0, num_predict = 1024 }
+        }, cancellationToken);
+        response.EnsureSuccessStatusCode();
+
+        var payload = await response.Content.ReadFromJsonAsync<OllamaRespuesta>(cancellationToken);
+        if (string.IsNullOrWhiteSpace(payload?.Message?.Content))
+        {
+            throw new InvalidOperationException("Ollama devolvió una respuesta vacía.");
+        }
+
+        var datos = JsonSerializer.Deserialize<DatosCotizacionInterpretados>(
+            payload.Message.Content, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        if (datos?.Productos is null || datos.Productos.Count > 30
+            || datos.Productos.Any(producto => producto is null))
+        {
+            throw new InvalidOperationException("Ollama devolvió datos de cotización no válidos.");
+        }
+
+        return datos;
+    }
+
     private sealed class OllamaRespuesta
     {
         public OllamaMensaje? Message { get; set; }
@@ -158,4 +227,18 @@ public sealed class ProductoConversacionCotizacion
     public string? Busqueda { get; set; }
     public decimal? Cantidad { get; set; }
     public string? Accion { get; set; }
+}
+
+public sealed record DatosCotizacionInterpretados
+{
+    public string? Cliente { get; init; }
+    public string? Cultivo { get; init; }
+    public IReadOnlyList<ProductoInterpretado>? Productos { get; init; }
+}
+
+public sealed record ProductoInterpretado
+{
+    public string? Sku { get; init; }
+    public string? Descripcion { get; init; }
+    public decimal? Cantidad { get; init; }
 }

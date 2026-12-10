@@ -26,6 +26,7 @@ public class CotizacionController : Controller
     private readonly ILogger<CotizacionController> _logger;
     private readonly IQuotationAssistant _quotationAssistant;
     private readonly IQuotationChatAssistant _quotationChatAssistant;
+    private readonly AsistenteComercialInterpreter _asistenteComercial;
     private readonly IStringLocalizer<SharedResource> _localizer;
     private readonly ITimeLimitedDataProtector _previewProtector;
 
@@ -36,6 +37,7 @@ public class CotizacionController : Controller
         ILogger<CotizacionController> logger,
         IQuotationAssistant quotationAssistant,
         IQuotationChatAssistant quotationChatAssistant,
+        AsistenteComercialInterpreter asistenteComercial,
         IStringLocalizer<SharedResource> localizer,
         IDataProtectionProvider dataProtectionProvider)
     {
@@ -45,6 +47,7 @@ public class CotizacionController : Controller
         _logger = logger;
         _quotationAssistant = quotationAssistant;
         _quotationChatAssistant = quotationChatAssistant;
+        _asistenteComercial = asistenteComercial;
         _localizer = localizer;
         _previewProtector = dataProtectionProvider.CreateProtector("CotizadorIA.CotizacionAsistida.v1")
             .ToTimeLimitedDataProtector();
@@ -228,6 +231,108 @@ public class CotizacionController : Controller
     [HttpGet]
     public async Task<IActionResult> Create(CancellationToken cancellationToken, bool asistida = false)
     {
+        var model = await CrearModeloInicialAsync(cancellationToken);
+        await CargarOpcionesAsync(cancellationToken);
+        return asistida ? View("CreateGuided", model) : View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PrepararAsistida(string? mensaje, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(mensaje) || mensaje.Length > 2000)
+        {
+            return BadRequest(_localizer["Escribe una consulta de hasta 2000 caracteres."].Value);
+        }
+
+        var model = await CrearModeloInicialAsync(cancellationToken);
+        var opciones = await CargarOpcionesAsync(cancellationToken);
+        var avisos = new List<string>();
+        try
+        {
+            var datos = await _asistenteComercial.ExtraerCotizacionAsync(mensaje, cancellationToken);
+            if (!string.IsNullOrWhiteSpace(datos.Cliente))
+            {
+                var cliente = TerminoExplicito(mensaje, datos.Cliente)
+                    ? CoincidenciaUnica(opciones.Clientes, datos.Cliente, x => [x.Nombre, x.CodigoSap])
+                    : null;
+                if (cliente is null)
+                {
+                    avisos.Add(_localizer["No se encontró una coincidencia única para «{0}». Selecciónala manualmente.", datos.Cliente].Value);
+                }
+                else
+                {
+                    model.ClienteId = cliente.Id;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(datos.Cultivo))
+            {
+                var cultivo = TerminoExplicito(mensaje, datos.Cultivo)
+                    ? CoincidenciaUnica(opciones.Cultivos, datos.Cultivo, x => [x.Nombre])
+                    : null;
+                if (cultivo is null)
+                {
+                    avisos.Add(_localizer["No se encontró una coincidencia única para «{0}». Selecciónala manualmente.", datos.Cultivo].Value);
+                }
+                else
+                {
+                    model.CultivoId = cultivo.Id;
+                }
+            }
+
+            foreach (var linea in datos.Productos!)
+            {
+                var termino = !string.IsNullOrWhiteSpace(linea.Sku) ? linea.Sku : linea.Descripcion;
+                if (string.IsNullOrWhiteSpace(termino))
+                {
+                    avisos.Add(_localizer["No se pudo identificar un producto. Agrégalo manualmente."].Value);
+                    continue;
+                }
+
+                var producto = TerminoExplicito(mensaje, termino)
+                    ? CoincidenciaUnica(
+                        opciones.Productos,
+                        termino,
+                        x => !string.IsNullOrWhiteSpace(linea.Sku)
+                            ? [x.CodigoCatalogo]
+                            : [x.Descripcion],
+                        soloExacta: !string.IsNullOrWhiteSpace(linea.Sku))
+                    : null;
+                if (producto is null)
+                {
+                    avisos.Add(_localizer["No se encontró una coincidencia única para «{0}». Selecciónala manualmente.", termino].Value);
+                }
+                else if (linea.Cantidad is not > 0 or > 999999999
+                    || decimal.Round(linea.Cantidad.Value, 3) != linea.Cantidad.Value)
+                {
+                    avisos.Add(_localizer["Indica una cantidad válida para «{0}» y agrégalo manualmente.", termino].Value);
+                }
+                else
+                {
+                    model.Lineas.Add(new CotizacionLineaFormViewModel
+                    {
+                        ProductoId = producto.Id,
+                        Cantidad = linea.Cantidad.Value
+                    });
+                }
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException
+            || ex is TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogWarning(ex, "No fue posible preparar la cotización a partir del mensaje.");
+            avisos.Add(_localizer["No se pudieron interpretar los datos. Completa la cotización manualmente."].Value);
+        }
+
+        ViewBag.AvisosBorrador = avisos;
+        ViewBag.BorradorInterpretado = true;
+        ViewBag.SolicitudOriginal = mensaje.Trim();
+        return View("CreateGuided", model);
+    }
+
+    private async Task<CotizacionFormViewModel> CrearModeloInicialAsync(CancellationToken cancellationToken)
+    {
         var model = new CotizacionFormViewModel();
         try
         {
@@ -247,21 +352,14 @@ public class CotizacionController : Controller
             RegistrarFalloTipoCambio(ex);
         }
 
-        await CargarOpcionesAsync(cancellationToken);
-        return asistida ? View("CreateGuided", model) : View(model);
+        return model;
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Conversar(string mensaje, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(mensaje) || mensaje.Length > 2000)
-        {
-            return BadRequest(_localizer["Escribe una consulta de hasta 2000 caracteres."].Value);
-        }
-
-        ViewData["MensajeInicial"] = mensaje.Trim();
-        return await Create(cancellationToken, asistida: true);
+        return await PrepararAsistida(mensaje, cancellationToken);
     }
 
     [HttpPost]
@@ -657,7 +755,8 @@ public class CotizacionController : Controller
                     Codigo = x.CodigoCatalogo,
                     Descripcion = x.DescripcionProducto,
                     Unidad = x.Unidad,
-                    Cantidad = x.Cantidad
+                    Cantidad = x.Cantidad,
+                    PrecioNetoUnitario = x.PrecioNetoUnitario
                 })
                 .ToArray()
         };
@@ -821,15 +920,16 @@ public class CotizacionController : Controller
         return View(cotizacion);
     }
 
-    private async Task CargarOpcionesAsync(CancellationToken cancellationToken)
+    private async Task<(List<Cliente> Clientes, List<Producto> Productos, List<Cultivo> Cultivos)> CargarOpcionesAsync(
+        CancellationToken cancellationToken)
     {
-        ViewBag.Clientes = await _context.Clientes
+        var clientes = await _context.Clientes
             .AsNoTracking()
             .Where(x => x.Activo)
             .OrderBy(x => x.Nombre)
             .ToListAsync(cancellationToken);
 
-        ViewBag.Productos = await _context.Productos
+        var productos = await _context.Productos
             .AsNoTracking()
             .Include(x => x.Subfamilia)
             .ThenInclude(x => x.Familia)
@@ -837,13 +937,45 @@ public class CotizacionController : Controller
             .OrderBy(x => x.CodigoCatalogo)
             .ToListAsync(cancellationToken);
 
-        ViewBag.Cultivos = await _context.Cultivos
+        var cultivos = await _context.Cultivos
             .AsNoTracking()
             .Include(x => x.Grupo)
             .Where(x => x.Activo)
             .OrderBy(x => x.Nombre)
             .ThenBy(x => x.Grupo.Nombre)
             .ToListAsync(cancellationToken);
+        ViewBag.Clientes = clientes;
+        ViewBag.Productos = productos;
+        ViewBag.Cultivos = cultivos;
+        return (clientes, productos, cultivos);
+    }
+
+    private static bool TerminoExplicito(string mensaje, string termino) =>
+        termino.Trim().Length is > 0 and <= 100
+        && mensaje.Contains(termino.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private static T? CoincidenciaUnica<T>(
+        IEnumerable<T> elementos,
+        string termino,
+        Func<T, IEnumerable<string?>> nombres,
+        bool soloExacta = false) where T : class
+    {
+        var valor = termino.Trim();
+        var exactos = elementos.Where(x => nombres(x).Any(nombre =>
+            string.Equals(nombre?.Trim(), valor, StringComparison.OrdinalIgnoreCase))).Take(2).ToList();
+        if (exactos.Count > 0)
+        {
+            return exactos.Count == 1 ? exactos[0] : null;
+        }
+
+        if (soloExacta)
+        {
+            return null;
+        }
+
+        var parciales = elementos.Where(x => nombres(x).Any(nombre =>
+            nombre?.Contains(valor, StringComparison.OrdinalIgnoreCase) == true)).Take(2).ToList();
+        return parciales.Count == 1 ? parciales[0] : null;
     }
 
     private void RegistrarFalloTipoCambio(Exception exception)

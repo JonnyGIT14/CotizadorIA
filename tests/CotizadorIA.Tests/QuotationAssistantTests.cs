@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using System.Text.Encodings.Web;
+using System.Text.Json;
 using CotizadorIA.Controllers;
 using CotizadorIA.Data;
 using CotizadorIA.Models;
@@ -63,10 +64,26 @@ public class QuotationAssistantTests
                 Id = 42,
                 Folio = "TEST-42",
                 NombreCliente = "Cliente de prueba",
-                Cliente = new Cliente { Nombre = "Cliente de prueba" }
+                Cliente = new Cliente { Nombre = "Cliente de prueba" },
+                Detalles =
+                [
+                    new CotizacionDetalle
+                    {
+                        CodigoCatalogo = "SKU-1",
+                        Cantidad = 1000,
+                        PrecioNetoUnitario = 10
+                    },
+                    new CotizacionDetalle
+                    {
+                        CodigoCatalogo = "SKU-2",
+                        Cantidad = 1,
+                        PrecioNetoUnitario = 1000
+                    }
+                ]
             });
             db.Usuarios.Add(new Usuario { Id = 1, Nombre = "Vendedor", Email = "test@example.test", Password = "hash", Activo = true });
             db.Clientes.Add(new Cliente { Id = 77, Nombre = "Cliente asistido", FactorGeneral = 0.55m });
+            db.Clientes.Add(new Cliente { Id = 78, Nombre = "Cliente alternativo", FactorGeneral = 0.55m });
             db.Productos.Add(new Producto
             {
                 Id = 88,
@@ -94,6 +111,17 @@ public class QuotationAssistantTests
                     Familia = new FamiliaProducto { Nombre = "Otra familia" }
                 }
             });
+            var familiaActiva = new FamiliaProducto { Nombre = "Familia de precios" };
+            var subfamiliaActiva = new SubfamiliaProducto { Nombre = "Subfamilia de precios", Familia = familiaActiva };
+            db.Productos.AddRange(
+                new Producto { Id = 90, CodigoCatalogo = "MAX-1", Descripcion = "Manguera A", Unidad = "PZA", PrecioLista = 250m, Subfamilia = subfamiliaActiva },
+                new Producto { Id = 91, CodigoCatalogo = "MAX-2", Descripcion = "Manguera B", Unidad = "PZA", PrecioLista = 250m, Subfamilia = subfamiliaActiva },
+                new Producto { Id = 92, CodigoCatalogo = "MAX-3", Descripcion = "Otro producto", Unidad = "PZA", PrecioLista = 300m, Subfamilia = subfamiliaActiva },
+                new Producto
+                {
+                    Id = 93, CodigoCatalogo = "MAX-INACTIVO", Descripcion = "Manguera inactiva", Unidad = "PZA", PrecioLista = 9999m,
+                    Subfamilia = new SubfamiliaProducto { Nombre = "Inactiva", Activa = false, Familia = familiaActiva }
+                });
             db.Cultivos.Add(new Cultivo
             {
                 Id = 99,
@@ -120,10 +148,10 @@ public class QuotationAssistantTests
         Assert.Equal(HttpStatusCode.OK, guided.StatusCode);
         Assert.Contains("guided-quote-form", await guided.Content.ReadAsStringAsync());
 
-        var interpreted = await client.PostAsJsonAsync("/Asistente/InterpretarCotizacion",
+        var interpretedConversation = await client.PostAsJsonAsync("/Asistente/InterpretarCotizacion",
             new { mensaje = "cotiza 2 SKU-88 para Cliente asistido", campoPendiente = "general" });
-        Assert.Equal(HttpStatusCode.OK, interpreted.StatusCode);
-        var interpretedData = await interpreted.Content.ReadFromJsonAsync<DatosConversacionCotizacion>();
+        Assert.Equal(HttpStatusCode.OK, interpretedConversation.StatusCode);
+        var interpretedData = await interpretedConversation.Content.ReadFromJsonAsync<DatosConversacionCotizacion>();
         Assert.Equal("Cliente asistido", interpretedData!.Cliente);
         Assert.Equal("SKU-88", Assert.Single(interpretedData.Productos!).Busqueda);
         Assert.Equal(2m, interpretedData.Productos![0].Cantidad);
@@ -140,6 +168,87 @@ public class QuotationAssistantTests
         Assert.Equal(HttpStatusCode.Forbidden, forbiddenConversation.StatusCode);
         client.DefaultRequestHeaders.Remove("X-Test-Role");
 
+        client.DefaultRequestHeaders.Add("X-Test-Role", "Ejecutivo Comercial");
+        var dashboard = await client.GetAsync("/Dashboard/Asistente");
+        Assert.Equal(HttpStatusCode.OK, dashboard.StatusCode);
+        var assistantHtml = await dashboard.Content.ReadAsStringAsync();
+        Assert.Contains("commercial-assistant.js", assistantHtml);
+        Assert.Contains("data-prepare-url=\"/Cotizacion/PrepararAsistida\"", assistantHtml);
+        client.DefaultRequestHeaders.Remove("X-Test-Role");
+
+        var interpreted = await client.PostAsync("/Cotizacion/PrepararAsistida", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["mensaje"] = "cotiza 2 SKU-88 para Cliente asistido cultivo Cultivo de prueba"
+            }));
+        Assert.Equal(HttpStatusCode.OK, interpreted.StatusCode);
+        var interpretedHtml = await interpreted.Content.ReadAsStringAsync();
+        Assert.Matches("<option(?=[^>]*value=\"77\")(?=[^>]*selected)[^>]*>", interpretedHtml);
+        Assert.Matches("<option(?=[^>]*value=\"99\")(?=[^>]*selected)[^>]*>", interpretedHtml);
+        Assert.Contains("name=\"Lineas[0].ProductoId\" value=\"88\"", interpretedHtml);
+        Assert.Contains("name=\"Lineas[0].Cantidad\" value=\"2\"", interpretedHtml);
+        Assert.Contains("Revisa y corrige todos los datos", interpretedHtml);
+
+        var legacyConversation = await client.PostAsync("/Cotizacion/Conversar", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["mensaje"] = "cotiza 2 SKU-88 para Cliente asistido cultivo Cultivo de prueba"
+            }));
+        Assert.Equal(HttpStatusCode.OK, legacyConversation.StatusCode);
+        Assert.Contains("name=\"Lineas[0].ProductoId\" value=\"88\"",
+            await legacyConversation.Content.ReadAsStringAsync());
+
+        var noQuantity = await client.PostAsync("/Cotizacion/PrepararAsistida", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["mensaje"] = "cotiza SKU-88 sin cantidad para Cliente asistido"
+            }));
+        var noQuantityHtml = WebUtility.HtmlDecode(await noQuantity.Content.ReadAsStringAsync());
+        Assert.Contains("cantidad válida", noQuantityHtml);
+        Assert.DoesNotContain("name=\"Lineas[0].ProductoId\"", noQuantityHtml);
+
+        var unknown = await client.PostAsync("/Cotizacion/PrepararAsistida", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["mensaje"] = "cotiza 2 SKU-NOEXISTE para Cliente asistido"
+            }));
+        var unknownHtml = await unknown.Content.ReadAsStringAsync();
+        Assert.Contains("SKU-NOEXISTE", unknownHtml);
+        Assert.DoesNotContain("name=\"Lineas[0].ProductoId\"", unknownHtml);
+
+        var ambiguous = await client.PostAsync("/Cotizacion/PrepararAsistida", new FormUrlEncodedContent(
+            new Dictionary<string, string> { ["mensaje"] = "cotiza 2 SKU-88 para Cliente" }));
+        var ambiguousHtml = WebUtility.HtmlDecode(await ambiguous.Content.ReadAsStringAsync());
+        Assert.Contains("No se encontró una coincidencia única para «Cliente»", ambiguousHtml);
+        Assert.DoesNotMatch("<option(?=[^>]*value=\"7[78]\")(?=[^>]*selected)[^>]*>", ambiguousHtml);
+
+        var invalidQuantity = await client.PostAsync("/Cotizacion/PrepararAsistida", new FormUrlEncodedContent(
+            new Dictionary<string, string> { ["mensaje"] = "cotiza cantidad invalida SKU-88" }));
+        var invalidQuantityHtml = WebUtility.HtmlDecode(await invalidQuantity.Content.ReadAsStringAsync());
+        Assert.Contains("cantidad válida", invalidQuantityHtml);
+        Assert.DoesNotContain("name=\"Lineas[0].ProductoId\"", invalidQuantityHtml);
+
+        var malformedDraft = await client.PostAsync("/Cotizacion/PrepararAsistida", new FormUrlEncodedContent(
+            new Dictionary<string, string> { ["mensaje"] = "respuesta malformada" }));
+        Assert.Contains("Completa la cotización manualmente",
+            WebUtility.HtmlDecode(await malformedDraft.Content.ReadAsStringAsync()));
+
+        using (var noTokenClient = new HttpClient { BaseAddress = new Uri(address) })
+        {
+            var noToken = await noTokenClient.PostAsync("/Cotizacion/PrepararAsistida", new FormUrlEncodedContent(
+                new Dictionary<string, string> { ["mensaje"] = "cotiza SKU-88" }));
+            Assert.Equal(HttpStatusCode.BadRequest, noToken.StatusCode);
+        }
+
+        var offlineDraft = await client.PostAsync("/Cotizacion/PrepararAsistida", new FormUrlEncodedContent(
+            new Dictionary<string, string> { ["mensaje"] = "simular falla" }));
+        Assert.Contains("Completa la cotización manualmente",
+            WebUtility.HtmlDecode(await offlineDraft.Content.ReadAsStringAsync()));
+        using (var scope = app.Services.CreateScope())
+        {
+            Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Cotizaciones.CountAsync());
+        }
+
         var priceResponse = await client.PostAsJsonAsync("/Asistente/Consultar",
             new { mensaje = "precio SKU-88" });
         Assert.Equal(HttpStatusCode.OK, priceResponse.StatusCode);
@@ -148,10 +257,89 @@ public class QuotationAssistantTests
         Assert.Contains("100", priceJson);
         Assert.DoesNotContain("SKU-88-INACTIVO", priceJson);
 
+        var maximumResponse = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "dime cual es el precio mas caro de todos los productos que tenemos?" });
+        Assert.Equal(HttpStatusCode.OK, maximumResponse.StatusCode);
+        using (var maximum = await maximumResponse.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            var result = maximum!.RootElement;
+            Assert.Contains("precio de lista más alto", result.GetProperty("mensaje").GetString());
+            var products = result.GetProperty("productos").EnumerateArray().ToArray();
+            Assert.Single(products);
+            Assert.Equal("MAX-3", products[0].GetProperty("sku").GetString());
+            Assert.Equal(300m, products[0].GetProperty("precioLista").GetDecimal());
+        }
+
+        var filteredMaximum = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "¿Cuál es la manguera más cara?" });
+        using (var filtered = await filteredMaximum.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            var products = filtered!.RootElement.GetProperty("productos").EnumerateArray().ToArray();
+            Assert.Equal(2, products.Length);
+            Assert.All(products, product => Assert.Equal(250m, product.GetProperty("precioLista").GetDecimal()));
+            Assert.Equal(new[] { "MAX-1", "MAX-2" }, products.Select(product => product.GetProperty("sku").GetString()));
+        }
+
+        var inventedFilter = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "filtro inventado" });
+        using (var invalid = await inventedFilter.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Equal("informacion", invalid!.RootElement.GetProperty("tipo").GetString());
+            Assert.Contains("Indica el SKU", invalid.RootElement.GetProperty("mensaje").GetString());
+        }
+
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var subfamilia = (await db.Productos.Include(x => x.Subfamilia).SingleAsync(x => x.Id == 90)).Subfamilia;
+            for (var i = 0; i < 9; i++)
+            {
+                db.Productos.Add(new Producto
+                {
+                    CodigoCatalogo = $"TIE-{i}", Descripcion = "Manguera adicional", Unidad = "PZA",
+                    PrecioLista = 250m, Subfamilia = subfamilia
+                });
+            }
+            await db.SaveChangesAsync();
+        }
+        var manyTies = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "¿Cuál es la manguera más cara?" });
+        using (var tied = await manyTies.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Equal(10, tied!.RootElement.GetProperty("productos").GetArrayLength());
+            Assert.Contains("más de 10 productos", tied.RootElement.GetProperty("mensaje").GetString());
+        }
+
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            foreach (var producto in await db.Productos.Where(x => x.Activo).ToListAsync())
+            {
+                producto.Activo = false;
+            }
+            await db.SaveChangesAsync();
+        }
+        var emptyMaximum = await client.PostAsJsonAsync("/Asistente/Consultar",
+            new { mensaje = "dime cual es el precio mas caro de todos los productos que tenemos?" });
+        using (var empty = await emptyMaximum.Content.ReadFromJsonAsync<JsonDocument>())
+        {
+            Assert.Empty(empty!.RootElement.GetProperty("productos").EnumerateArray());
+            Assert.Contains("No encontré productos activos", empty.RootElement.GetProperty("mensaje").GetString());
+        }
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            (await db.Productos.SingleAsync(x => x.Id == 88)).Activo = true;
+            await db.SaveChangesAsync();
+        }
+
         client.DefaultRequestHeaders.Add("X-Test-Role", "SinPermiso");
         var forbiddenPrice = await client.PostAsJsonAsync("/Asistente/Consultar",
             new { mensaje = "precio SKU-88" });
         Assert.Equal(HttpStatusCode.Forbidden, forbiddenPrice.StatusCode);
+        var forbiddenDraft = await client.PostAsync("/Cotizacion/PrepararAsistida", new FormUrlEncodedContent(
+            new Dictionary<string, string> { ["mensaje"] = "cotiza SKU-88" }));
+        Assert.Equal(HttpStatusCode.Forbidden, forbiddenDraft.StatusCode);
         client.DefaultRequestHeaders.Remove("X-Test-Role");
 
         var inventoryResponse = await client.PostAsJsonAsync("/Asistente/Consultar",
@@ -166,6 +354,8 @@ public class QuotationAssistantTests
         Assert.Equal(HttpStatusCode.OK, validChat.StatusCode);
         Assert.Equal("¿De qué trata?", chatAssistant.Message);
         Assert.Equal("Cliente de prueba", chatAssistant.Cliente);
+        Assert.Equal(10m, chatAssistant.Lineas.Single(x => x.Codigo == "SKU-1").PrecioNetoUnitario);
+        Assert.Equal(1000m, chatAssistant.Lineas.Single(x => x.Codigo == "SKU-2").PrecioNetoUnitario);
         var answer = await validChat.Content.ReadFromJsonAsync<QuotationChatResult>();
         Assert.Equal("Resumen de prueba", answer?.Respuesta);
 
@@ -336,8 +526,38 @@ public class QuotationAssistantTests
                 };
             }
 
-            var type = body.Contains("inventario SKU") ? "inventario" : "precio";
-            var content = System.Text.Json.JsonSerializer.Serialize(new { tipo = type, busqueda = "SKU-88" });
+            if (body.Contains("Extrae solo datos"))
+            {
+                if (body.Contains("respuesta malformada"))
+                {
+                    return new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = JsonContent.Create(new { message = new { content = "{ invalido" } })
+                    };
+                }
+
+                var sku = body.Contains("SKU-NOEXISTE") ? "SKU-NOEXISTE" : "SKU-88";
+                var cantidad = body.Contains("sin cantidad") ? (decimal?)null :
+                    body.Contains("cantidad invalida") ? -1m : 2m;
+                var draft = JsonSerializer.Serialize(new
+                {
+                    cliente = body.Contains("para Cliente\"") ? "Cliente" : "Cliente asistido",
+                    cultivo = body.Contains("Cultivo de prueba") ? "Cultivo de prueba" : null,
+                    productos = new[] { new { sku, descripcion = (string?)null, cantidad } }
+                });
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = JsonContent.Create(new { message = new { content = draft } })
+                };
+            }
+
+            using var requestJson = JsonDocument.Parse(body);
+            var message = requestJson.RootElement.GetProperty("messages")[1].GetProperty("content").GetString();
+            var type = message!.Contains("inventario SKU") ? "inventario" :
+                message.Contains("más cara") || message.Contains("mas caro") || message == "filtro inventado" ? "precio_maximo" : "precio";
+            var search = message == "filtro inventado" ? "fantasma" :
+                message.Contains("manguera") ? "manguera" : type == "precio_maximo" ? "" : "SKU-88";
+            var content = JsonSerializer.Serialize(new { tipo = type, busqueda = search });
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = JsonContent.Create(new { message = new { content } })
@@ -349,6 +569,7 @@ public class QuotationAssistantTests
     {
         public string? Message { get; private set; }
         public string? Cliente { get; private set; }
+        public IReadOnlyList<QuotationAnalysisLine> Lineas { get; private set; } = [];
 
         public Task<string> ChatAsync(
             QuotationChatRequest request,
@@ -362,6 +583,7 @@ public class QuotationAssistantTests
 
             Message = request.Message;
             Cliente = context.Cliente;
+            Lineas = context.Lineas;
             return Task.FromResult("Resumen de prueba");
         }
     }
@@ -469,5 +691,83 @@ public class QuotationAssistantTests
                     Cliente = "Cliente Local"
                 },
                 CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ChatAsync_IncluyePreciosYCalculaMayorPrecioUnitarioSinUsarCantidad()
+    {
+        string? prompt = null;
+        using var client = new HttpClient(new ChatHandler(async request =>
+        {
+            using var json = await request.Content!.ReadFromJsonAsync<JsonDocument>();
+            prompt = json!.RootElement.GetProperty("messages")[1].GetProperty("content").GetString();
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = JsonContent.Create(new { message = new { content = "Respuesta" } })
+            };
+        }));
+        var assistant = new OllamaQuotationAssistant(
+            client,
+            Options.Create(new OllamaOptions()),
+            NullLogger<OllamaQuotationAssistant>.Instance);
+
+        await assistant.ChatAsync(
+            new QuotationChatRequest { Message = "¿Cuál es el más caro?" },
+            new QuotationAnalysisRequest
+            {
+                Moneda = "USD",
+                Lineas =
+                [
+                    new QuotationAnalysisLine { Codigo = "A", Descripcion = "Uno", Cantidad = 1000, PrecioNetoUnitario = 10 },
+                    new QuotationAnalysisLine { Codigo = "B", Descripcion = "Dos", Cantidad = 1, PrecioNetoUnitario = 1000 },
+                    new QuotationAnalysisLine { Codigo = "C", Descripcion = "Tres", Cantidad = 1, PrecioNetoUnitario = 1000 }
+                ]
+            },
+            CancellationToken.None);
+
+        Assert.Contains("Precio neto por unidad: 10 USD", prompt);
+        Assert.Contains("Precio neto por unidad: 1000 USD", prompt);
+        Assert.Contains("Producto(s) con mayor precio neto por unidad: B - Dos; C - Tres", prompt);
+    }
+
+    [Fact]
+    public async Task ChatAsync_NoDeterminaElPrecioMaximoCuandoFaltanPrecios()
+    {
+        string? prompt = null;
+        using var client = new HttpClient(new ChatHandler(async request =>
+        {
+            using var json = await request.Content!.ReadFromJsonAsync<JsonDocument>();
+            prompt = json!.RootElement.GetProperty("messages")[1].GetProperty("content").GetString();
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = JsonContent.Create(new { message = new { content = "Respuesta" } })
+            };
+        }));
+        var assistant = new OllamaQuotationAssistant(
+            client,
+            Options.Create(new OllamaOptions()),
+            NullLogger<OllamaQuotationAssistant>.Instance);
+
+        await assistant.ChatAsync(
+            new QuotationChatRequest { Message = "¿Cuál es el más caro?" },
+            new QuotationAnalysisRequest
+            {
+                Lineas =
+                [
+                    new QuotationAnalysisLine { Codigo = "A", PrecioNetoUnitario = 10 },
+                    new QuotationAnalysisLine { Codigo = "B" }
+                ]
+            },
+            CancellationToken.None);
+
+        Assert.Contains("Precio neto por unidad: No disponible", prompt);
+        Assert.Contains("Producto(s) con mayor precio neto por unidad: No se puede determinar", prompt);
+    }
+
+    private sealed class ChatHandler(Func<HttpRequestMessage, Task<HttpResponseMessage>> send) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken) => send(request);
     }
 }

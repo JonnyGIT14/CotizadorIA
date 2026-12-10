@@ -325,6 +325,7 @@
             const chatMessages = document.getElementById("quotation-chat-messages");
             const chatSubmit = document.getElementById("quotation-chat-submit");
             const chatError = document.getElementById("quotation-chat-error");
+            let chatSending = false;
 
             async function analyze() {
                 loading.classList.remove("d-none");
@@ -410,18 +411,19 @@
             chatInput.addEventListener("input", () => {
                 chatInput.style.height = "auto";
                 chatInput.style.height = `${Math.min(chatInput.scrollHeight, 128)}px`;
-                chatSubmit.disabled = !chatInput.value.trim();
+                chatSubmit.disabled = chatSending || !chatInput.value.trim();
             });
             chatSubmit.disabled = true;
 
             chatForm.addEventListener("submit", async event => {
                 event.preventDefault();
                 const message = chatInput.value.trim();
-                if (!message) {
+                if (!message || chatSending) {
                     chatInput.focus();
                     return;
                 }
 
+                chatSending = true;
                 appendChatMessage(message, true);
                 chatInput.value = "";
                 chatInput.style.height = "auto";
@@ -451,6 +453,7 @@
                         || "Asistente Virtual no disponible por el momento";
                     chatError.classList.remove("d-none");
                 } finally {
+                    chatSending = false;
                     chatSubmit.disabled = !chatInput.value.trim();
                     chatInput.focus();
                 }

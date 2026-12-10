@@ -6,6 +6,7 @@
     const result = document.getElementById("assistant-result");
     const submit = form.querySelector('button[type="submit"]');
     const token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+    let isLoading = false;
 
     function createLink(url, label, initialMessage) {
         const element = document.createElement("a");
@@ -17,7 +18,7 @@
                 event.preventDefault();
                 const conversationForm = document.createElement("form");
                 conversationForm.method = "post";
-                conversationForm.action = form.dataset.conversationUrl;
+                conversationForm.action = form.dataset.prepareUrl;
                 for (const [name, value] of [["__RequestVerificationToken", token], ["mensaje", initialMessage]]) {
                     const hidden = document.createElement("input");
                     hidden.type = "hidden";
@@ -26,6 +27,9 @@
                     conversationForm.append(hidden);
                 }
                 document.body.append(conversationForm);
+                element.textContent = form.dataset.preparing;
+                element.setAttribute("aria-disabled", "true");
+                element.style.pointerEvents = "none";
                 conversationForm.submit();
             });
         }
@@ -98,6 +102,7 @@
 
     document.querySelectorAll(".assistant-suggestion").forEach(button => {
         button.addEventListener("click", () => {
+            if (isLoading) return;
             input.value = button.dataset.prompt || "";
             input.focus();
             submit.disabled = false;
@@ -106,6 +111,7 @@
 
     document.querySelectorAll(".assistant-history-item").forEach(button => {
         button.addEventListener("click", () => {
+            if (isLoading) return;
             input.value = button.dataset.prompt || "";
             input.focus();
             submit.disabled = false;
@@ -113,6 +119,7 @@
     });
 
     document.getElementById("assistant-new-chat")?.addEventListener("click", () => {
+        if (isLoading) return;
         result.replaceChildren();
         result.hidden = true;
         delete result.dataset.started;
@@ -141,8 +148,9 @@
     form.addEventListener("submit", async event => {
         event.preventDefault();
         const message = input.value.trim();
-        if (!message) return;
+        if (!message || isLoading) return;
 
+        isLoading = true;
         setLoading(message);
         input.value = "";
         input.style.height = "auto";
@@ -179,7 +187,7 @@
                     const description = document.createElement("span");
                     description.textContent = item.descripcion;
                     const price = document.createElement("b");
-                    price.textContent = formatter.format(item.precioLista);
+                    price.textContent = `${formatter.format(item.precioLista)} / ${item.unidad}`;
                     row.append(sku, description, price);
                     list.append(row);
                 });
@@ -194,7 +202,8 @@
         } catch (error) {
             setError(error.message || form.dataset.unavailable);
         } finally {
-            submit.disabled = true;
+            isLoading = false;
+            submit.disabled = !input.value.trim();
             input.disabled = false;
             input.focus();
         }

@@ -64,6 +64,43 @@ public class AsistenteController : Controller
                 return Json(new { tipo = "informacion", mensaje = _localizer["No hay datos de inventario o existencias disponibles en el sistema."].Value });
             case "ventas":
                 return Json(new { tipo = "informacion", mensaje = _localizer["El sistema gestiona cotizaciones; no dispone de datos de ventas o pedidos."].Value });
+            case "precio_maximo":
+                var filtroMaximo = intention.Busqueda?.Trim();
+                if (!string.IsNullOrEmpty(filtroMaximo)
+                    && (filtroMaximo.Length > 100 || !request.Mensaje.Contains(filtroMaximo, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return Json(new { tipo = "informacion", mensaje = _localizer["Indica el SKU o una descripción del producto que deseas consultar."].Value });
+                }
+
+                var catalogo = _context.Productos.AsNoTracking()
+                    .Where(x => x.Activo && x.Subfamilia.Activa && x.Subfamilia.Familia.Activa);
+                if (!string.IsNullOrEmpty(filtroMaximo))
+                {
+                    var busquedaMaximo = filtroMaximo.ToLowerInvariant();
+                    catalogo = catalogo.Where(x => x.CodigoCatalogo.ToLower().Contains(busquedaMaximo)
+                        || x.Descripcion.ToLower().Contains(busquedaMaximo));
+                }
+
+                var preciosMayores = await catalogo
+                    .OrderByDescending(x => x.PrecioLista)
+                    .ThenBy(x => x.CodigoCatalogo)
+                    .Select(x => new { sku = x.CodigoCatalogo, descripcion = x.Descripcion, unidad = x.Unidad, precioLista = x.PrecioLista })
+                    .Take(11)
+                    .ToListAsync(cancellationToken);
+                var empatados = preciosMayores.Count == 0
+                    ? preciosMayores
+                    : preciosMayores.Where(x => x.precioLista == preciosMayores[0].precioLista).ToList();
+                return Json(new
+                {
+                    tipo = "precio",
+                    mensaje = empatados.Count == 0
+                        ? _localizer["No encontré productos activos con esos datos."].Value
+                        : empatados.Count > 10
+                            ? _localizer["Este es el precio de lista más alto en USD entre los productos consultados. Hay más de 10 productos con este mismo precio; el precio para un cliente puede variar según sus factores."].Value
+                            : _localizer["Este es el precio de lista más alto en USD entre los productos consultados; el precio para un cliente puede variar según sus factores."].Value,
+                    productos = empatados.Take(10),
+                    hayMas = false
+                });
             case "precio":
                 var term = intention.Busqueda?.Trim();
                 if (string.IsNullOrWhiteSpace(term) || term.Length > 100)

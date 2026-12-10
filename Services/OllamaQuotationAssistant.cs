@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -31,7 +32,7 @@ public sealed class OllamaQuotationAssistant : IQuotationAssistant, IQuotationCh
         _httpClient.Timeout = TimeSpan.FromSeconds(
             _options.TimeoutSeconds is > 0
                 ? _options.TimeoutSeconds
-                : 60);
+                : 180);
     }
 
     public async Task<QuotationAnalysisResult> AnalyzeAsync(
@@ -126,7 +127,9 @@ public sealed class OllamaQuotationAssistant : IQuotationAssistant, IQuotationCh
         var systemPrompt = """
             Eres un asistente comercial para CotizadorIA.
             Responde únicamente sobre esta cotización y en español.
-            Nunca cambies, apruebes, rechaces, generes precios o inventes datos.
+            Nunca cambies, apruebes o rechaces la cotización, ni inventes datos o precios.
+            Puedes mencionar los precios unitarios proporcionados en el contexto.
+            Para identificar el producto más caro, compara el precio neto por unidad, no el importe total.
             Si falta información, indícalo claramente.
             Usa una respuesta breve, útil y profesional.
             """;
@@ -209,8 +212,21 @@ public sealed class OllamaQuotationAssistant : IQuotationAssistant, IQuotationCh
     {
         var lineas = context.Lineas
             .Select(linea =>
-                $"{linea.Codigo} - {linea.Descripcion}: {linea.Cantidad} {linea.Unidad}")
+                $"{linea.Codigo} - {linea.Descripcion}: {linea.Cantidad} {linea.Unidad} | " +
+                $"Precio neto por unidad: {(linea.PrecioNetoUnitario.HasValue
+                    ? linea.PrecioNetoUnitario.Value.ToString(CultureInfo.InvariantCulture) + " " + context.Moneda
+                    : "No disponible")}")
             .ToList();
+
+        var precioMaximo = context.Lineas.Count > 0
+            && context.Lineas.All(linea => linea.PrecioNetoUnitario.HasValue)
+                ? context.Lineas.Max(linea => linea.PrecioNetoUnitario)
+                : null;
+        var productosMasCaros = precioMaximo.HasValue
+            ? string.Join("; ", context.Lineas
+                .Where(linea => linea.PrecioNetoUnitario == precioMaximo)
+                .Select(linea => $"{linea.Codigo} - {linea.Descripcion}"))
+            : "No se puede determinar con los precios disponibles";
 
         return $"""
             CONTEXTO DE LA COTIZACIÓN:
@@ -220,6 +236,7 @@ public sealed class OllamaQuotationAssistant : IQuotationAssistant, IQuotationCh
             Moneda: {context.Moneda}
             Observaciones: {context.Observaciones ?? "Sin observaciones"}
             Productos: {(lineas.Count > 0 ? string.Join("; ", lineas) : "Ninguno")}
+            Producto(s) con mayor precio neto por unidad: {productosMasCaros}
 
             PREGUNTA DEL USUARIO:
             {message.Trim()}
