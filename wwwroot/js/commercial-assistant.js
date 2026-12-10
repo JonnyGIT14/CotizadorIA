@@ -102,24 +102,25 @@
             input.focus();
             submit.disabled = false;
         });
+    });
 
-        document.querySelectorAll(".assistant-history-item").forEach(button => {
-            button.addEventListener("click", () => {
-                input.value = button.dataset.prompt || "";
-                input.focus();
-                submit.disabled = false;
-            });
-        });
-
-        document.getElementById("assistant-new-chat")?.addEventListener("click", () => {
-            result.replaceChildren();
-            result.hidden = true;
-            delete result.dataset.started;
-            document.querySelector(".assistant-welcome")?.removeAttribute("hidden");
-            input.value = "";
-            submit.disabled = true;
+    document.querySelectorAll(".assistant-history-item").forEach(button => {
+        button.addEventListener("click", () => {
+            input.value = button.dataset.prompt || "";
             input.focus();
+            submit.disabled = false;
         });
+    });
+
+    document.getElementById("assistant-new-chat")?.addEventListener("click", () => {
+        result.replaceChildren();
+        result.hidden = true;
+        delete result.dataset.started;
+        document.querySelector(".assistant-welcome")?.removeAttribute("hidden");
+        input.value = "";
+        input.style.height = "auto";
+        submit.disabled = true;
+        input.focus();
     });
 
     input.addEventListener("input", () => {
@@ -131,6 +132,10 @@
             if (input.value.trim()) form.requestSubmit(submit);
         }
     });
+    input.addEventListener("input", () => {
+        input.style.height = "auto";
+        input.style.height = `${Math.min(input.scrollHeight, 128)}px`;
+    });
     submit.disabled = !input.value.trim();
 
     form.addEventListener("submit", async event => {
@@ -139,6 +144,8 @@
         if (!message) return;
 
         setLoading(message);
+        input.value = "";
+        input.style.height = "auto";
         submit.disabled = true;
         input.disabled = true;
 
@@ -187,7 +194,7 @@
         } catch (error) {
             setError(error.message || form.dataset.unavailable);
         } finally {
-            submit.disabled = false;
+            submit.disabled = true;
             input.disabled = false;
             input.focus();
         }

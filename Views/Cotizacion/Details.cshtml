@@ -407,6 +407,12 @@
                     chatForm.requestSubmit(chatSubmit);
                 }
             });
+            chatInput.addEventListener("input", () => {
+                chatInput.style.height = "auto";
+                chatInput.style.height = `${Math.min(chatInput.scrollHeight, 128)}px`;
+                chatSubmit.disabled = !chatInput.value.trim();
+            });
+            chatSubmit.disabled = true;
 
             chatForm.addEventListener("submit", async event => {
                 event.preventDefault();
@@ -418,6 +424,7 @@
 
                 appendChatMessage(message, true);
                 chatInput.value = "";
+                chatInput.style.height = "auto";
                 chatSubmit.disabled = true;
                 chatError.classList.add("d-none");
 
@@ -444,7 +451,7 @@
                         || "Asistente Virtual no disponible por el momento";
                     chatError.classList.remove("d-none");
                 } finally {
-                    chatSubmit.disabled = false;
+                    chatSubmit.disabled = !chatInput.value.trim();
                     chatInput.focus();
                 }
             });
