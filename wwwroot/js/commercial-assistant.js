@@ -38,6 +38,27 @@
         result.append(element);
     }
 
+    function createReplyChips() {
+        const chips = document.createElement("div");
+        chips.className = "d-flex flex-wrap gap-2 mt-3";
+        const confirm = document.createElement("button");
+        confirm.type = "button";
+        confirm.className = "btn btn-sm btn-primary";
+        confirm.textContent = form.dataset.confirm || "Sí, confirmo";
+        confirm.addEventListener("click", () => {
+            if (isLoading) return;
+            input.value = "Sí";
+            form.requestSubmit();
+        });
+        const correct = document.createElement("button");
+        correct.type = "button";
+        correct.className = "btn btn-sm btn-outline-secondary";
+        correct.textContent = form.dataset.correct || "Corregir";
+        correct.addEventListener("click", () => input.focus());
+        chips.append(confirm, correct);
+        result.append(chips);
+    }
+
     function addThreadBubble(who, text, type = "") {
         result.hidden = false;
         const row = document.createElement("div");
@@ -172,6 +193,7 @@
             const answer = await response.json();
             setAnswer(answer.mensaje);
             contextoCalculo = answer.tipo === "calculo_riego" ? answer.contextoCalculo : null;
+            if (contextoCalculo?.propuesta && !contextoCalculo.propuesta.confirmada) createReplyChips();
 
             if (answer.tipo !== "buscar_cotizacion") {
                 contextoCotizacionId = null;
