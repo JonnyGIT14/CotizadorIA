@@ -20,133 +20,133 @@ build_property.TargetFrameworkVersion = v10.0
 build_property.EntryPointFilePath = 
 build_property.RootNamespace = CotizadorIA
 build_property.RootNamespace = CotizadorIA
-build_property.ProjectDir = C:\Users\jonathan\Desktop\Netafim\CotizadorIA\
+build_property.ProjectDir = C:\Users\jona\Desktop\Netafim\CotizadorIA\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 10.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = C:\Users\jonathan\Desktop\Netafim\CotizadorIA
+build_property.MSBuildProjectDirectory = C:\Users\jona\Desktop\Netafim\CotizadorIA
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Auth/AccessDenied.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Auth/AccessDenied.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxBY2Nlc3NEZW5pZWQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Auth/Login.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Auth/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Cliente/Form.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Cliente/Form.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2xpZW50ZVxGb3JtLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Cliente/Index.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Cliente/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2xpZW50ZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Cotizacion/Create.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Cotizacion/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ290aXphY2lvblxDcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Cotizacion/Details.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Cotizacion/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ290aXphY2lvblxEZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Cotizacion/Index.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Cotizacion/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ290aXphY2lvblxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Cultivo/Form.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Cultivo/Form.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VsdGl2b1xGb3JtLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Cultivo/Index.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Cultivo/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VsdGl2b1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Home/Dashboard.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Home/Dashboard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxEYXNoYm9hcmQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Home/Index.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Home/Privacy.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Importacion/Cargar.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Importacion/Cargar.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0YWNpb25cQ2FyZ2FyLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Importacion/Corregir.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Importacion/Corregir.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0YWNpb25cQ29ycmVnaXIuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Importacion/Historial.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Importacion/Historial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0YWNpb25cSGlzdG9yaWFsLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Importacion/Mapear.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Importacion/Mapear.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0YWNpb25cTWFwZWFyLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Importacion/Preview.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Importacion/Preview.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW1wb3J0YWNpb25cUHJldmlldy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Preferencias/Perfil.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Preferencias/Perfil.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJlZmVyZW5jaWFzXFBlcmZpbC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Producto/Form.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Producto/Form.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdG9cRm9ybS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Producto/Index.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Producto/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdG9cSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Shared/Error.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Shared/_ValidationScriptsPartial.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Usuario/CreateUser.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Usuario/CreateUser.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXN1YXJpb1xDcmVhdGVVc2VyLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Usuario/Edit.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Usuario/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXN1YXJpb1xFZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Usuario/Index.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Usuario/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVXN1YXJpb1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/_ViewImports.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/_ViewStart.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Views/Shared/_Layout.cshtml]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-yghxlqcfix
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Resources/SharedResource.resx]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Resources/SharedResource.resx]
 build_metadata.AdditionalFiles.TargetPath = Resources\SharedResource.resx
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/jonathan/Desktop/Netafim/CotizadorIA/Resources/SharedResource.en.resx]
+[C:/Users/jona/Desktop/Netafim/CotizadorIA/Resources/SharedResource.en.resx]
 build_metadata.AdditionalFiles.TargetPath = Resources\SharedResource.en.resx
 build_metadata.AdditionalFiles.CssScope = 
