@@ -14,6 +14,11 @@
         },
         "runtime": {
           "CotizadorIA.dll": {}
+        },
+        "resources": {
+          "en/CotizadorIA.resources.dll": {
+            "locale": "en"
+          }
         }
       },
       "ClosedXML/0.105.1": {

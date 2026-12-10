@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\j12115947\\Documents\\CotizadorIA\\CotizadorIA.csproj": {}
+    "C:\\Users\\jona\\Desktop\\Netafim\\CotizadorIA\\CotizadorIA.csproj": {}
   },
   "projects": {
-    "C:\\Users\\j12115947\\Documents\\CotizadorIA\\CotizadorIA.csproj": {
+    "C:\\Users\\jona\\Desktop\\Netafim\\CotizadorIA\\CotizadorIA.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\j12115947\\Documents\\CotizadorIA\\CotizadorIA.csproj",
+        "projectUniqueName": "C:\\Users\\jona\\Desktop\\Netafim\\CotizadorIA\\CotizadorIA.csproj",
         "projectName": "CotizadorIA",
-        "projectPath": "C:\\Users\\j12115947\\Documents\\CotizadorIA\\CotizadorIA.csproj",
-        "packagesPath": "C:\\Users\\j12115947\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\j12115947\\Documents\\CotizadorIA\\obj\\",
+        "projectPath": "C:\\Users\\jona\\Desktop\\Netafim\\CotizadorIA\\CotizadorIA.csproj",
+        "packagesPath": "C:\\Users\\jona\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\jona\\Desktop\\Netafim\\CotizadorIA\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\j12115947\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\jona\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
